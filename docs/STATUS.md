@@ -1,6 +1,6 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **28 November 2026** (T7c **[3b] selesai**: tab `/target` Wasilah/Ghayah satu baris per halaqah + "Setujui semua target halaqah ini" + tolak beralasan + konfirmasi bulan terkunci/lewat (Mudir/Admin) + `FormTarget` DropdownCari; tabel Capaian menampilkan target + "Tercapai"/"Kurang N butir"; E2E 24/24 (per role, 360/1280 px), semua uji lama hijau, sidik jari SAMA; ambang beban halaman Input median **1,382 s**). Notifikasi + E2E penuh + tangkapan layar tambahan (**[3c]**) menyusul.
+**Sumber kebenaran status.** Diperbarui: **29 November 2026** (T7c **[3c]** sesi lanjutan: **penyebab E2E menggantung DITEMUKAN & DIPERBAIKI** — `serve_dist.py` satu-koneksi (kelaparan) + `page.wait_for_timeout` di loop notifikasi tanpa batas waktu; E2E notifikasi kini **JALAN SAMPAI SELESAI** (29 LULUS / 4 GAGAL). 4 gagal = **satu temuan nyata**: kotak "belum punya target" menampilkan **25** sedangkan hitungan DB **24** untuk bulan 6 (selisih 1, konsisten semua role; **BELUM diputuskan** benar yang mana — pertanyaan terbuka untuk Mudir). Tangkapan layar per role ada di `docs/qa/t7c3/`. Notifikasi `target_belum_domain` sudah terpasang & terbukti tampil; **verifikasi angka belum tuntas** karena temuan 25-vs-24 itu. Rincian: bagian 2r.
 Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`.
 
 | | |
@@ -62,8 +62,8 @@ Urutan tugas mengikuti `prompts/OPENCODE.md` dan **tidak boleh diubah**.
 | **T7c [2/3]** | **BACKEND**: simpan gabungan capaian + target bulan depan, `halaqah_mapel_aktif`, tuntas & Level 6, laporan Wasilah/Ghayah = butir/posisi target | **SELESAI** (lihat 2r) | migrasi `000033`-`000035`, `test_t7c_simpan_gabungan.py` 18/18, regresi penuh hijau, sidik jari SAMA | Kewajiban target = mapel aktif yang **boleh ditulis pemanggil**; dikonfirmasi Mudir sebagai **keputusan ⓐ** (jawaban §5.13) |
 | **T7c [3/3] form** | **UI butir 1-2**: form Input Wasilah/Ghayah = capaian + **target bulan depan** (butir kurikulum via `DropdownCari`), simpan gabungan `wasilah_simpan_gabungan`, kewajiban target keputusan ⓐ, peringatan + konfirmasi target di bawah capaian, "Tuntas, target tidak wajib", Level 6 | **SELESAI** (butir 1-2); **[3b] & [3c] belum** | migrasi `000036`, `FormInputWasilah.tsx`, `InputWasilahPage.tsx`, `DropdownCari.tsx`, `test_t7c_form_e2e.py` 4/4 (sidik jari SAMA), banner sukses dipindah ke induk agar tampil | Jalur simpan lama `wasilah_input_save` **ditutup** (melempar galat); produksi kembali konsisten setelah UI baru di-push. [3b]=tab `/target` massal; [3c]=notifikasi, E2E penuh, tangkapan layar |
 | **T7c [3b]** | **UI tab `/target` + tabel Capaian**: satu baris per halaqah, kolom = mapel aktif bulan itu (label butir target), tombol **"Setujui semua target halaqah ini"** (`setujui_target_halaqah`, Masul domain/Mudir/Admin), tolak beralasan wajib, bulan terkunci/lewat hanya Mudir/Admin + dialog konfirmasi, `FormTarget` Ubah memakai `DropdownCari`; tabel Capaian menampilkan `target_label` + "Tercapai"/"Kurang N butir"/"–"; HP 360 px kartu per halaqah tanpa geser samping | **SELESAI** | `TabelTargetHalaqah.tsx` (baru), `TargetDomainPage.tsx`, `TabelWasilah.tsx`, `TabelCapaian.tsx`, `laporan.ts`, `target.ts`, `FormTarget.tsx`, `test_t7c3_e2e.py` 24/24 (sidik jari SAMA) | **[3c] belum** (notifikasi `target_belum_domain`, tangkapan layar tambahan). Ambang halaman Input: median 5 putaran **1,382 s** (maks 2,394 s) → tidak perlu optimasi |
-| **T8** | Kurikulum, halaqah, santri, kalender, Hari Efektif & kunci bulan | **BELUM** | Rute `/kurikulum`, `/halaqah`, `/pengaturan` memakai `PlaceholderPage` | Hari Efektif saat ini hanya bisa diisi lewat SQL/dashboard |
-| **T9** | Pengujian & QA | **SEBAGIAN** | Panggung otomatis luas: `tests/` 14 uji, `scripts/qa/` ± 20 rangkaian (DB, E2E, RLS, banding Excel, sidik jari) | Masih ada 8 sel RLS SKIP dan belum ada proyek QA terpisah |
+| **T7c [3c]** | **Notifikasi "belum punya target" per role** + E2E penuh + tangkapan layar | **SEBAGIAN** (JALAN, 29/33; 4 gagal = temuan 25-vs-24) | `KotakBelumLengkap.tsx` (`target_belum_domain`), migrasi `000036`; `test_t7c3_e2e.py` 13a-13i + `serve_dist.py` (threaded); tangkapan `docs/qa/t7c3/*notif*.png` (desktop+HP) | **Penyebab menggantung DIPERBAIKI** (lihat 2r). 13b/13c/13d/13h gagal karena kotak menampilkan **25** "belum punya target" sedangkan cermin DB **24** (bulan 6, selisih 1, semua role). **Pertanyaan terbuka Mudir**: angka mana yang benar (kotak vs DB) — karena `target_belum_domain` dijalankan di bawah RLS pengguna sedangkan cermin uji memakai service role. Sisanya (menunggu, DUMMY, Level 6, "Level Dasar A", "Tuntas", "Setujui semua") LULUS |
+| **T8** | Kurikulum, halaqah, santri, kalender, Hari Efektif & kunci bulan | **BELUM** | Rute `/kurikulum`, `/halaqah`, `/pengaturan` memakai `PlaceholderPage` | Hari Efektif saat ini hanya bisa diisi lewat SQL/dashboard || **T9** | Pengujian & QA | **SEBAGIAN** | Panggung otomatis luas: `tests/` 14 uji, `scripts/qa/` ± 20 rangkaian (DB, E2E, RLS, banding Excel, sidik jari) | Masih ada 8 sel RLS SKIP dan belum ada proyek QA terpisah |
 | **T10** | Deploy akhir (hapus data dummy, repo privat) | **BELUM** | - | Repo masih publik, data dummy masih ada |
 
 Catatan kejujuran status:
@@ -1111,3 +1111,51 @@ tertukar di dokumen). Tidak menyentuh UI dan tidak memulai T8.
 - **Tidak ada penggantian fungsi lama** kecuali `wasilah_input_boot`/`form` (create or replace,
   kini memakai `halaqah_mapel_aktif`; perilaku form/boot sama — T6a/T6b tetap hijau).
 - **UI belum diubah** (itu [3/3]). T8 **belum** dimulai.
+
+## 2r. T7c [3c] - E2E notifikasi: penyebab menggantung ditemukan & diperbaiki (28-29 Nov 2026)
+
+**Perintah Mudir (28 Nov 2026, sesi lanjutan):** selesaikan [3c] - debug menggantungnya 13b,
+verifikasi notifikasi per role, tangkapan layar HP/desktop.
+
+### 1. Penyebab menggantung - DUA sebab, DUA-duanya diperbaiki
+
+| Sebab | Bukti | Perbaikan |
+|---|---|---|
+| **A. `serve_dist.py` kelaparan** | Server memakai `socketserver.TCPServer` (**satu koneksi dalam satu waktu**). Chrome membuka soket *preconnect* tanpa langsung mengirim permintaan; server menunggu baris permintaan selamanya di `readline()` → **semua permintaan lain kelaparan**, `curl` timeout 8 dtk. | Jadikan **`ThreadingMixIn`** (`daemon_threads=True`) + **timeout soket 30 dtk**; abaikan `TimeoutError` di log. `serve_dist.py`. |
+| **B. `page.wait_for_timeout` di loop notifikasi** | Loop tunggu kotak (`buka_target_wasilah` / `tunggu_notifikasi_selesai`) memanggil `page.wait_for_timeout(400)` — **panggilan Playwright TANPA batas waktu**. Bila koneksi driver↔Chrome tersendat, timer tak pernah kembali → menggantung selamanya (jejak `faulthandler` membuktikan utas utama diam di `select()`). | Ganti loop polling memakai **`locator.wait_for`** (satu panggilan di driver, berbatas waktu) + `time.sleep`; setiap panggilan Playwright kini berbatas waktu, jadi **tidak bisa menggantung tanpa akhir**. `test_t7c3_e2e.py`. |
+
+- Pengerasan uji lain: **`signal.alarm`** (pengawas keras, memastikan blok `finally` pemulihan jalan),
+  **`faulthandler.dump_traceback_later`** (jejak tumpukan saat macet), **halaman baru per peran**
+  (`halaman_baru`), log progres tiap langkah (`_progres`), **timeout** + keluaran ke `/tmp/*.log`
+  (aturan AGENTS.md).
+- Bukti perbaikan: E2E **tidak menggantung lagi** — jalan sampai langkah 14 (finally) dalam ±3 menit,
+  **29 LULUS / 4 GAGAL**. Pemulihan data **SAMA** (16.504 baris) setelah setiap jalan.
+
+### 2. Temuan 25-vs-24 (4 gagal) - BELUM DIPUTUSKAN, pertanyaan terbuka
+
+Kotak "Target Ilmu Wasilah" (13b Masul Wasilah / 13c Mudir / 13d Admin / 13h tuntas) menampilkan
+**25** "belum punya target", sedangkan cermin DB memakai service role menampilkan **24** untuk
+bulan 6 (Rabiul Awwal → bulan depan Rabiul Akhir). Selisihnya **1, konsisten untuk semua role**.
+Sub-klaim LAIN **LULUS**: 1 menunggu persetujuan ✓, 25 target DUMMY ✓, 1 tuntas (tanpa mapel/Level 6) ✓,
+judul "Belum punya target untuk Rabiul Akhir 1447" ✓, "Level Dasar A" tampil ✓.
+
+- Logika UI (`KotakBelumLengkap.tsx` 455-458) **identik** dengan cermin uji: `belum` = baris
+  `halaqah × halaqah_mapel_aktif` yang bukan tuntas, bukan Level 6, dan tidak punya target
+  `diajukan`/`disetujui` untuk bulan depan.
+- `target_belum_domain` berjalan di bawah **RLS pengguna** (security invoker); cermin uji memakai
+  **service role** (bypass RLS). Selisih 1 bisa berarti target uji tak terlihat di bawah RLS
+  pengguna, **atau** ada kejanggalan data. Belum dipastikan **angka mana yang benar**.
+- **Tindakan:** dihentikan sesuai AGENTS.md ("bila data janggal, berhenti dan tanyakan").
+  **Perlu keputusan Mudir / debug RPC ber-autentikasi** untuk memastikan angka yang benar, lalu
+  uji atau aplikasi disesuaikan. Tidak dianggap SELESAI.
+
+### 3. Tangkapan layar per role
+
+`docs/qa/t7c3/`: `desktop_notif_{masul_wasilah,mudir,admin}.png` + `mobile_notif_{masul_wasilah,mudir,admin}.png`
+(360 px) + `desktop_notif_tuntas_1280.png` — 7 berkas, diambil dari jalan E2E terakhir.
+
+### 4. Hasil uji [3c]
+
+`npm test` 14/14; `npm run typecheck` hijau; `npm run build` berhasil (JS 573,77 kB gzip 161,21 kB);
+`check_repo_safety.py` **LOLOS**; sidik jari **SAMA** (16.504 baris) setelah setiap jalan E2E.
+`test_t7c3_e2e.py` **29 LULUS / 4 GAGAL** (semua 24 langkah [3b] tetap hijau).

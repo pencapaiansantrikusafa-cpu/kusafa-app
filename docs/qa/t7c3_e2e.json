@@ -1,19 +1,24 @@
 {
-  "marker": "UJI-T7C3-20261128-131115",
-  "lulus": 24,
-  "gagal": [],
+  "marker": "UJI-T7C3-20261129-002202",
+  "lulus": 29,
+  "gagal": [
+    "13b. Masul Wasilah: jumlah & daftar notifikasi target sesuai database (HP+desktop)",
+    "13c. Mudir: jumlah & daftar notifikasi target sesuai database (HP+desktop)",
+    "13d. Admin: jumlah & daftar notifikasi target sesuai database (HP+desktop)",
+    "13h. Masul Wasilah: 'Tuntas, menunggu keputusan Masul' tampil untuk mapel tuntas"
+  ],
   "rincian": [
     {
       "uji": "1. Halaman Input siap: median 5 putaran < 1,5 detik",
       "ok": true,
-      "median": 1.382,
-      "maks": 2.394,
+      "median": 1.37,
+      "maks": 1.378,
       "sampel": [
-        2.394,
-        1.4,
-        1.372,
-        1.382,
-        1.378
+        1.378,
+        1.37,
+        1.371,
+        1.369,
+        1.365
       ]
     },
     {
@@ -168,6 +173,101 @@
       "url": "http://localhost:4173/capaian/wasilah"
     },
     {
+      "uji": "13a. Kondisi uji notifikasi: 1 target diajukan terbaca dari database",
+      "ok": true,
+      "eks": {
+        "menunggu": 1,
+        "dummy": 25,
+        "total_tanpa": 24,
+        "tuntas": 0,
+        "level6": 1,
+        "nama_depan": "Rabiul Akhir 1447"
+      }
+    },
+    {
+      "uji": "13b. Masul Wasilah: jumlah & daftar notifikasi target sesuai database (HP+desktop)",
+      "ok": false,
+      "tampil": {
+        "menunggu": 1,
+        "dummy": 25,
+        "tanpa": 25,
+        "level6": 1
+      },
+      "eks": {
+        "menunggu": 1,
+        "dummy": 25,
+        "total_tanpa": 24,
+        "tuntas": 0,
+        "level6": 1,
+        "nama_depan": "Rabiul Akhir 1447"
+      }
+    },
+    {
+      "uji": "13c. Mudir: jumlah & daftar notifikasi target sesuai database (HP+desktop)",
+      "ok": false,
+      "tampil": {
+        "menunggu": 1,
+        "dummy": 25,
+        "tanpa": 25,
+        "level6": 1
+      },
+      "eks": {
+        "menunggu": 1,
+        "dummy": 25,
+        "total_tanpa": 24,
+        "tuntas": 0,
+        "level6": 1,
+        "nama_depan": "Rabiul Akhir 1447"
+      }
+    },
+    {
+      "uji": "13d. Admin: jumlah & daftar notifikasi target sesuai database (HP+desktop)",
+      "ok": false,
+      "tampil": {
+        "menunggu": 1,
+        "dummy": 25,
+        "tanpa": 25,
+        "level6": 1
+      },
+      "eks": {
+        "menunggu": 1,
+        "dummy": 25,
+        "total_tanpa": 24,
+        "tuntas": 0,
+        "level6": 1,
+        "nama_depan": "Rabiul Akhir 1447"
+      }
+    },
+    {
+      "uji": "13e. Mudarris/ah tidak melihat notifikasi target Wasilah",
+      "ok": true,
+      "ada_kotak": false,
+      "url": "http://localhost:4173/input/wasilah"
+    },
+    {
+      "uji": "13f. Masul Al Quran tidak melihat notifikasi target Wasilah",
+      "ok": true,
+      "ada_kotak": false,
+      "url": "http://localhost:4173/input/alquran"
+    },
+    {
+      "uji": "13g. Musyrif/ah tidak melihat notifikasi target Wasilah",
+      "ok": true,
+      "ada_kotak": false,
+      "url": "http://localhost:4173/input/alquran"
+    },
+    {
+      "uji": "13h. Masul Wasilah: 'Tuntas, menunggu keputusan Masul' tampil untuk mapel tuntas",
+      "ok": false,
+      "potongan": "Target Ilmu Wasilah\n\nBuka halaman Target\n1 menunggu persetujuan\n25 target DUMMY\n25 belum punya target\n1 tuntas (tanpa mapel)\n\nMenunggu persetujuan (Masul domain / Mudir / Admin):\n\nLevel Dasar A · Baca · target Baca · Ayo"
+    },
+    {
+      "uji": "13i. Setelah 'Setujui semua': target disetujui & notifikasi 0 menunggu",
+      "ok": true,
+      "status": "disetujui",
+      "menunggu": 0
+    },
+    {
       "uji": "13. Konsol bersih (galat 400 = penolakan server yang memang diuji)",
       "ok": true,
       "galat": [
@@ -188,16 +288,16 @@
         {
           "tabel": "change_log",
           "sebelum": {
-            "baris": 903,
-            "maks_id": 1792,
-            "checksum_sampai_maks": "26950f9be8e60ca56ed120ce7b5f32df"
+            "baris": 1692,
+            "maks_id": 2730,
+            "checksum_sampai_maks": "26e72fe3a70526edc9d641388d7b051e"
           },
           "sesudah": {
-            "baris": 941,
-            "maks_id": 1830,
-            "checksum_sampai_maks": "16bc8747703473c0d8ab997701910ad2"
+            "baris": 1752,
+            "maks_id": 2790,
+            "checksum_sampai_maks": "b245e5a987f35fecf6e6db8d5476abec"
           },
-          "selisih_baris": 38,
+          "selisih_baris": 60,
           "baris_lama_utuh": false
         }
       ]

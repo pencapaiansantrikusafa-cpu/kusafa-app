@@ -34,7 +34,9 @@ import json
 import os
 import pathlib
 import re
+import signal
 import statistics
+import sys
 import time
 
 import psycopg
@@ -57,6 +59,11 @@ GAGAL: list[str] = []
 RINCIAN: list[dict] = []
 
 
+def _progres(teks: str) -> None:
+    """Log progres ke stderr (tanpa buffer) supaya langkah macet terlihat saat uji panjang."""
+    print(f"[progres {time.strftime('%H:%M:%S')}] {teks}", file=sys.stderr, flush=True)
+
+
 def catat(nama: str, ok: bool, **info) -> None:
     global LULUS
     RINCIAN.append({"uji": nama, "ok": bool(ok), **info})
@@ -64,6 +71,7 @@ def catat(nama: str, ok: bool, **info) -> None:
         LULUS += 1
     else:
         GAGAL.append(nama)
+    _progres(f"{'OK ' if ok else 'GAGAL'} {nama}")
 
 
 def env_local() -> dict[str, str]:
@@ -107,17 +115,22 @@ def login(page, a: dict) -> None:
 
 
 def pilih(page, id_tombol: str, cari: str, nama_opsi: str | None = None) -> str:
+    _progres(f"  pilih {id_tombol}: klik")
     page.click(f"#{id_tombol}")
+    _progres(f"  pilih {id_tombol}: tunggu kotak cari")
     page.wait_for_selector('input[type="search"]:visible', timeout=20000)
     kotak = page.locator('input[type="search"]:visible').first
     kotak.fill(cari)
+    _progres(f"  pilih {id_tombol}: cari='{cari}' diisi")
     page.wait_for_timeout(900)
+    _progres(f"  pilih {id_tombol}: ambil opsi")
     if nama_opsi:
         opsi = page.get_by_role("option", name=re.compile(nama_opsi)).first
     else:
         opsi = page.get_by_role("option").first
     label = opsi.inner_text().strip().split("\n")[0]
     opsi.click()
+    _progres(f"  pilih {id_tombol}: opsi '{label}' diklik")
     page.wait_for_timeout(400)
     return label
 
@@ -247,48 +260,87 @@ def main() -> int:  # noqa: C901
         return dict(menunggu=menunggu, dummy=dummy, total_tanpa=total_tanpa,
                     tuntas=tuntas, level6=level6, nama_depan=nama_depan)
 
-    def tunggu_notifikasi_selesai(batas_ms: int = 20000) -> None:
-        """Tunggu kotak notifikasi selesai diperiksa (subjudul 'Memeriksa...' hilang)."""
-        batas_tunggu = time.time() + batas_ms / 1000
-        while time.time() < batas_tunggu:
-            if "Memeriksa..." not in page.locator("body").inner_text():
-                return
-            page.wait_for_timeout(400)
+    def halaman_baru() -> "object":
+        """Halaman BARU (konteks segar) untuk satu pemeriksaan notifikasi.
 
-    def buka_target_wasilah(a: dict, nama_bulan: str) -> str | None:
+        Sesi lama menggantung di 13b: satu `page` dipakai berulang untuk ±15 login/navigasi,
+        lalu panggilan Playwright berikutnya tidak pernah dikembalikan Chrome (renderer tetap
+        hidup, event loop Playwright diam menunggu respons). Probe membuktikan halaman SEGAR
+        menjalankan urutan yang sama tanpa masalah. Karena itu tiap peran notifikasi memakai
+        halaman barunya sendiri, dan halaman lama ditutup (mencegah tumpukan konteks).
+        """
+        pg = browser.new_page(viewport={"width": 1280, "height": 1100})
+        pg.set_default_timeout(30000)
+        pg.on("console", lambda m: galat.append(m.text) if m.type == "error" else None)
+        pg.on("response", lambda r: gagal_http.append(f"{r.status} {r.url[:180]}") if r.status >= 400 else None)
+        return pg
+
+    def tunggu_notifikasi_selesai(p, batas_ms: int = 20000) -> None:
+        """Tunggu kotak notifikasi selesai diperiksa (subjudul 'Memeriksa...' hilang).
+
+        Digunakan SATU panggilan `wait_for_function` (dijalankan di driver, dipantau di halaman),
+        BUKAN polling `inner_text` berulang. Polling banyak panggilan Playwright beruntun terbukti
+        memicu penggantungan driver<->Chrome pada sesi panjang; satu panggilan menunggu jauh lebih
+        aman. Bila batas habis, lewati (pemeriksaan isi kotak tetap dilakukan di bawah)."""
+        try:
+            p.wait_for_function(
+                "() => !document.body || !document.body.innerText.includes('Memeriksa...')",
+                timeout=batas_ms,
+            )
+        except Exception:
+            pass
+
+    def buka_target_wasilah(p, a: dict, nama_bulan: str) -> str | None:
         """Login sebagai `a`, buka /input/wasilah, pilih bulan, tunggu kotak target memuat bulan itu.
-        Kembalikan teks kotak 'Target Ilmu Wasilah' (None bila role ini tidak melihatnya).
-        Menunggu sampai kotak memperlihatkan 'bulan berikutnya' dari bulan dipilih, supaya tidak
-        terbaca saat transisi (kotak lama bulan default masih tertempel)."""
-        login(page, a)
-        page.goto(f"{BASE}/input/wasilah", wait_until="load")
-        tunggu_notifikasi_selesai()
-        if page.locator("#input-wasilah-bulan").count():
-            pilih(page, "input-wasilah-bulan", nama_bulan, re.escape(nama_bulan))
+
+        Menunggu kotak yang tepat memperlihatkan 'Belum punya target untuk <bulan berikutnya>' dengan
+        SATU `locator.wait_for` (driver yang memantau), lalu SATU `inner_text`. Tidak ada loop
+        polling supaya paparan penggantungan driver kecil."""
+        login(p, a)
+        _progres(f"login {a.get('email','')} selesai, buka /input/wasilah")
+        p.goto(f"{BASE}/input/wasilah", wait_until="load")
+        _progres("  goto selesai")
+        tunggu_notifikasi_selesai(p)
+        _progres("  tunggu notifikasi selesai")
+        if p.locator("#input-wasilah-bulan").count():
+            pilih(p, "input-wasilah-bulan", nama_bulan, re.escape(nama_bulan))
+        _progres("  pilih bulan selesai")
         depan_label = satu(
             """select name || ' ' || hijri_year from public.v_months_ordered
                where id = (select public.bulan_berikutnya(%s))""",
             (bulan6,),
         )
-        batas_tunggu = time.time() + 25000
-        while time.time() < batas_tunggu:
-            kotak = page.locator("div.bg-sky-50", has_text="Target Ilmu Wasilah")
-            teks_kotak = kotak.first.inner_text() if kotak.count() else ""
-            if (
-                kotak.count()
-                and "Memeriksa..." not in page.locator("body").inner_text()
-                and f"Belum punya target untuk {depan_label}" in teks_kotak
-            ):
-                break
-            page.wait_for_timeout(400)
-        page.wait_for_timeout(400)
-        kotak = page.locator("div.bg-sky-50", has_text="Target Ilmu Wasilah")
+        _progres(f"  depan_label={depan_label}; tunggu kotak (wait_for)")
+        try:
+            p.locator(
+                "div.bg-sky-50",
+                has_text=f"Belum punya target untuk {depan_label}",
+            ).first.wait_for(timeout=20000)
+        except Exception:
+            pass
+        kotak = p.locator("div.bg-sky-50", has_text="Target Ilmu Wasilah")
         return kotak.first.inner_text() if kotak.count() else None
+
+    # Pengawas keras (perintah Mudir 28 Nov 2026): bila ada langkah menggantung, SIGALRM
+    # melempar galat sehingga blok finally (pemulihan data) tetap jalan. Default 20 menit;
+    # bisa diubah lewat env BATAS_UJI_S.
+    def _pengawas(_sig, _frame):
+        raise TimeoutError(f"uji melebihi batas waktu keras ({os.environ.get('BATAS_UJI_S', '1200')} s)")
+
+    signal.signal(signal.SIGALRM, _pengawas)
+    signal.alarm(int(os.environ.get("BATAS_UJI_S", "1200")))
+
+    # Diagnostik menggantung (28 Nov 2026): bila ada panggilan Playwright yang tidak kembali,
+    # cetak jejak tumpukan Python ke stderr tiap DUMP_TBI_S detik TANPA mematikan proses, agar
+    # panggilan yang macet terlihat persis di log.
+    import faulthandler
+    faulthandler.dump_traceback_later(int(os.environ.get("DUMP_TBI_S", "120")), repeat=True)
 
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True, executable_path=CHROME)
             page = browser.new_page(viewport={"width": 1280, "height": 1100})
+            page.set_default_timeout(30000)
             galat: list[str] = []
             gagal_http: list[str] = []
             page.on("console", lambda m: galat.append(m.text) if m.type == "error" else None)
@@ -638,44 +690,56 @@ def main() -> int:  # noqa: C901
                 eks["menunggu"] >= 1, eks=eks,
             )
 
+            # Bagian notifikasi (13b-13i) memakai HALAMAN BARU per peran (lihat `halaman_baru`).
+            # Catatan penyebab sesi lama menggantung di 13b: `page.wait_for_timeout` di dalam loop
+            # tunggu kotak tidak punya batas waktu dan bisa menggantung selamanya bila koneksi
+            # driver<->Chrome tersendat. Loop itu kini memakai `time.sleep` (murni Python).
+            # Menutup/membuka browser di tengah sesi TIDAK dipakai (sempat membuat driver macet).
+
             def periksa_notifikasi(label_uji, akun_x, boleh_lihat: bool, nama_foto: str | None = None):
                 """Buka /input/wasilah (bulan 6) sebagai akun, bandingkan jumlah notifikasi dengan DB.
-                boleh_lihat=False berarti role ini TIDAK boleh melihat kotak Target Ilmu Wasilah."""
-                page.set_viewport_size({"width": 1280, "height": 1100})
-                if not boleh_lihat:
-                    # Jalur cepat: role tanpa hak tidak perlu menunggu kotak yang tak akan muncul.
-                    login(page, akun_x)
-                    page.goto(f"{BASE}/input/wasilah", wait_until="load")
-                    tunggu_notifikasi_selesai()
-                    page.wait_for_timeout(500)
-                    ada = page.locator("div.bg-sky-50", has_text="Target Ilmu Wasilah").count() > 0
-                    catat(label_uji, not ada, ada_kotak=ada, url=page.url)
-                    return
-                teks = buka_target_wasilah(akun_x, nama6)
-                if teks is None:
-                    catat(label_uji, False, alasan="kotak Target Ilmu Wasilah tidak tampil")
-                    return
-                tampil = dict(
-                    menunggu=angka(teks, r"(\d+)\s*menunggu persetujuan"),
-                    dummy=angka(teks, r"(\d+)\s*target DUMMY"),
-                    tanpa=angka(teks, r"(\d+)\s*belum punya target"),
-                    level6=angka(teks, r"(\d+)\s*tuntas \(tanpa mapel\)"),
-                )
-                ok = (
-                    tampil["menunggu"] == eks["menunggu"]
-                    and tampil["dummy"] == eks["dummy"]
-                    and tampil["tanpa"] == eks["total_tanpa"]
-                    and tampil["level6"] == eks["level6"]
-                    and f"Belum punya target untuk {eks['nama_depan']}" in teks
-                    and "Level Dasar A" in teks
-                )
-                catat(label_uji, ok, tampil=tampil, eks=eks)
-                if nama_foto:
-                    page.screenshot(path=str(FOTO / f"desktop_{nama_foto}.png"), full_page=True)
-                    page.set_viewport_size({"width": 360, "height": 800})
-                    page.wait_for_timeout(600)
-                    page.screenshot(path=str(FOTO / f"mobile_{nama_foto}.png"), full_page=True)
-                    page.set_viewport_size({"width": 1280, "height": 1100})
+                boleh_lihat=False berarti role ini TIDAK boleh melihat kotak Target Ilmu Wasilah.
+                Setiap peran memakai HALAMAN BARU (lihat `halaman_baru`) supaya tidak terkena
+                penggantungan Playwright akibat memakai satu halaman berulang-ulang."""
+                _progres(f"{label_uji}: mulai (boleh_lihat={boleh_lihat})")
+                p = halaman_baru()
+                try:
+                    if not boleh_lihat:
+                        # Jalur cepat: role tanpa hak tidak perlu menunggu kotak yang tak akan muncul.
+                        login(p, akun_x)
+                        p.goto(f"{BASE}/input/wasilah", wait_until="load")
+                        tunggu_notifikasi_selesai(p)
+                        p.wait_for_timeout(500)
+                        ada = p.locator("div.bg-sky-50", has_text="Target Ilmu Wasilah").count() > 0
+                        catat(label_uji, not ada, ada_kotak=ada, url=p.url)
+                        return
+                    teks = buka_target_wasilah(p, akun_x, nama6)
+                    if teks is None:
+                        catat(label_uji, False, alasan="kotak Target Ilmu Wasilah tidak tampil")
+                        return
+                    tampil = dict(
+                        menunggu=angka(teks, r"(\d+)\s*menunggu persetujuan"),
+                        dummy=angka(teks, r"(\d+)\s*target DUMMY"),
+                        tanpa=angka(teks, r"(\d+)\s*belum punya target"),
+                        level6=angka(teks, r"(\d+)\s*tuntas \(tanpa mapel\)"),
+                    )
+                    ok = (
+                        tampil["menunggu"] == eks["menunggu"]
+                        and tampil["dummy"] == eks["dummy"]
+                        and tampil["tanpa"] == eks["total_tanpa"]
+                        and tampil["level6"] == eks["level6"]
+                        and f"Belum punya target untuk {eks['nama_depan']}" in teks
+                        and "Level Dasar A" in teks
+                    )
+                    catat(label_uji, ok, tampil=tampil, eks=eks)
+                    if nama_foto:
+                        p.screenshot(path=str(FOTO / f"desktop_{nama_foto}.png"), full_page=True)
+                        p.set_viewport_size({"width": 360, "height": 800})
+                        p.wait_for_timeout(600)
+                        p.screenshot(path=str(FOTO / f"mobile_{nama_foto}.png"), full_page=True)
+                        p.set_viewport_size({"width": 1280, "height": 1100})
+                finally:
+                    p.close()
 
             periksa_notifikasi(
                 "13b. Masul Wasilah: jumlah & daftar notifikasi target sesuai database (HP+desktop)",
@@ -716,8 +780,8 @@ def main() -> int:  # noqa: C901
                 (satu("select public.mapel_butir_terakhir(%s)", (sid0,)), hal_id, sid0, bulan6),
             )
             try:
-                page.set_viewport_size({"width": 1280, "height": 1100})
-                teks_tuntas = buka_target_wasilah(akun_masul_w, nama6)
+                hp = halaman_baru()
+                teks_tuntas = buka_target_wasilah(hp, akun_masul_w, nama6)
                 catat(
                     "13h. Masul Wasilah: 'Tuntas, menunggu keputusan Masul' tampil untuk mapel tuntas",
                     teks_tuntas is not None
@@ -726,7 +790,8 @@ def main() -> int:  # noqa: C901
                     and angka(teks_tuntas, r"(\d+)\s*belum punya target") == eks["total_tanpa"],
                     potongan=(teks_tuntas or "")[:220],
                 )
-                page.screenshot(path=str(FOTO / "desktop_notif_tuntas_1280.png"), full_page=True)
+                hp.screenshot(path=str(FOTO / "desktop_notif_tuntas_1280.png"), full_page=True)
+                hp.close()
             finally:
                 for st, it in lama_tuntas:
                     c.execute(
@@ -736,16 +801,18 @@ def main() -> int:  # noqa: C901
                     )
 
             # 13i. "Setujui semua" (Masul, /target bulan 7) -> notifikasi kembali 0 menunggu.
-            login(page, akun_masul_w)
-            page.goto(f"{BASE}/target/wasilah", wait_until="load")
-            page.wait_for_timeout(1200)
-            pilih(page, "target-filter-halaqah-wasilah", "Level Dasar A", r"Level Dasar A")
-            pilih(page, "target-filter-bulan-wasilah-bulan", nama7, re.escape(nama7))
-            page.wait_for_timeout(1500)
-            page.get_by_role("button", name="Setujui semua target halaqah ini").first.click()
-            page.wait_for_timeout(2500)
+            hp = halaman_baru()
+            login(hp, akun_masul_w)
+            hp.goto(f"{BASE}/target/wasilah", wait_until="load")
+            hp.wait_for_timeout(1200)
+            pilih(hp, "target-filter-halaqah-wasilah", "Level Dasar A", r"Level Dasar A")
+            pilih(hp, "target-filter-bulan-wasilah-bulan", nama7, re.escape(nama7))
+            hp.wait_for_timeout(1500)
+            hp.get_by_role("button", name="Setujui semua target halaqah ini").first.click()
+            hp.wait_for_timeout(2500)
             status_notif = satu("select status from public.targets where id=%s", (id_notif,))
-            teks_setelah = buka_target_wasilah(akun_masul_w, nama6)
+            teks_setelah = buka_target_wasilah(hp, akun_masul_w, nama6)
+            hp.close()
             catat(
                 "13i. Setelah 'Setujui semua': target disetujui & notifikasi 0 menunggu",
                 status_notif == "disetujui"
@@ -763,6 +830,7 @@ def main() -> int:  # noqa: C901
             )
             browser.close()
     finally:
+        signal.alarm(0)
         pulihkan_data.pulihkan(db, asli)
         sama, beda = pulihkan_data.sama_dengan(db, asli)
         fp_akhir = db_fingerprint.rekam()

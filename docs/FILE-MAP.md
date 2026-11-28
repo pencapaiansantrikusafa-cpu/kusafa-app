@@ -195,7 +195,7 @@ Migrasi **tidak boleh diubah** setelah dijalankan. Perubahan skema = berkas baru
 | `scripts/qa/test_input_dropdown_e2e.py` | Uji E2E **tampilan** dropdown Input: label terpilih setelah pilih dari daftar/pencarian, centang khatam, simpan -> database -> muat ulang; memulihkan data uji. Langkah a2 memakai bulan Jumadal Ula (bulan sebelumnya Rabiul Akhir terisi). |
 | `scripts/qa/test_t7_target_ui.py` | T7 [2/2] E2E **baca-saja** (36 uji, 1280 & 360 px): tab & URL halaman Target, saringan, form, dialog aksi, riwayat, notifikasi target; konsol bersih. |
 | `scripts/qa/repro_input_dropdown.py` | Reproduksi bug label dropdown per langkah + sapuan dropdown tiap role (Playwright). |
-| `scripts/qa/serve_dist.py` | Server statis `dist/` (SPA) untuk mengukur hasil build tanpa `serve`. |
+| `scripts/qa/serve_dist.py` | Server statis `dist/` (SPA) untuk mengukur hasil build tanpa `serve`. **29 Nov 2026**: kini `ThreadingMixIn` (thread per koneksi) + timeout soket 30 dtk — sebelumnya `TCPServer` satu-koneksi yang kelaparan saat Chrome preconnect diam (penyebab E2E menggantung). |
 | `scripts/qa/compare_rabiul_awwal_excel.py` | Bandingkan HE/Hadir/izin-sakit-alpha/label+posisi capaian Rabiul Awwal DB vs Excel (109 santri, sampel 15); hanya baca. |
 | `scripts/qa/test_data_awal_tahun_kedua.py` | Tahun kedua tanpa bulan 0; Syawwal 1448 membandingkan Ramadhan 1447 (transaksi + ROLLBACK). |
 | `scripts/qa/smoke_e2e.py` | Smoke browser Playwright 7 role; Mudir menulis lalu menghapus satu capaian (`entered_at` baru saja). |

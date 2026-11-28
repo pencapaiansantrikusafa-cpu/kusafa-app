@@ -5,6 +5,28 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 29 November 2026 - T7c [3c] penyebab E2E menggantung diperbaiki + temuan 25-vs-24
+
+- **Penyebab E2E notifikasi menggantung (13b) DITEMUKAN & DIPERBAIKI** — dua sebab:
+  (A) `scripts/qa/serve_dist.py` memakai `socketserver.TCPServer` **satu koneksi** → Chrome preconnect
+  yang diam membuat server kelaparan (curl timeout). Kini **`ThreadingMixIn`** + timeout soket 30 dtk.
+  (B) loop notifikasi (`tunggu_notifikasi_selesai`/`buka_target_wasilah`) memanggil
+  **`page.wait_for_timeout`** yang **tidak punya batas waktu** → menggantung selamanya saat koneksi
+  driver↔Chrome tersendat (jejak `faulthandler`: utas utama diam di `select()`). Kini memakai
+  `locator.wait_for` (satu panggilan berbatas) + `time.sleep`; semua panggilan berbatas waktu.
+- **Pengerasan uji** `test_t7c3_e2e.py`: `signal.alarm` (pengawas keras, `finally` pemulihan wajib jalan),
+  `faulthandler.dump_traceback_later`, halaman baru per peran, log progres tiap langkah. E2E kini
+  **jalan sampai selesai** (±3 menit) — **29 LULUS / 4 GAGAL**, sidik jari **SAMA** (16.504 baris).
+- **Tangkapan layar** notifikasi per role (HP 360 px + desktop) di `docs/qa/t7c3/` (7 berkas).
+- **Temuan 25-vs-24 (BELUM DIPUTUSKAN)**: kotak "belum punya target" menampilkan **25** vs cermin DB
+  **24** untuk bulan 6 (selisih 1, semua role). Sub-klaim lain LULUS (menunggu, DUMMY, Level 6, judul,
+  "Level Dasar A", "Tuntas", "Setujui semua"). Perlu keputusan Mudir / debug RPC ber-autentikasi.
+- **Aturan baru di `AGENTS.md`**: migrasi **di-commit dulu sebelum diterapkan** ke database; semua
+  perintah uji **berbatas waktu** + keluaran ke `/tmp/*.log` (tidak menunggu tanpa batas).
+- `npm test` 14/14; `typecheck` hijau; `build` berhasil; `check_repo_safety.py` **LOLOS**.
+
+---
+
 ## 28 November 2026 - T7c [3b] UI `/target` massal + tabel Capaian target
 
 - **Tab `/target` Wasilah & Ghayah** (`TabelTargetHalaqah.tsx` baru + `TargetDomainPage.tsx`): **satu baris per halaqah**, kolom = mapel aktif bulan itu berisi **label butir tujuan akhir** + status + pengaju/penyetuju. Tombol **"Setujui semua target halaqah ini"** (`setujui_target_halaqah`) untuk Masul domain/Mudir/Admin; tolak per target dengan alasan wajib; **bulan terkunci/lewat hanya Mudir/Admin + dialog konfirmasi eksplisit**; Ubah = baris baru berlaku mulai bulan X lewat `FormTarget` (`DropdownCari`, hanya butir mapel itu). HP 360 px: kartu per halaqah, tanpa geser samping.

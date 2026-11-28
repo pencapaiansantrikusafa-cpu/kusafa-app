@@ -94,6 +94,19 @@ sesi menumpuk** — bukan kehabisan token model. Karena itu disiplin berikut men
   Ingatkan Mudir bahwa repo harus dijadikan privat sebelum data asli dimuat.
 - Jangan mengubah logika aplikasi saat hanya diminta memperbarui dokumentasi.
 
+## Aturan migrasi dan batas waktu uji (perintah Mudir 28 November 2026)
+
+- **Berkas migrasi DI-COMMIT dulu (cabang atau main) SEBELUM diterapkan ke database**, lalu langsung
+  dicatat di `schema_migrations`. Tujuan: sesi yang mati tidak boleh meninggalkan database yang lebih
+  maju daripada repo. Urutan wajib: (1) tulis file migrasi, (2) `npm run typecheck` bila menyentuh
+  kode, (3) commit + push file migrasi, (4) terapkan ke database, (5) pastikan tercatat di
+  `schema_migrations` (berkas migrasi memuat `insert into supabase_migrations ...`).
+- **Semua perintah uji berjalan dengan batas waktu dan keluaran ke `/tmp/*.log`** (periksa dengan
+  `tail`), tidak pernah menunggu tanpa batas. Di macOS (`timeout` tidak ada) pakai
+  `perl -e 'alarm N; exec @ARGV' -- python3 scripts/qa/<uji>.py > /tmp/<uji>.log 2>&1`.
+  Uji E2E juga wajib punya pengawas di dalam skrip (`signal.alarm`) supaya blok `finally` (pemulihan
+  data) tetap jalan saat dibatasi waktu.
+
 ## Disiplin data dan uji (T6d3, perintah Mudir 25 November 2026)
 
 - **Database lokal dan produksi adalah SATU Supabase.** Tidak ada salinan terpisah. Setiap uji yang MENULIS
