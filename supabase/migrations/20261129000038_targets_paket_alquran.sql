@@ -178,8 +178,8 @@ begin
   if not (public.is_full_access() or public.is_masul_of('alquran')) then
     raise exception 'Hanya Masul Al Quran, Mudir, atau Admin yang dapat menyetujui paket target.';
   end if;
-  select min(effective_month_id) into v_bulan from public.targets
-  where pengajuan_id = p_pengajuan_id and domain = 'alquran';
+  select effective_month_id into v_bulan from public.targets
+  where pengajuan_id = p_pengajuan_id and domain = 'alquran' order by effective_month_id limit 1;
   if v_bulan is null then raise exception 'Paket target tidak ditemukan.'; end if;
   perform public.target_cek_konfirmasi(v_bulan, 'alquran', coalesce(p_konfirmasi, false));
 
@@ -210,8 +210,8 @@ begin
   if not (public.is_full_access() or public.is_masul_of('alquran')) then
     raise exception 'Hanya Masul Al Quran, Mudir, atau Admin yang dapat menolak paket target.';
   end if;
-  select min(effective_month_id) into v_bulan from public.targets
-  where pengajuan_id = p_pengajuan_id and domain = 'alquran';
+  select effective_month_id into v_bulan from public.targets
+  where pengajuan_id = p_pengajuan_id and domain = 'alquran' order by effective_month_id limit 1;
   if v_bulan is null then raise exception 'Paket target tidak ditemukan.'; end if;
   perform public.target_cek_konfirmasi(v_bulan, 'alquran', coalesce(p_konfirmasi, false));
 
@@ -233,8 +233,9 @@ declare
 begin
   if v_uid is null then raise exception 'Harus masuk untuk membatalkan pengajuan.'; end if;
   if p_pengajuan_id is null then raise exception 'Pengajuan tidak ditemukan.'; end if;
-  select min(proposed_by) into v_pengaju from public.targets
-  where pengajuan_id = p_pengajuan_id and domain = 'alquran';
+  select proposed_by into v_pengaju from public.targets
+  where pengajuan_id = p_pengajuan_id and domain = 'alquran' and status = 'diajukan'
+  order by created_at limit 1;
   if v_pengaju is distinct from v_uid then
     raise exception 'Hanya pengaju paket ini yang dapat membatalkannya.';
   end if;
