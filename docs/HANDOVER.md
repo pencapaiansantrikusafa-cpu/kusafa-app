@@ -97,8 +97,45 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 1. **T7d [1/2] BACKEND SELESAI** (29 November 2026): migrasi `000038` + `000039` tercatat (39 total), uji 18/18, sidik jari SAMA, `v_monthly_report` Al Qur'an identik. Tidak ada pertanyaan terbuka.
 2. **T7d [2/2] UI SELESAI** (29 November 2026): halaman `/target/alquran` satu baris per santri + notifikasi per paket; migrasi `000041` (kembalikan GRANT/REVOKE `target_paket_matriks`, tercatat → **41 total**); E2E `test_t7d_paket_ui_e2e.py` 11/11, `test_t7_target_ui.py` 37/37; seluruh rangkaian uji lama tetap hijau (t7d 18/18, targets_t7 34/34, t7c3_e2e 33/33, t7c3_form 4/4, t7c_simpan 19/19, t7c_kewajiban 13/13, t7c_target_tujuan 48/48, regression 8/8, rls 94/97+3 SKIP); sidik jari **SAMA**.
-3. **Langkah berikutnya = T8 LANGKAH 0 (PERENCANAAN SAJA, BELUM CODING — menunggu jawaban Mudir)**: kumpulkan pertanyaan/keputusan untuk T8 (kurikulum, halaqah, santri, kalender, **Hari Efektif & kunci bulan**, pergantian mapel halaqah). **Jangan menulis kode T8** di sesi berikutnya sampai desainnya disetujui Mudir. Jangan mulai T9 lebih awal.
-4. Saat T8 desain disetujui: ganti DUMMY Wasilah/Ghayah dengan butir asli dari Mudir; isi Hari Efektif bulan 8-12 lewat layar (belum ada).
+3. **T8 LANGKAH 0 SELESAI (29 November 2026, perencanaan saja: tanpa kode, migrasi, atau perubahan data). Menunggu jawaban Mudir.** Rencana, temuan, dan pertanyaan di bawah.
+
+#### Rencana T8 (maks 25 baris; ukuran K=kecil, S=sedang, B=besar)
+
+1. **T8a Kalender + Hari Efektif + kunci bulan + "bulan berjalan" (S)**. Layar Admin/Mudir: isi HE per bulan per domain + **keterangan** (kolom baru), centang **kunci**, dan **tandai bulan berjalan eksplisit**. Alasan duluan: semua gating input/notifikasi/target bergantung pada "bulan berjalan" dan "lewat/terkunci". DB sudah ada: `month_domain_settings(effective_days, is_locked)`. Belum: kolom keterangan, penanda bulan berjalan, HE bulan 8-12 dan bulan 0.
+2. **T8b Halaqah (B)**. Anggota + **pindah santri** (tanggal efektif), pengampu per mapel (hari/sesi), **masa berlaku mapel** + alur **usulan pengampu lalu penetapan Masul** ("berlaku mulai bulan X", riwayat tetap, satu halaqah pindah serentak), status **Tuntas**. Alasan: `halaqah_mapel_aktif` sumber tunggal input/target/laporan. DB sudah ada: `halaqah_members(joined_on, left_on)`, `halaqah_subjects(halaqah_id, subject_id)`, `halaqah_mapel_aktif(p_bulan)` (parameter sudah ada, masih diabaikan). Belum: kolom masa berlaku, tempat usulan/penetapan, layar.
+3. **T8c Santri + tahun ajaran (S)**. Kelola santri, pindah kelompok, tambah tahun ajaran `create_academic_year` (posisi lanjut), HE khusus santri (`attendance.effective_days_override`). DB sudah ada: RPC `create_academic_year`, kolom override (dipakai 24 santri baru). Belum: layar.
+4. **T8d Kurikulum (B)**. Bidang/buku/item (tambah/ubah/urut/nonaktif), `resequence_subject` (Wasilah/Ghayah) dan `reorder_items`, kolom `value` Al Qur'an, peringatan selisih lama + catat `change_log`. DB sudah ada: tabel + fungsi. Belum: layar.
+5. **T8e Akun dan role (S)**. Kelola pengguna (butuh `service_role`), role **wali** (kapan aktif), aktif/nonaktif akun. DB sudah ada: `profiles.role`. Belum: layar; akun kini dibuat skrip lokal `create_auth_users.py`.
+
+Alasan urutan: (a) kalender dulu karena "bulan berjalan/terkunci" menjaga semua fitur; (b) halaqah-mapel sesudahnya karena menjadi sumber mapel aktif; (c) santri/tahun ajaran; (d) kurikulum; (e) akun. Kurikulum dan akun tidak memblokir data, jadi paling akhir.
+
+#### Temuan pemeriksaan data (29 November 2026, bukan tebakan)
+
+- **Bulan berjalan.** `target_bulan_berjalan` dan `target_info_konfirmasi` mengambil **bulan terbesar yang punya baris `month_domain_settings`** (bukan kalender nyata). Saat ini hanya bulan 1-7 terisi, sehingga aplikasi menganggap **Rabiul Akhir (7)**, padahal tanggal nyata 29 Nov 2026 kira-kira **Jumadal Akhir 1448 (bulan 9)**. Jika T8 mengisi HE 8-12, "bulan berjalan" akan **melompat ke Ramadhan (12)** dan bulan 1-11 langsung jadi "lewat". Karena itu **wajib penanda eksplisit**.
+- **Kunci bulan.** `is_locked` sudah ada dan semua `false`. Terkunci = dicentang manual per domain/bulan; "lewat" = `month_no < bulan berjalan`.
+- **Hari Efektif.** Hanya bulan 1-7 untuk 3 domain; **bulan 8-12 dan bulan 0 kosong**; **tidak ada kolom keterangan**. HE khusus santri lewat `attendance.effective_days_override` (24 baris, santri baru).
+- **Mapel halaqah.** `halaqah_subjects` hanya (halaqah_id, subject_id) tanpa masa berlaku. `halaqah_mapel_aktif(p_bulan)` sudah punya parameter bulan tetapi **masih diabaikan**, jadi siap dipakai T8.
+- **Pindah santri.** `halaqah_members` punya `joined_on/left_on`; saat ini **0 pindahan**. Menutup `left_on` mengakhiri keanggotaan; capaian/target lama tetap milik halaqah lama; bulan berjalan sesudah tanggal efektif ikut halaqah baru.
+- **Akun.** Dibuat `scripts/seed/create_auth_users.py` lewat Admin API + `service_role` lokal. Opsi: (1) **Edge Function** Supabase (aman, kunci tetap di server Supabase, tetap jalan dari cPanel, usaha sedang) **usul**; (2) Vercel serverless (aman tetapi **mengikat Vercel**, melanggar syarat pindah cPanel); (3) skrip admin lokal (sudah ada, aman, tetapi butuh operator dengan kunci).
+- **Kinerja RLS.** Policy memakai `is_staff()` per baris pada `progress_entries` (2.060 baris), `attendance` (2.104), `targets` (373), `halaqah_members`, `monthly_notes`, `subjects`; `curriculum_items` 10.954. Risiko sama seperti migrasi `000037`. Usul uji volume di T9.
+- **Regresi hak `000041`.** Penyebabnya migrasi `000040` **DROP lalu CREATE** fungsi (tipe balik berubah); fungsi baru otomatis mendapat **EXECUTE ke PUBLIC** (hak bawaan), jadi bukan "REVOKE terlalu luas". Risiko berulang setiap DROP+CREATE. Usul uji **positif**: `authenticated` punya EXECUTE pada daftar RPC yang dipakai frontend, **plus** uji pencegah: tidak ada RPC sensitif yang ter-GRANT ke PUBLIC/anon.
+
+#### Pertanyaan untuk Mudir (maks 12, dengan usulan jawaban)
+
+1. "Bulan berjalan" ditetapkan **manual** oleh Admin/Mudir, atau otomatis mengikuti kalender? *Usul: manual per domain.*
+2. Kapan Admin mengubahnya: awal bulan baru, atau setelah capaian bulan lalu selesai? *Usul: awal bulan baru.*
+3. "Terkunci" otomatis saat ganti bulan, atau tetap dicentang manual? *Usul: manual, bisa dibuka untuk koreksi.*
+4. HE **Data Awal (bulan 0)** juga diisi? *Usul: ya, sekali.*
+5. Satu halaqah boleh punya **lebih dari satu mapel aktif per bidang** pada bulan yang sama? *Usul: hanya satu per bidang per bulan.*
+6. Alur mapel: ada tombol **Usulkan** (pengampu) lalu **Setujui** (Masul), atau Masul menetapkan langsung? *Usul: usul lalu setujui; mapel lama tetap sampai disetujui.*
+7. Pindah santri: capaian/target bulan **lalu** ikut pindah atau tetap di halaqah lama? *Usul: tetap di halaqah lama; yang baru ikut halaqah baru.*
+8. Pembuatan akun: cukup skrip admin, atau perlu **layar kelola pengguna** di aplikasi? *Usul: layar + fungsi server aman; skrip sebagai cadangan.*
+9. Kapan role **wali** aktif dan boleh apa? *Usul: setelah T8c; hanya melihat anaknya.*
+10. Siapa boleh ubah/nonaktifkan item kurikulum: Mudir/Admin saja, atau juga Masul domain? *Usul: Mudir/Admin penuh; Masul pada domainnya.*
+11. Menyisipkan item mengubah selisih lama: cukup peringatan, atau perlu catat `change_log`? *Usul: peringatan + catat log.*
+12. Ambang kecepatan uji T9: pertahankan **kurang dari 1,5 detik** per halaman? *Usul: ya.*
+
+4. Setelah jawaban Mudir masuk: susun T8a sampai T8e, tulis migrasi baru (jangan ubah migrasi lama), **commit migrasi dulu sebelum diterapkan**; ganti DUMMY Wasilah/Ghayah dengan butir asli; isi HE 8-12 lewat layar. **Jangan mulai T9/T10 lebih awal.**
 
 ---
 
