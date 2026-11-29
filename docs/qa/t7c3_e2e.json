@@ -1,24 +1,19 @@
 {
-  "marker": "UJI-T7C3-20261129-002202",
-  "lulus": 29,
-  "gagal": [
-    "13b. Masul Wasilah: jumlah & daftar notifikasi target sesuai database (HP+desktop)",
-    "13c. Mudir: jumlah & daftar notifikasi target sesuai database (HP+desktop)",
-    "13d. Admin: jumlah & daftar notifikasi target sesuai database (HP+desktop)",
-    "13h. Masul Wasilah: 'Tuntas, menunggu keputusan Masul' tampil untuk mapel tuntas"
-  ],
+  "marker": "UJI-T7C3-20261129-101816",
+  "lulus": 33,
+  "gagal": [],
   "rincian": [
     {
       "uji": "1. Halaman Input siap: median 5 putaran < 1,5 detik",
       "ok": true,
-      "median": 1.37,
-      "maks": 1.378,
+      "median": 0.867,
+      "maks": 0.874,
       "sampel": [
-        1.378,
-        1.37,
-        1.371,
-        1.369,
-        1.365
+        0.867,
+        0.361,
+        0.874,
+        0.369,
+        0.869
       ]
     },
     {
@@ -186,11 +181,11 @@
     },
     {
       "uji": "13b. Masul Wasilah: jumlah & daftar notifikasi target sesuai database (HP+desktop)",
-      "ok": false,
+      "ok": true,
       "tampil": {
         "menunggu": 1,
         "dummy": 25,
-        "tanpa": 25,
+        "tanpa": 24,
         "level6": 1
       },
       "eks": {
@@ -204,11 +199,11 @@
     },
     {
       "uji": "13c. Mudir: jumlah & daftar notifikasi target sesuai database (HP+desktop)",
-      "ok": false,
+      "ok": true,
       "tampil": {
         "menunggu": 1,
         "dummy": 25,
-        "tanpa": 25,
+        "tanpa": 24,
         "level6": 1
       },
       "eks": {
@@ -222,11 +217,11 @@
     },
     {
       "uji": "13d. Admin: jumlah & daftar notifikasi target sesuai database (HP+desktop)",
-      "ok": false,
+      "ok": true,
       "tampil": {
         "menunggu": 1,
         "dummy": 25,
-        "tanpa": 25,
+        "tanpa": 24,
         "level6": 1
       },
       "eks": {
@@ -258,8 +253,8 @@
     },
     {
       "uji": "13h. Masul Wasilah: 'Tuntas, menunggu keputusan Masul' tampil untuk mapel tuntas",
-      "ok": false,
-      "potongan": "Target Ilmu Wasilah\n\nBuka halaman Target\n1 menunggu persetujuan\n25 target DUMMY\n25 belum punya target\n1 tuntas (tanpa mapel)\n\nMenunggu persetujuan (Masul domain / Mudir / Admin):\n\nLevel Dasar A · Baca · target Baca · Ayo"
+      "ok": true,
+      "potongan": "Target Ilmu Wasilah\n\nBuka halaman Target\n1 menunggu persetujuan\n25 target DUMMY\n24 belum punya target\n1 tuntas (tanpa mapel)\n\nMenunggu persetujuan (Masul domain / Mudir / Admin):\n\nLevel Dasar A · Baca · target Baca · Ayo"
     },
     {
       "uji": "13i. Setelah 'Setujui semua': target disetujui & notifikasi 0 menunggu",
@@ -288,14 +283,14 @@
         {
           "tabel": "change_log",
           "sebelum": {
-            "baris": 1692,
-            "maks_id": 2730,
-            "checksum_sampai_maks": "26e72fe3a70526edc9d641388d7b051e"
+            "baris": 2521,
+            "maks_id": 3559,
+            "checksum_sampai_maks": "fa8b5810bf7f5c69aea95d00bb7e41db"
           },
           "sesudah": {
-            "baris": 1752,
-            "maks_id": 2790,
-            "checksum_sampai_maks": "b245e5a987f35fecf6e6db8d5476abec"
+            "baris": 2581,
+            "maks_id": 3619,
+            "checksum_sampai_maks": "1e18cb2018bab34a747a9615f4b04941"
           },
           "selisih_baris": 60,
           "baris_lama_utuh": false

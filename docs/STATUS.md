@@ -1,6 +1,6 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **29 November 2026** (T7c **[3c]** sesi lanjutan: **penyebab E2E menggantung DITEMUKAN & DIPERBAIKI** — `serve_dist.py` satu-koneksi (kelaparan) + `page.wait_for_timeout` di loop notifikasi tanpa batas waktu; E2E notifikasi kini **JALAN SAMPAI SELESAI** (29 LULUS / 4 GAGAL). 4 gagal = **satu temuan nyata**: kotak "belum punya target" menampilkan **25** sedangkan hitungan DB **24** untuk bulan 6 (selisih 1, konsisten semua role; **BELUM diputuskan** benar yang mana — pertanyaan terbuka untuk Mudir). Tangkapan layar per role ada di `docs/qa/t7c3/`. Notifikasi `target_belum_domain` sudah terpasang & terbukti tampil; **verifikasi angka belum tuntas** karena temuan 25-vs-24 itu. Rincian: bagian 2r.
+**Sumber kebenaran status.** Diperbarui: **29 November 2026** (T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP). Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
 Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`.
 
 | | |
@@ -10,7 +10,18 @@ Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`
 | Commit terakhir | lihat `git log -1` (dokumen ini ikut di-commit) |
 | Keadaan Git saat pembaruan | bersih, sinkron `origin/main` setelah commit dokumentasi |
 | Situs produksi | `https://kusafa-app.vercel.app` |
-| Migrasi terakhir | `20261128000036_kewajiban_target_gabungan.sql` (tercatat; berikutnya `20261129000037_...` atau tanggal berjalan) |
+| Migrasi terakhir | `20261129000037_rls_select_performa.sql` (tercatat di `schema_migrations`; berikutnya `20261130000038_...` atau tanggal berjalan) |
+
+### Hasil uji terakhir (T7c [3c], 29 November 2026)
+
+| Rangkaian | Hasil |
+|---|---|
+| `test_t7c3_e2e.py` (E2E penuh **33 uji**, termasuk 13b-13i notifikasi per role: Masul Wasilah, Mudir, Admin lihat; Mudarris/ah, Masul Al Quran, Musyrif/ah tidak lihat; "Tuntas"; "Setujui semua") | **33/33 LULUS**; sidik jari **SAMA** (16.504 baris, 19 tabel) |
+| `npm run typecheck` / `npm run build` / `npm test` | hijau / berhasil / **14/14** |
+| Smoke produksi Vercel (baca saja, `DATA_UJI=0`) | **42/42 PASS** — `docs/qa/smoke_e2e_2026-11-29_prod.json` |
+| Waktu RPC `target_belum_domain('wasilah', bulan 6)` sebagai Masul Wasilah | **0,135 s** (sebelum migrasi `000037`: 3,56 s; batas `authenticated` = 8 s) |
+| `count(*) curriculum_items` sebagai `authenticated` | **0,083 s** (sebelum: 3,48 s; sebagai `postgres` 0,11 s) |
+| `python scripts/check_repo_safety.py` | lolos |
 
 ### Hasil uji terakhir (T7c [3b], 28 November 2026)
 
@@ -25,7 +36,7 @@ Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`
 | Smoke produksi Vercel (baca saja) | **42/42 PASS** setelah deploy form T7c (27 Nov) — diulang setelah merge [3b] |
 
 **Data sekarang:** capaian **2.036** (jumlah seed), kehadiran **599 / 756 / 749**, `monthly_notes` 0,
-`change_log` bertambah (append-only; baris lama utuh), `targets` **363** (327 Al Qur'an setelah R5 dihapus + 25 DUMMY Wasilah + 11 DUMMY Ghayah; DUMMY berbentuk TUJUAN AKHIR tanpa amount). Migrasi **36**.
+`change_log` bertambah (append-only; baris lama utuh), `targets` **363** (327 Al Qur'an setelah R5 dihapus + 25 DUMMY Wasilah + 11 DUMMY Ghayah; DUMMY berbentuk TUJUAN AKHIR tanpa amount). Migrasi **37**.
 
 Semua angka di bawah diperiksa langsung pada 23-26 November 2026 (perintah dan hasilnya dicatat di bagian terkait).
 Sesuatu yang belum dijalankan atau belum diuji ditulis **BELUM DIVERIFIKASI**, bukan SELESAI.
@@ -62,7 +73,7 @@ Urutan tugas mengikuti `prompts/OPENCODE.md` dan **tidak boleh diubah**.
 | **T7c [2/3]** | **BACKEND**: simpan gabungan capaian + target bulan depan, `halaqah_mapel_aktif`, tuntas & Level 6, laporan Wasilah/Ghayah = butir/posisi target | **SELESAI** (lihat 2r) | migrasi `000033`-`000035`, `test_t7c_simpan_gabungan.py` 18/18, regresi penuh hijau, sidik jari SAMA | Kewajiban target = mapel aktif yang **boleh ditulis pemanggil**; dikonfirmasi Mudir sebagai **keputusan ⓐ** (jawaban §5.13) |
 | **T7c [3/3] form** | **UI butir 1-2**: form Input Wasilah/Ghayah = capaian + **target bulan depan** (butir kurikulum via `DropdownCari`), simpan gabungan `wasilah_simpan_gabungan`, kewajiban target keputusan ⓐ, peringatan + konfirmasi target di bawah capaian, "Tuntas, target tidak wajib", Level 6 | **SELESAI** (butir 1-2); **[3b] & [3c] belum** | migrasi `000036`, `FormInputWasilah.tsx`, `InputWasilahPage.tsx`, `DropdownCari.tsx`, `test_t7c_form_e2e.py` 4/4 (sidik jari SAMA), banner sukses dipindah ke induk agar tampil | Jalur simpan lama `wasilah_input_save` **ditutup** (melempar galat); produksi kembali konsisten setelah UI baru di-push. [3b]=tab `/target` massal; [3c]=notifikasi, E2E penuh, tangkapan layar |
 | **T7c [3b]** | **UI tab `/target` + tabel Capaian**: satu baris per halaqah, kolom = mapel aktif bulan itu (label butir target), tombol **"Setujui semua target halaqah ini"** (`setujui_target_halaqah`, Masul domain/Mudir/Admin), tolak beralasan wajib, bulan terkunci/lewat hanya Mudir/Admin + dialog konfirmasi, `FormTarget` Ubah memakai `DropdownCari`; tabel Capaian menampilkan `target_label` + "Tercapai"/"Kurang N butir"/"–"; HP 360 px kartu per halaqah tanpa geser samping | **SELESAI** | `TabelTargetHalaqah.tsx` (baru), `TargetDomainPage.tsx`, `TabelWasilah.tsx`, `TabelCapaian.tsx`, `laporan.ts`, `target.ts`, `FormTarget.tsx`, `test_t7c3_e2e.py` 24/24 (sidik jari SAMA) | **[3c] belum** (notifikasi `target_belum_domain`, tangkapan layar tambahan). Ambang halaman Input: median 5 putaran **1,382 s** (maks 2,394 s) → tidak perlu optimasi |
-| **T7c [3c]** | **Notifikasi "belum punya target" per role** + E2E penuh + tangkapan layar | **SEBAGIAN** (JALAN, 29/33; 4 gagal = temuan 25-vs-24) | `KotakBelumLengkap.tsx` (`target_belum_domain`), migrasi `000036`; `test_t7c3_e2e.py` 13a-13i + `serve_dist.py` (threaded); tangkapan `docs/qa/t7c3/*notif*.png` (desktop+HP) | **Penyebab menggantung DIPERBAIKI** (lihat 2r). 13b/13c/13d/13h gagal karena kotak menampilkan **25** "belum punya target" sedangkan cermin DB **24** (bulan 6, selisih 1, semua role). **Pertanyaan terbuka Mudir**: angka mana yang benar (kotak vs DB) — karena `target_belum_domain` dijalankan di bawah RLS pengguna sedangkan cermin uji memakai service role. Sisanya (menunggu, DUMMY, Level 6, "Level Dasar A", "Tuntas", "Setujui semua") LULUS |
+| **T7c [3c]** | **Notifikasi "belum punya target" per role** + E2E penuh + tangkapan layar | **SELESAI** | `KotakBelumLengkap.tsx` (`target_belum_domain`), migrasi `000036` + `000037` (performa RLS); `test_t7c3_e2e.py` 13a-13i + perbaikan `buka_target_wasilah` (`wait_for_selector`) + `serve_dist.py` (threaded); tangkapan `docs/qa/t7c3/*notif*.png` (desktop+HP) | **Dua penyebab temuan 25-vs-24 DIPERBAIKI** (lihat 2s): (1) uji — `buka_target_wasilah` melewatkan pemilihan bulan karena `count()` dicek sebelum React me-mount (kini `wait_for_selector`); (2) database — RPC bulan 6 kena `57014 statement timeout` (policy RLS `for all` + `is_staff()` per baris) → migrasi `000037` (RPC 3,56 s → 0,11 s). E2E penuh **33/33 LULUS**, sidik jari SAMA, smoke produksi **42/42**. **Tidak ada pertanyaan terbuka**: semantik `target_belum_domain` sudah benar (mapel yang untuk bulan depan SUDAH punya target hidup `diajukan`/`disetujui` TIDAK dihitung "belum") |
 | **T8** | Kurikulum, halaqah, santri, kalender, Hari Efektif & kunci bulan | **BELUM** | Rute `/kurikulum`, `/halaqah`, `/pengaturan` memakai `PlaceholderPage` | Hari Efektif saat ini hanya bisa diisi lewat SQL/dashboard || **T9** | Pengujian & QA | **SEBAGIAN** | Panggung otomatis luas: `tests/` 14 uji, `scripts/qa/` ± 20 rangkaian (DB, E2E, RLS, banding Excel, sidik jari) | Masih ada 8 sel RLS SKIP dan belum ada proyek QA terpisah |
 | **T10** | Deploy akhir (hapus data dummy, repo privat) | **BELUM** | - | Repo masih publik, data dummy masih ada |
 
@@ -1131,31 +1142,61 @@ verifikasi notifikasi per role, tangkapan layar HP/desktop.
 - Bukti perbaikan: E2E **tidak menggantung lagi** — jalan sampai langkah 14 (finally) dalam ±3 menit,
   **29 LULUS / 4 GAGAL**. Pemulihan data **SAMA** (16.504 baris) setelah setiap jalan.
 
-### 2. Temuan 25-vs-24 (4 gagal) - BELUM DIPUTUSKAN, pertanyaan terbuka
+## 2s. T7c [3c] SELESAI - temuan 25-vs-24 terpecah: sisi UJI + timeout RPC (29 November 2026)
 
-Kotak "Target Ilmu Wasilah" (13b Masul Wasilah / 13c Mudir / 13d Admin / 13h tuntas) menampilkan
-**25** "belum punya target", sedangkan cermin DB memakai service role menampilkan **24** untuk
-bulan 6 (Rabiul Awwal → bulan depan Rabiul Akhir). Selisihnya **1, konsisten untuk semua role**.
-Sub-klaim LAIN **LULUS**: 1 menunggu persetujuan ✓, 25 target DUMMY ✓, 1 tuntas (tanpa mapel/Level 6) ✓,
-judul "Belum punya target untuk Rabiul Akhir 1447" ✓, "Level Dasar A" tampil ✓.
+### 1. Penyebab 1: sisi UJI (pemilihan bulan dilewati)
 
-- Logika UI (`KotakBelumLengkap.tsx` 455-458) **identik** dengan cermin uji: `belum` = baris
-  `halaqah × halaqah_mapel_aktif` yang bukan tuntas, bukan Level 6, dan tidak punya target
-  `diajukan`/`disetujui` untuk bulan depan.
-- `target_belum_domain` berjalan di bawah **RLS pengguna** (security invoker); cermin uji memakai
-  **service role** (bypass RLS). Selisih 1 bisa berarti target uji tak terlihat di bawah RLS
-  pengguna, **atau** ada kejanggalan data. Belum dipastikan **angka mana yang benar**.
-- **Tindakan:** dihentikan sesuai AGENTS.md ("bila data janggal, berhenti dan tanyakan").
-  **Perlu keputusan Mudir / debug RPC ber-autentikasi** untuk memastikan angka yang benar, lalu
-  uji atau aplikasi disesuaikan. Tidak dianggap SELESAI.
+`buka_target_wasilah()` di `scripts/qa/test_t7c3_e2e.py` memeriksa `p.locator("#input-wasilah-bulan").count()`
+segera setelah `goto(..., wait_until="load")`. Bila React belum me-mount halaman, `count()` = 0 → pemilihan
+"Rabiul Awwal" (bulan 6) **dilewati diam-diam** → kotak memakai bulan default (bulan 7) dan menghitung "belum"
+untuk **bulan 8 = 25**, sedangkan cermin uji menghitung dari bulan 6 → bulan depan 7 = **24**. Selisih 1 bukan
+kejanggalan data, melainkan **bulan yang dipakai berbeda**. **Perbaikan:** `p.wait_for_selector("#input-wasilah-bulan")`
+sebelum pemeriksaan `count()`. Log `[DIAG-REQ] p_bulan=...` sementara (kini dihapus dari repo) membuktikan RPC
+memang dipanggil untuk bulan 6 setelah perbaikan.
+
+### 2. Penyebab 2: sisi DATABASE (57014 canceling statement due to statement timeout)
+
+Setelah pemilihan bulan benar, keempat panggilan RPC bulan 6 dari browser gagal **HTTP 500**:
+`{"code":"57014","message":"canceling statement due to statement timeout"}` (batas `authenticated` = 8 detik).
+Diukur sebagai Masul Wasilah (klaim JWT disimulasikan; semua dalam transaksi + rollback → tanpa jejak):
+
+| Pengukuran | Sebelum | Sesudah migrasi `000037` |
+|---|---|---|
+| `count(*) curriculum_items` | 3,48 s (sebagai `postgres` 0,11 s) | 0,083 s |
+| `mapel_tuntas` 25 kali (baris RPC) | 3,63 s | 0,097 s |
+| RPC `target_belum_domain('wasilah', bulan 6)` | 3,56 s | 0,11-0,14 s |
+
+Dua penyebab di policy RLS (semantik bisnis TIDAK diubah):
+- Policy tulis dibuat **`for all`** (`items_write`, `books_write`, `halaqahs_write`, `halaqah_subjects_write`,
+  `halaqah_teachers_write`, `halaqah_members_write`, `subjects_write`). Policy `for all` **juga dipakai untuk
+  SELECT**, sehingga tiap baris `curriculum_items` (10.954 baris) mengevaluasi
+  `can_manage(domain_of_book(book_id))`: subquery ke `books`+`subjects` **per baris**.
+- Policy baca memakai `using (public.is_staff())`, dipanggil **per baris** (~80 mikrodetik/panggilan; 10.954 baris
+  ≈ 0,85 s) meski tanpa policy tulis di atas.
+
+**Migrasi `20261129000037_rls_select_performa.sql`:** (a) policy tulis `for all` dipecah menjadi
+`insert` / `update` / `delete` dengan syarat yang sama persis; (b) syarat baca dibungkus subselect
+`using ((select public.is_staff()))` agar dievaluasi **sekali per perintah** (InitPlan). Hak akses tidak berubah
+(karena `can_manage(d)` hanya benar untuk role yang juga lolos `is_staff()`, dan hak SELECT tetap dari policy
+`*_read`). Protokol migrasi dipatuhi: berkas di-commit + push **dulu** (commit `cef9b87`), baru diterapkan, lalu
+tercatat di `supabase_migrations.schema_migrations` versi `20261129000037`.
 
 ### 3. Tangkapan layar per role
 
 `docs/qa/t7c3/`: `desktop_notif_{masul_wasilah,mudir,admin}.png` + `mobile_notif_{masul_wasilah,mudir,admin}.png`
-(360 px) + `desktop_notif_tuntas_1280.png` — 7 berkas, diambil dari jalan E2E terakhir.
+(360 px) + `desktop_notif_tuntas_1280.png` — 7 berkas, diambil dari jalan E2E terakhir (33/33 hijau).
 
 ### 4. Hasil uji [3c]
 
-`npm test` 14/14; `npm run typecheck` hijau; `npm run build` berhasil (JS 573,77 kB gzip 161,21 kB);
-`check_repo_safety.py` **LOLOS**; sidik jari **SAMA** (16.504 baris) setelah setiap jalan E2E.
-`test_t7c3_e2e.py` **29 LULUS / 4 GAGAL** (semua 24 langkah [3b] tetap hijau).
+`npm run typecheck` hijau; `npm run build` berhasil (tanpa jejak DIAG); `npm test` **14/14**;
+`test_t7c3_e2e.py` **33 LULUS / 0 GAGAL** (semua 24 langkah [3b] tetap hijau); smoke produksi
+`https://kusafa-app.vercel.app` **42/42 PASS** (baca saja, `docs/qa/smoke_e2e_2026-11-29_prod.json`);
+`check_repo_safety.py` **LOLOS**; sidik jari **SAMA** (16.504 baris) sebelum dan sesudah seluruh rangkaian uji.
+
+### 5. Keputusan semantik (Mudir) — TIDAK ada perubahan logika
+
+Keputusan Mudir atas pertanyaan 25-vs-24: halaqah × mapel yang untuk bulan depan **sudah punya target hidup
+(`diajukan`/`disetujui`) TIDAK dihitung "belum punya target"**; hanya yang belum ada target sama sekali. Fungsi
+`target_belum_domain` (migrasi `000036`) **sudah mengikuti aturan itu** (`ada_diajukan`/`ada_disetujui` dihitung
+untuk bulan depan). Jadi selisih 25-vs-24 murni akibat bulan berbeda pada penyebab 1, dan 500/timeout pada
+penyebab 2 — keduanya kini diperbaiki. Tidak ada pertanyaan terbuka untuk [3c].

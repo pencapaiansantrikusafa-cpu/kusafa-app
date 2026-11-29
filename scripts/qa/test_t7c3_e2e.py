@@ -300,6 +300,12 @@ def main() -> int:  # noqa: C901
         _progres(f"login {a.get('email','')} selesai, buka /input/wasilah")
         p.goto(f"{BASE}/input/wasilah", wait_until="load")
         _progres("  goto selesai")
+        # T7c[3c] temuan 25-vs-24: tunggu form (dropdown bulan) TERPASANG dulu. Dahulu
+        # count() diperiksa segera setelah `load`; bila React belum me-mount halaman,
+        # pilihan bulan DILEWATI diam-diam, kotak memakai bulan default (7) dan menghitung
+        # "belum" untuk bulan 8 (25), tak cocok dengan cermin bulan 6 → depan bulan 7 (24).
+        p.wait_for_selector("#input-wasilah-bulan", timeout=30000)
+        _progres("  dropdown bulan terpasang")
         tunggu_notifikasi_selesai(p)
         _progres("  tunggu notifikasi selesai")
         if p.locator("#input-wasilah-bulan").count():

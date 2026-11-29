@@ -5,7 +5,7 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
-## 29 November 2026 - T7c [3c] penyebab E2E menggantung diperbaiki + temuan 25-vs-24
+## 29 November 2026 - T7c [3c] SELESAI: notifikasi per role 33/33, temuan 25-vs-24 terpecah (uji + timeout RPC)
 
 - **Penyebab E2E notifikasi menggantung (13b) DITEMUKAN & DIPERBAIKI** — dua sebab:
   (A) `scripts/qa/serve_dist.py` memakai `socketserver.TCPServer` **satu koneksi** → Chrome preconnect
@@ -16,14 +16,31 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
   `locator.wait_for` (satu panggilan berbatas) + `time.sleep`; semua panggilan berbatas waktu.
 - **Pengerasan uji** `test_t7c3_e2e.py`: `signal.alarm` (pengawas keras, `finally` pemulihan wajib jalan),
   `faulthandler.dump_traceback_later`, halaman baru per peran, log progres tiap langkah. E2E kini
-  **jalan sampai selesai** (±3 menit) — **29 LULUS / 4 GAGAL**, sidik jari **SAMA** (16.504 baris).
+  **jalan sampai selesai** (±3 menit) — **29 LULUS / 4 GAGAL** (sementara; 4 sisa = temuan 25-vs-24 yang
+  diselesaikan di bawah), sidik jari **SAMA** (16.504 baris).
 - **Tangkapan layar** notifikasi per role (HP 360 px + desktop) di `docs/qa/t7c3/` (7 berkas).
-- **Temuan 25-vs-24 (BELUM DIPUTUSKAN)**: kotak "belum punya target" menampilkan **25** vs cermin DB
-  **24** untuk bulan 6 (selisih 1, semua role). Sub-klaim lain LULUS (menunggu, DUMMY, Level 6, judul,
-  "Level Dasar A", "Tuntas", "Setujui semua"). Perlu keputusan Mudir / debug RPC ber-autentikasi.
+- **Temuan 25-vs-24 TERPECAH menjadi dua penyebab nyata**:
+  (1) **sisi uji** — `buka_target_wasilah()` memeriksa `#input-wasilah-bulan` segera setelah `load`;
+  bila React belum me-mount, `count()` = 0 sehingga pemilihan bulan 6 **dilewati diam-diam** dan kotak
+  memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) vs cermin bulan 6 (24). Kini
+  `wait_for_selector("#input-wasilah-bulan")` sebelum memilih.
+  (2) **sisi database** — RPC `target_belum_domain` bulan 6 gagal **HTTP 500 `57014 canceling statement
+  due to statement timeout`** (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all`
+  ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil
+  per baris. Terukur sebelum: `count(*) curriculum_items` 3,48 s, `mapel_tuntas` 25× 3,63 s, RPC 3,56 s.
+- **Migrasi `20261129000037_rls_select_performa.sql`**: policy tulis `for all` dipecah menjadi
+  insert/update/delete (syarat sama persis) + syarat baca dibungkus `using ((select public.is_staff()))`
+  agar dievaluasi sekali per perintah (InitPlan). Hasil: RPC **0,11-0,14 s**, `count(*) curriculum_items`
+  **0,083 s**. Hak akses & semantik bisnis **tidak berubah**. Berkas di-commit+push dulu (`cef9b87`),
+  baru diterapkan, lalu tercatat di `schema_migrations`.
+- **Keputusan Mudir tercatat**: halaqah × mapel yang untuk bulan depan **sudah punya target hidup
+  (`diajukan`/`disetujui`) tidak dihitung "belum punya target"**; hanya yang belum ada target sama sekali.
+  Fungsi `target_belum_domain` memang sudah mengikuti aturan itu — tidak ada perubahan logika.
 - **Aturan baru di `AGENTS.md`**: migrasi **di-commit dulu sebelum diterapkan** ke database; semua
   perintah uji **berbatas waktu** + keluaran ke `/tmp/*.log` (tidak menunggu tanpa batas).
-- `npm test` 14/14; `typecheck` hijau; `build` berhasil; `check_repo_safety.py` **LOLOS**.
+- **Hasil akhir**: `test_t7c3_e2e.py` **33 LULUS / 0 GAGAL**, sidik jari **SAMA** (16.504 baris);
+  `npm test` 14/14; `typecheck` hijau; `build` berhasil; smoke produksi **42/42 PASS**; `check_repo_safety.py`
+  **LOLOS**.
 
 ---
 
