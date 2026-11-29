@@ -2,6 +2,7 @@ import { Navigate, useParams } from "react-router-dom";
 import TabDomain from "../components/TabDomain";
 import { useAuth } from "../lib/auth-context";
 import { DOMAIN_LABEL, DOMAIN_URUT, domainInputUntuk, navItemsFor, type Domain } from "../lib/roles";
+import AlquranPaketPage from "./AlquranPaketPage";
 import TargetDomainPage from "./TargetDomainPage";
 
 function adalahDomain(v: string | undefined): v is Domain {
@@ -55,7 +56,7 @@ export default function TargetPage() {
       />
 
       <div id="isi-target" role="tabpanel" aria-label={`Target ${DOMAIN_LABEL[aktif]}`}>
-        <TargetDomainPage key={aktif} domain={aktif} />
+        {aktif === "alquran" ? <AlquranPaketPage /> : <TargetDomainPage key={aktif} domain={aktif} />}
       </div>
     </div>
   );

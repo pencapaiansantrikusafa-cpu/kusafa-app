@@ -110,7 +110,7 @@ def main() -> int:  # noqa: C901
         catat("4. daftar target punya baris data", len(page.query_selector_all("tbody tr")) > 0,
               baris=len(page.query_selector_all("tbody tr")))
         kepala = page.inner_text("thead").lower()
-        for kolom in ("sasaran", "mata pelajaran", "target", "berlaku mulai", "status", "aksi"):
+        for kolom in ("sasaran", "tilawah", "tahfidz", "kitabah", "berlaku mulai", "status", "aksi"):
             catat(f"5. kepala kolom '{kolom}' ada", kolom in kepala)
         ada_setuju = page.get_by_role("button", name="Setujui", exact=True).count() > 0
         catat("6. Mudir melihat tombol aksi (Ubah/Riwayat)", ada_setuju or page.get_by_role("button", name="Ubah", exact=True).count() > 0)
@@ -169,8 +169,8 @@ def main() -> int:  # noqa: C901
         page.get_by_role("button", name="Ajukan target", exact=True).click()
         page.wait_for_selector('[aria-labelledby="judul-form-target"]', timeout=20000)
         teks_form = page.inner_text('[aria-labelledby="judul-form-target"]')
-        catat("11. form ajukan target memuat label wajib",
-              all(k in teks_form for k in ("Mata pelajaran", "Target", "Bulan", "Tahun Hijriyah")),
+        catat("11. form ajukan target Ilmu Wasilah memuat label wajib",
+              all(k in teks_form for k in ("Mata pelajaran", "Butir tujuan akhir", "Bulan", "Tahun Hijriyah")),
               cuplikan=teks_form[:80])
         # Bulan default berasal dari RPC `target_bulan_berjalan` (bukti panggilan RPC bernama berhasil).
         bulan_terpilih = (page.inner_text("#target-bulan-berlaku-bulan") or "").strip()
@@ -178,38 +178,39 @@ def main() -> int:  # noqa: C901
         catat("11b. bulan berjalan terisi otomatis dari database",
               bulan_terpilih not in ("", "— pilih —") and tahun_terpilih not in ("", "— pilih —"),
               bulan=bulan_terpilih, tahun=tahun_terpilih)
-        catat("11c. form Ilmu Wasilah: target bulanan, tanpa pilihan santri",
-              "Target bulanan" in teks_form and "Santri" not in teks_form)
+        catat("11c. form Ilmu Wasilah: mata pelajaran + butir, tanpa pilihan santri",
+              "Mata pelajaran" in teks_form and "Butir tujuan akhir" in teks_form
+              and "Santri" not in teks_form)
         page.screenshot(path=str(FOTO / "desktop_04_form_ajukan.png"), full_page=False)
         page.get_by_role("button", name="Batal", exact=True).click()
         page.wait_for_timeout(500)
 
-        # Form ajukan target Al Qur'an: ada santri + pilihan massal, bulan default dari database.
+        # Form paket target Al Qur'an: pilih santri, tiga isian angka, bulan default dari database.
         page.goto(f"{BASE}/target/alquran", wait_until="load")
         tunggu_tabel(page)
-        page.get_by_role("button", name="Ajukan target", exact=True).click()
-        page.wait_for_selector('[aria-labelledby="judul-form-target"]', timeout=20000)
-        teks_alquran = page.inner_text('[aria-labelledby="judul-form-target"]')
-        catat("11d. form Al Qur'an: pilih santri + target massal per halaqah",
-              "Santri" in teks_alquran and "seluruh anggota halaqah" in teks_alquran
-              and "Target harian" in teks_alquran)
-        catat("11e. form Al Qur'an: bulan berjalan terisi otomatis",
-              (page.inner_text("#target-bulan-berlaku-bulan") or "").strip() not in ("", "— pilih —"),
-              bulan=(page.inner_text("#target-bulan-berlaku-bulan") or "").strip())
+        page.get_by_role("button", name="Ajukan target santri", exact=True).click()
+        page.wait_for_selector('[aria-labelledby="judul-form-paket"]', timeout=20000)
+        teks_alquran = page.inner_text('[aria-labelledby="judul-form-paket"]')
+        catat("11d. form paket Al Qur'an: pilih santri + tiga isian angka",
+              "Santri" in teks_alquran and "Tilawah" in teks_alquran
+              and "Tahfidz" in teks_alquran and "Kitabah" in teks_alquran)
+        catat("11e. form paket: bulan berjalan terisi otomatis",
+              (page.inner_text("#paket-bulan-berlaku-bulan") or "").strip() not in ("", "— pilih —"),
+              bulan=(page.inner_text("#paket-bulan-berlaku-bulan") or "").strip())
         page.screenshot(path=str(FOTO / "desktop_07_form_alquran.png"), full_page=False)
         page.get_by_role("button", name="Batal", exact=True).click()
         page.wait_for_timeout(500)
 
-        # Saringan status: "Diajukan" pada data dummy = keadaan kosong yang benar.
+        # Saringan status: "Menunggu" pada data dummy = keadaan kosong yang benar.
         tunggu_tabel(page)
-        page.click("#target-filter-status-alquran")
-        page.fill('input[aria-label="Cari Status"]', "Diajukan")
+        page.click("#target-alquran-filter-status")
+        page.fill('input[aria-label="Cari Status"]', "Menunggu")
         page.wait_for_timeout(400)
         page.get_by_role("option").first.click()
         page.wait_for_timeout(1500)
         teks = page.inner_text("main")
-        catat("12. saringan status 'Diajukan' menampilkan keadaan kosong",
-              "Belum ada target pada saringan ini" in teks, cuplikan=teks[-120:])
+        catat("12. saringan status 'Menunggu' menampilkan keadaan kosong",
+              "Belum ada santri" in teks, cuplikan=teks[-120:])
         page.screenshot(path=str(FOTO / "desktop_05_filter_diajukan.png"), full_page=True)
         ctx.close()
 

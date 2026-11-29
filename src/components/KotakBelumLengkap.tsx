@@ -65,9 +65,11 @@ interface TargetBaris {
   target_item_id: string | null;
   status: "diajukan" | "disetujui" | "ditolak" | "dibatalkan";
   note: string | null;
+  /** T7d [2/2]: pengenal paket; tiga bidang Al Qur'an berbagi satu nilai. */
+  pengajuan_id: string | null;
 }
 
-/** Target yang menunggu persetujuan. */
+/** Target yang menunggu persetujuan (satu entri = satu paket di Al Qur'an). */
 interface MenungguTarget {
   id: string;
   sasaran: string;
@@ -77,6 +79,8 @@ interface MenungguTarget {
   /** Butir tujuan akhir (Wasilah/Ghayah). */
   butir: string | null;
   dummy: boolean;
+  /** T7d [2/2]: ringkasan tiga bidang paket Al Qur'an (mis. "Tilawah 2, Tahfidz 10, Kitabah 1"). */
+  ringkasBidang: string | null;
 }
 
 /** Sasaran (santri per mapel Al Qur'an, atau halaqah per mapel Wasilah/Ghayah) tanpa target. */
@@ -365,7 +369,7 @@ export default function KotakBelumLengkap({
             supabase
               .from("targets")
               .select(
-                "id, subject_id, student_id, halaqah_id, effective_month_id, amount, amount_period, target_item_id, status, note",
+                "id, subject_id, student_id, halaqah_id, effective_month_id, amount, amount_period, target_item_id, status, note, pengajuan_id",
               )
               .eq("domain", DOMAIN)
               .order("id", { ascending: true })
@@ -393,19 +397,45 @@ export default function KotakBelumLengkap({
             }
           }
 
-          const menunggu: MenungguTarget[] = daftarTarget
-            .filter((t) => t.status === "diajukan")
-            .map((t) => ({
-              id: t.id,
-              sasaran: t.student_id
-                ? petaNama.get(t.student_id) ?? "(santri)"
-                : petaHalaqah.get(t.halaqah_id ?? "") ?? "(halaqah)",
-              mapel: namaMapel.get(t.subject_id) ?? "",
-              amount: t.amount,
-              period: t.amount_period,
-              butir: t.target_item_id ? petaButir.get(t.target_item_id) ?? null : null,
-              dummy: (t.note ?? "").startsWith("DUMMY"),
-            }));
+          // T7d [2/2]: Al Qur'an dihitung PER PAKET (satu santri = satu paket tiga
+          // bidang), bukan per baris bidang. Wasilah/Ghayah tetap satu baris = satu
+          // pengajuan (per halaqah x mapel). Paket = `pengajuan_id`; baris lama tanpa
+          // paket dihitung per baris supaya tetap jujur.
+          const diajukan = daftarTarget.filter((t) => t.status === "diajukan");
+          const perPaket =
+            DOMAIN === "alquran"
+              ? [...diajukan
+                  .reduce((peta, t) => {
+                    const kunci =
+                      t.pengajuan_id ??
+                      `${t.student_id ?? t.halaqah_id ?? ""}|${t.effective_month_id}|${t.id}`;
+                    const arr = peta.get(kunci) ?? [];
+                    arr.push(t);
+                    peta.set(kunci, arr);
+                    return peta;
+                  }, new Map<string, TargetBaris[]>())
+                  .values()]
+              : diajukan.map((t) => [t]);
+
+          const menunggu: MenungguTarget[] = perPaket.map((paket) => {
+            const utama = paket[0];
+            const daftarBidang = paket
+              .map((t) => `${namaMapel.get(t.subject_id) ?? ""} ${t.amount ?? "—"}`.trim())
+              .join(", ");
+            return {
+              id: utama.pengajuan_id ?? utama.id,
+              sasaran: utama.student_id
+                ? petaNama.get(utama.student_id) ?? "(santri)"
+                : petaHalaqah.get(utama.halaqah_id ?? "") ?? "(halaqah)",
+              mapel: namaMapel.get(utama.subject_id) ?? "",
+              amount: utama.amount,
+              period: utama.amount_period,
+              butir: utama.target_item_id ? petaButir.get(utama.target_item_id) ?? null : null,
+              dummy: paket.some((t) => (t.note ?? "").startsWith("DUMMY")),
+              /** Ringkasan tiga bidang paket Al Qur'an (mis. "Tilawah 2, Tahfidz 10"). */
+              ringkasBidang: DOMAIN === "alquran" ? daftarBidang : null,
+            };
+          });
           const dummy = daftarTarget.filter(
             (t) => (t.note ?? "").startsWith("DUMMY") && berlakuSampai(t),
           ).length;
@@ -712,10 +742,18 @@ export default function KotakBelumLengkap({
                   <ul className="mt-1 space-y-0.5 text-xs text-gray-700">
                     {data.target.menunggu.slice(0, 5).map((t) => (
                       <li key={t.id}>
-                        {t.sasaran} · {t.mapel} ·{" "}
-                        {t.butir
-                          ? `target ${t.butir}`
-                          : `target ${t.amount ?? "—"} ${t.period === "harian" ? "per hari" : "per bulan"}`}
+                        {t.sasaran}
+                        {t.ringkasBidang ? (
+                          <> · paket: {t.ringkasBidang}</>
+                        ) : (
+                          <>
+                            {" "}
+                            · {t.mapel} ·{" "}
+                            {t.butir
+                              ? `target ${t.butir}`
+                              : `target ${t.amount ?? "—"} ${t.period === "harian" ? "per hari" : "per bulan"}`}
+                          </>
+                        )}
                         {t.dummy && (
                           <span className="ml-1 rounded bg-gray-100 px-1 text-[10px] font-medium text-gray-700">
                             DUMMY

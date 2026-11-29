@@ -68,6 +68,11 @@ export interface RiwayatBaris {
   status: TargetStatus;
   note: string | null;
   alasan_tolak: string | null;
+  /** T7d [2/2]: pengenal paket (tiga bidang Al Qur'an berbagi satu). */
+  pengajuan_id: string | null;
+  /** T7d [2/2]: kode + nama bidang Al Qur'an (tilawah/tahfidz/kitabah); NULL utk domain lain. */
+  bidang: string | null;
+  bidang_nama: string | null;
   effective_month_id: string;
   bulan_berlaku: string;
   month_no: number;
@@ -240,4 +245,153 @@ export async function ambilRiwayat(
   });
   if (error) throw kePesan(error, "Gagal memuat riwayat target");
   return ((data as unknown as RiwayatBaris[]) ?? []) ?? [];
+}
+
+// ============================================================================
+// T7d [2/2] PAKET target Al Qur'an. Aturan bisnis ada di RPC database; berkas ini
+// hanya membungkus panggilan. Baca: `target_paket_matriks` (satu baris per santri).
+// Tulis: RPC paket (ajukan/setujui/tolak/batal/massal/setujui semua).
+// ============================================================================
+
+/** Satu baris matriks target Al Qur'an = SATU SANTRI (tiga bidang digabung). */
+export interface MatriksPaket {
+  student_id: string;
+  nis: string | null;
+  nama: string;
+  tilawah: number | null;
+  tahfidz: number | null;
+  kitabah: number | null;
+  tilawah_menunggu: number | null;
+  tahfidz_menunggu: number | null;
+  kitabah_menunggu: number | null;
+  /** Paket `diajukan` terbaru untuk santri ini; NULL bila tidak ada. */
+  pengajuan_id: string | null;
+  /** Bulan berlaku target terakhir, mis. "Rabiul Akhir 1447"; "" bila belum ada. */
+  berlaku_mulai: string;
+  /** "Menunggu" | "Disetujui" | "Belum ada target" — fakta dari database. */
+  status: string;
+  pengaju: string | null;
+  penyetuju: string | null;
+}
+
+/** Subject Al Qur'an (Tilawah/Tahfidz/Kitabah) untuk keperluan riwayat. */
+export interface BidangAlquran {
+  id: string;
+  code: string;
+  name: string;
+}
+
+/** Baca matriks target satu halaqah untuk satu bulan (satu baris per santri). */
+export async function ambilMatriksPaket(
+  halaqahId: string,
+  bulanId: string,
+): Promise<MatriksPaket[]> {
+  const { data, error } = await supabase.rpc("target_paket_matriks", {
+    p_halaqah_id: halaqahId,
+    p_effective_month_id: bulanId,
+  });
+  if (error) throw kePesan(error, "Gagal memuat target Al Qur'an");
+  return ((data as unknown as MatriksPaket[]) ?? []) ?? [];
+}
+
+/** Bidang Al Qur'an aktif (Tilawah, Tahfidz, Kitabah), urut sort_order. */
+export async function ambilBidangAlquran(): Promise<BidangAlquran[]> {
+  const { data, error } = await supabase
+    .from("subjects")
+    .select("id, code, name, sort_order")
+    .eq("domain", "alquran")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+  if (error) throw new Error(`Gagal memuat bidang Al Qur'an: ${error.message}`);
+  return (data as unknown as BidangAlquran[]) ?? [];
+}
+
+/** Ajukan SATU paket (3 bidang; kosong = tidak berubah). Minimal satu bidang. */
+export async function ajukanTargetPaket(p: {
+  studentId: string;
+  bulanId?: string | null;
+  tilawah?: number | null;
+  tahfidz?: number | null;
+  kitabah?: number | null;
+  konfirmasi?: boolean;
+}): Promise<HasilTarget> {
+  const { data, error } = await supabase.rpc("ajukan_target_paket", {
+    p_student_id: p.studentId,
+    p_effective_month_id: p.bulanId ?? null,
+    p_tilawah: p.tilawah ?? null,
+    p_tahfidz: p.tahfidz ?? null,
+    p_kitabah: p.kitabah ?? null,
+    p_konfirmasi: p.konfirmasi ?? false,
+  });
+  if (error) throw kePesan(error, "Gagal mengajukan paket target");
+  return (data as unknown as HasilTarget) ?? {};
+}
+
+export async function setujuiPaket(pengajuanId: string, konfirmasi = false): Promise<HasilTarget> {
+  const { data, error } = await supabase.rpc("setujui_paket", {
+    p_pengajuan_id: pengajuanId,
+    p_konfirmasi: konfirmasi,
+  });
+  if (error) throw kePesan(error, "Gagal menyetujui paket target");
+  return (data as unknown as HasilTarget) ?? {};
+}
+
+/** Alasan penolakan WAJIB (dicek juga di database); alasan tampil ke pengaju. */
+export async function tolakPaket(
+  pengajuanId: string,
+  alasan: string,
+  konfirmasi = false,
+): Promise<HasilTarget> {
+  const { data, error } = await supabase.rpc("tolak_paket", {
+    p_pengajuan_id: pengajuanId,
+    p_alasan: alasan,
+    p_konfirmasi: konfirmasi,
+  });
+  if (error) throw kePesan(error, "Gagal menolak paket target");
+  return (data as unknown as HasilTarget) ?? {};
+}
+
+/** Hanya pengaju, hanya paket `diajukan`; target tidak dihapus. */
+export async function batalkanPaket(pengajuanId: string): Promise<HasilTarget> {
+  const { data, error } = await supabase.rpc("batalkan_paket", { p_pengajuan_id: pengajuanId });
+  if (error) throw kePesan(error, "Gagal membatalkan paket target");
+  return (data as unknown as HasilTarget) ?? {};
+}
+
+/** Massal: satu paket per santri anggota halaqah (bisa mengecualikan santri). */
+export async function ajukanMassalPaketAlquran(p: {
+  halaqahId: string;
+  bulanId?: string | null;
+  tilawah?: number | null;
+  tahfidz?: number | null;
+  kitabah?: number | null;
+  keluarkan?: string[];
+  konfirmasi?: boolean;
+}): Promise<HasilTarget> {
+  const { data, error } = await supabase.rpc("ajukan_target_massal_alquran_paket", {
+    p_halaqah_id: p.halaqahId,
+    p_effective_month_id: p.bulanId ?? null,
+    p_tilawah: p.tilawah ?? null,
+    p_tahfidz: p.tahfidz ?? null,
+    p_kitabah: p.kitabah ?? null,
+    p_keluarkan: p.keluarkan && p.keluarkan.length > 0 ? p.keluarkan : null,
+    p_konfirmasi: p.konfirmasi ?? false,
+  });
+  if (error) throw kePesan(error, "Gagal mengajukan paket massal");
+  return (data as unknown as HasilTarget) ?? {};
+}
+
+/** Setujui SEMUA paket menunggu untuk santri di satu halaqah (Masul Al Quran/Mudir/Admin). */
+export async function setujuiSemuaAlquranHalaqah(p: {
+  halaqahId: string;
+  bulanId?: string | null;
+  konfirmasi?: boolean;
+}): Promise<{ jumlah_paket?: number }> {
+  const { data, error } = await supabase.rpc("setujui_semua_alquran_halaqah", {
+    p_halaqah_id: p.halaqahId,
+    p_effective_month_id: p.bulanId ?? null,
+    p_konfirmasi: p.konfirmasi ?? false,
+  });
+  if (error) throw kePesan(error, "Gagal menyetujui semua paket halaqah");
+  return (data as unknown as { jumlah_paket?: number }) ?? {};
 }
