@@ -130,7 +130,7 @@ def _jalankan(  # noqa: C901
 
     def buka_target() -> None:
         page.goto(f"{BASE}/target/alquran", wait_until="load")
-        page.wait_for_selector("table", timeout=60000)
+        page.wait_for_selector("main", timeout=60000)
         pilih(page, "target-alquran-filter-halaqah", KODE, KODE)
         pilih(page, "target-alquran-filter-bulan-bulan", NAMA_BULAN, NAMA_BULAN)
         page.wait_for_timeout(1600)

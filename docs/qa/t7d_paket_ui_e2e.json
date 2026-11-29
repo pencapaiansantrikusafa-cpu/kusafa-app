@@ -1,6 +1,6 @@
 {
-  "marker": "UJI-T7D-UI-20261129-132622",
-  "lulus": 11,
+  "marker": "UJI-T7D-UI-20261129-133731",
+  "lulus": 13,
   "gagal": [],
   "rincian": [
     {
@@ -60,6 +60,16 @@
       "cuplikan": "Target Al Qur'an\n\nMengajukan dan menyetujui target santri.\n\nHalaqah\nHLQ-PA-1 - Ust. Fulan 1\n▾\n\nMusyr"
     },
     {
+      "uji": "9. HP 360 px: tanpa geser samping + kartu tiga bidang per santri",
+      "ok": true,
+      "geser": 0
+    },
+    {
+      "uji": "10. Konsol bersih",
+      "ok": true,
+      "galat": []
+    },
+    {
       "uji": "Semua data dipulihkan PERSIS + sidik jari SAMA",
       "ok": true,
       "beda": {},
@@ -67,14 +77,14 @@
         {
           "tabel": "change_log",
           "sebelum": {
-            "baris": 3184,
-            "maks_id": 4583,
-            "checksum_sampai_maks": "7f7340dc475103dd524ba251ca0e3ba3"
-          },
-          "sesudah": {
             "baris": 3234,
             "maks_id": 4633,
             "checksum_sampai_maks": "65b4081b2f60eb1b9921c006d3a50405"
+          },
+          "sesudah": {
+            "baris": 3284,
+            "maks_id": 4683,
+            "checksum_sampai_maks": "1475537f8eb7f65952bc0d98a847719a"
           },
           "selisih_baris": 50,
           "baris_lama_utuh": false
