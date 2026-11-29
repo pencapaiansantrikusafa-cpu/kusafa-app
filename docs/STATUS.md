@@ -16,7 +16,7 @@ Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`
 
 | Rangkaian | Hasil |
 |---|---|
-| `test_t7d_paket_ui_e2e.py` (**E2E tulis lewat UI**, 11 uji: ajukan paket 3 bidang → satu baris; atomik; paket parsial; notifikasi per paket; setujui → nilai berlaku; tolak beralasan; batalkan; massal + kecualikan + "Setujui semua"; 360 px) | **11/11 LULUS**; sidik jari **SAMA** |
+| `test_t7d_paket_ui_e2e.py` (**E2E tulis lewat UI**, 13 uji: ajukan paket 3 bidang → satu baris; atomik; paket parsial; notifikasi per paket; setujui → nilai berlaku; tolak beralasan; batalkan; massal + kecualikan + "Setujui semua"; HP 360 px; konsol bersih) | **13/13 LULUS**; sidik jari **SAMA** |
 | `test_t7_target_ui.py` (tab & URL, riwayat, form paket, filter, HP 360) | **37/37 LULUS** |
 | `test_t7d_paket_alquran.py` (RPC) / `test_targets_t7.py` | **18/18** / **34/34 LULUS** |
 | `test_t7c3_e2e.py` / `test_t7c3_form_e2e.py` (tidak berubah) | **33/33** / **4/4 LULUS** |
@@ -1293,6 +1293,6 @@ Rincian butir 1-11 di JSON `docs/qa/t7d_paket_alquran.json`. **UI adalah T7d [2/
 
 **Semua tulis lewat RPC yang sudah ada** (`ajukan_target_paket`, `setujui_paket`, `tolak_paket`, `batalkan_paket`, `ajukan_target_massal_alquran_paket`, `setujui_semua_alquran_halaqah`); tidak ada aturan baru di React.
 
-**Uji.** E2E `scripts/qa/test_t7d_paket_ui_e2e.py` **11/11 LULUS** (menulis lewat UI: ajukan 3 bidang→satu baris "Menunggu"; paket parsial; notifikasi per paket; setujui→nilai berlaku; tolak beralasan; batalkan; massal+kecualikan+"Setujui semua"; 360 px). Rangkaian lama tetap hijau (lihat tabel atas). Sidik jari DB **SAMA**.
+**Uji.** E2E `scripts/qa/test_t7d_paket_ui_e2e.py` **13/13 LULUS** (menulis lewat UI: ajukan 3 bidang→satu baris "Menunggu"; paket parsial; notifikasi per paket; setujui→nilai berlaku; tolak beralasan; batalkan; massal+kecualikan+"Setujui semua"; HP 360 px + konsol bersih). Rangkaian lama tetap hijau (lihat tabel atas). Sidik jari DB **SAMA**.
 
 **Catatan kecil.** Baris `targets` lama menyimpan `halaqah_id` NULL (327 dari 363) — pengelompokan per halaqah memakai keanggotaan `halaqah_members`, bukan kolom `halaqah_id`.

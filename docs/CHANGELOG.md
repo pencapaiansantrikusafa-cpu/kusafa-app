@@ -21,7 +21,7 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
   lewat RPC paket yang sudah ada; tidak ada aturan baru di React.
 - **Migrasi `20261129000041_targets_paket_matriks_grants.sql`**: mengembalikan `REVOKE/GRANT`
   `target_paket_matriks` (terhapus saat `000040` recreate view/fungsi) — ditemukan uji `test_targets_t7`.
-- **Uji**: E2E `test_t7d_paket_ui_e2e.py` **11/11** (tulis lewat UI, per role, 360/1280 px);
+- **Uji**: E2E `test_t7d_paket_ui_e2e.py` **13/13** (tulis lewat UI, per role, 360/1280 px, konsol bersih);
   `test_t7_target_ui.py` **37/37**; `test_t7d_paket_alquran.py` **18/18**; `test_targets_t7.py` **34/34**;
   rangkaian T7c tetap hijau (t7c3_e2e 33/33, form 4/4, simpan_gabungan 19/19, kewajiban 13/13, tujuan 48/48);
   `regression_execute` 8/8; `rls_matrix` 94/97 (+3 SKIP). Sidik jari DB **SAMA** (16.504 baris).
