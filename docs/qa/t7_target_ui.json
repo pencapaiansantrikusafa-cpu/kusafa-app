@@ -1,8 +1,8 @@
 {
   "base": "http://localhost:4173",
-  "lulus": 36,
+  "lulus": 37,
   "gagal": [],
-  "ringkasan": "36 LULUS, 0 gagal",
+  "ringkasan": "37 LULUS, 0 gagal",
   "rincian": [
     {
       "uji": "1. /target dialihkan ke /target/alquran",
@@ -25,18 +25,22 @@
     {
       "uji": "4. daftar target punya baris data",
       "ok": true,
-      "baris": 328
+      "baris": 7
     },
     {
       "uji": "5. kepala kolom 'sasaran' ada",
       "ok": true
     },
     {
-      "uji": "5. kepala kolom 'mata pelajaran' ada",
+      "uji": "5. kepala kolom 'tilawah' ada",
       "ok": true
     },
     {
-      "uji": "5. kepala kolom 'target' ada",
+      "uji": "5. kepala kolom 'tahfidz' ada",
+      "ok": true
+    },
+    {
+      "uji": "5. kepala kolom 'kitabah' ada",
       "ok": true
     },
     {
@@ -58,7 +62,7 @@
     {
       "uji": "6b. halaman target siap < 1,5 detik",
       "ok": true,
-      "ms": 836
+      "ms": 834
     },
     {
       "uji": "6c. kotak notifikasi memuat bagian Target Al Qur'an",
@@ -85,12 +89,12 @@
     {
       "uji": "10. dialog riwayat tampil berisi target",
       "ok": true,
-      "cuplikan": "Riwayat target\n\nLevel 5 · Sirah\n\nTutup\n\nBerlaku mulai Syawwal 1447 H · target pe"
+      "cuplikan": "Riwayat target\n\nLevel Dasar A · Baca\n\nTutup\n\nBerlaku mulai Rabiul Akhir 1447 H ·"
     },
     {
-      "uji": "11. form ajukan target memuat label wajib",
+      "uji": "11. form ajukan target Ilmu Wasilah memuat label wajib",
       "ok": true,
-      "cuplikan": "Ajukan target Ilmu Wasilah\n\nTarget per halaqah per mata pelajaran, bulanan langs"
+      "cuplikan": "Ajukan target Ilmu Wasilah\n\nTarget Ilmu Wasilah/Ilmu Ghayah per halaqah per mata"
     },
     {
       "uji": "11b. bulan berjalan terisi otomatis dari database",
@@ -99,22 +103,22 @@
       "tahun": "— pilih —\n▾"
     },
     {
-      "uji": "11c. form Ilmu Wasilah: target bulanan, tanpa pilihan santri",
+      "uji": "11c. form Ilmu Wasilah: mata pelajaran + butir, tanpa pilihan santri",
       "ok": true
     },
     {
-      "uji": "11d. form Al Qur'an: pilih santri + target massal per halaqah",
+      "uji": "11d. form paket Al Qur'an: pilih santri + tiga isian angka",
       "ok": true
     },
     {
-      "uji": "11e. form Al Qur'an: bulan berjalan terisi otomatis",
+      "uji": "11e. form paket: bulan berjalan terisi otomatis",
       "ok": true,
-      "bulan": "— pilih —\n▾"
+      "bulan": "Rabiul Akhir\n▾"
     },
     {
-      "uji": "12. saringan status 'Diajukan' menampilkan keadaan kosong",
+      "uji": "12. saringan status 'Menunggu' menampilkan keadaan kosong",
       "ok": true,
-      "cuplikan": " membuat baris baru. Target Al Qur'an harian; target Ilmu Wasilah dan Ilmu Ghayah bulanan langsung (tidak dikali Hadir)."
+      "cuplikan": "nunggu tampil sebagai \"berlaku → menunggu\"; bila Anda berhak menyetujui, setujui paketnya untuk mengganti nilai berlaku."
     },
     {
       "uji": "13. Musyrif dibatasi halaqah amanah (tanpa 'Semua halaqah')",

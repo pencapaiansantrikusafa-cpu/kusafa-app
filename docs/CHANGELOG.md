@@ -5,6 +5,29 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 29 November 2026 - T7d [2/2] UI: halaman `/target/alquran` SATU baris per santri (paket) + notifikasi per paket
+
+- **Kebutuhan Mudir**: tab target Al Qur'an menampilkan **satu baris per santri** (tiga bidang = satu paket),
+  bukan tiga baris terpisah; notifikasi "menunggu persetujuan" dihitung **per paket** (satu per santri).
+- **UI** `src/pages/AlquranPaketPage.tsx` (baru, dirute dari `TargetPage.tsx` saat `domain=alquran`):
+  filter halaqah (default per amanah)/bulan berlaku/status; satu panggilan `target_paket_matriks` per halaqah;
+  halaman siap < 1,5 detik.
+- **Komponen baru**: `TabelTargetPaket.tsx` (tabel desktop + kartu HP 360 px, sel kosong "–", menunggu
+  "berlaku → menunggu"), `FormTargetPaket.tsx` (3 isian angka, kosong = tidak berubah, tolak 0/negatif;
+  massal + kecualikan santri; bulan lewat/terkunci hanya Mudir/Admin + konfirmasi),
+  `DialogAksiPaket.tsx` (setujui; tolak alasan wajib; batalkan), `DialogRiwayatSantri.tsx` (riwayat per
+  bidang & per paket). `KotakBelumLengkap.tsx`: hitung notifikasi **per paket** (`ringkasBidang`).
+- **Tidak berubah**: tab Wasilah/Ghayah (`TargetDomainPage.tsx`, `FormTarget.tsx`) dan RPC-nya. Semua tulis
+  lewat RPC paket yang sudah ada; tidak ada aturan baru di React.
+- **Migrasi `20261129000041_targets_paket_matriks_grants.sql`**: mengembalikan `REVOKE/GRANT`
+  `target_paket_matriks` (terhapus saat `000040` recreate view/fungsi) — ditemukan uji `test_targets_t7`.
+- **Uji**: E2E `test_t7d_paket_ui_e2e.py` **11/11** (tulis lewat UI, per role, 360/1280 px);
+  `test_t7_target_ui.py` **37/37**; `test_t7d_paket_alquran.py` **18/18**; `test_targets_t7.py` **34/34**;
+  rangkaian T7c tetap hijau (t7c3_e2e 33/33, form 4/4, simpan_gabungan 19/19, kewajiban 13/13, tujuan 48/48);
+  `regression_execute` 8/8; `rls_matrix` 94/97 (+3 SKIP). Sidik jari DB **SAMA** (16.504 baris).
+
+---
+
 ## 29 November 2026 - T7d [1/2] BACKEND: target Al Qur'an SATU PAKET per santri
 
 - **Kebutuhan Mudir**: tabel target Al Qur'an **satu baris per santri** (Tilawah/Tahfidz/Kitabah per hari).

@@ -1,19 +1,19 @@
 {
-  "marker": "UJI-T7C3-20261129-101816",
+  "marker": "UJI-T7C3-20261129-125751",
   "lulus": 33,
   "gagal": [],
   "rincian": [
     {
       "uji": "1. Halaman Input siap: median 5 putaran < 1,5 detik",
       "ok": true,
-      "median": 0.867,
-      "maks": 0.874,
+      "median": 0.87,
+      "maks": 0.873,
       "sampel": [
-        0.867,
-        0.361,
-        0.874,
-        0.369,
-        0.869
+        0.87,
+        0.869,
+        0.873,
+        0.866,
+        0.872
       ]
     },
     {
@@ -283,14 +283,14 @@
         {
           "tabel": "change_log",
           "sebelum": {
-            "baris": 2521,
-            "maks_id": 3559,
-            "checksum_sampai_maks": "fa8b5810bf7f5c69aea95d00bb7e41db"
+            "baris": 3001,
+            "maks_id": 4357,
+            "checksum_sampai_maks": "fd22dc309f940400fb231e15689d84a7"
           },
           "sesudah": {
-            "baris": 2581,
-            "maks_id": 3619,
-            "checksum_sampai_maks": "1e18cb2018bab34a747a9615f4b04941"
+            "baris": 3061,
+            "maks_id": 4417,
+            "checksum_sampai_maks": "f95f63c51fe7292cd7e37bf239d4d48c"
           },
           "selisih_baris": 60,
           "baris_lama_utuh": false

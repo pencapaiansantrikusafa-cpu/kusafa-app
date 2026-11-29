@@ -220,6 +220,22 @@ Tampilan target Al Qur'an **satu baris per santri** (kolom Tilawah/Tahfidz/Kitab
   `v_monthly_report`, bentuk baris per santri (`halaqah_id` NULL). Bulan lewat/terkunci hanya Mudir/Admin
   + konfirmasi eksplisit.
 
+#### 5d-1b. UI T7d [2/2]: halaman `/target/alquran` satu baris per santri (29 November 2026)
+
+- **Satu baris per santri**: tab `/target/alquran` membaca `target_paket_matriks` — tiga bidang dianggap satu
+  paket. Kolom: Sasaran, Tilawah, Tahfidz, Kitabah, Berlaku mulai, Status, Pengaju/penyetuju, Aksi.
+  **Sel kosong** = "–" (tidak berubah); **nilai menunggu** tampil **"berlaku → menunggu"**.
+- **Form ajukan paket**: tiga isian angka harian; **kosong = tidak berubah** (bukan nol); menolak 0/negatif
+  dengan pesan jelas. Bulan default = bulan berjalan. Mode **massal** per halaqah dengan kotak
+  **kecualikan santri**. Bulan lewat/terkunci hanya Mudir/Admin + dialog konfirmasi.
+- **Aksi per paket**: Setujui; Tolak (alasan wajib, tampil ke pengaju); Batalkan (pengaju, `diajukan` saja);
+  Riwayat per santri (dikelompokkan per bidang dan per paket). **"Setujui semua target halaqah ini"**.
+- **Notifikasi** (`KotakBelumLengkap`): "menunggu persetujuan" dihitung **per PAKET** (satu per santri,
+  ringkasan mis. "paket: Tilawah 2, Tahfidz 10, Kitabah 1"); Masul Al Quran/Mudir/Admin. Wasilah/Ghayah
+  tidak berubah (tetap butir target).
+- **Semua tulis lewat RPC yang sudah ada**; tidak ada aturan baru di React. Tab Wasilah/Ghayah tetap
+  `TargetDomainPage.tsx`.
+
 ## 5e. Target Wasilah/Ghayah = TUJUAN AKHIR (T7c, keputusan Mudir 26 November 2026)
 
 Memperbaiki §5d untuk domain Wasilah/Ghayah. Al Qur'an **tidak berubah** (jumlah harian × Hadir).

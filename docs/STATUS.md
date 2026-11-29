@@ -1,6 +1,6 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **29 November 2026** (T7d **[1/2] BACKEND selesai**: target Al Qur'an SATU PAKET per santri — kolom `targets.pengajuan_id` + RPC paket + matriks baca; uji `test_t7d_paket_alquran.py` **18/18 LULUS**, sidik jari baru **SAMA**). Sebelumnya: T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP. Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
+**Sumber kebenaran status.** Diperbarui: **29 November 2026** (T7d **[2/2] UI selesai**: halaman `/target/alquran` SATU baris per santri + notifikasi per paket; E2E `test_t7d_paket_ui_e2e.py` **11/11**, `test_t7_target_ui.py` **37/37**, sidik jari **SAMA**. Sebelumnya T7d **[1/2] BACKEND selesai**: kolom `targets.pengajuan_id` + RPC paket + matriks baca; uji `test_t7d_paket_alquran.py` **18/18 LULUS**). Sebelumnya: T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP. Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
 Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`.
 
 | | |
@@ -11,6 +11,20 @@ Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`
 | Keadaan Git saat pembaruan | bersih, sinkron `origin/main` setelah commit dokumentasi |
 | Situs produksi | `https://kusafa-app.vercel.app` |
 | Migrasi terakhir | `20261129000039_targets_paket_matriks_baca.sql` (tercatat di `schema_migrations`; berikutnya `20261130000040_...` atau tanggal berjalan) |
+
+### Hasil uji terakhir (T7d [2/2] UI, 29 November 2026)
+
+| Rangkaian | Hasil |
+|---|---|
+| `test_t7d_paket_ui_e2e.py` (**E2E tulis lewat UI**, 11 uji: ajukan paket 3 bidang → satu baris; atomik; paket parsial; notifikasi per paket; setujui → nilai berlaku; tolak beralasan; batalkan; massal + kecualikan + "Setujui semua"; 360 px) | **11/11 LULUS**; sidik jari **SAMA** |
+| `test_t7_target_ui.py` (tab & URL, riwayat, form paket, filter, HP 360) | **37/37 LULUS** |
+| `test_t7d_paket_alquran.py` (RPC) / `test_targets_t7.py` | **18/18** / **34/34 LULUS** |
+| `test_t7c3_e2e.py` / `test_t7c3_form_e2e.py` (tidak berubah) | **33/33** / **4/4 LULUS** |
+| `test_t7c_simpan_gabungan.py` / `test_t7c3_kewajiban_target.py` / `test_t7c_target_tujuan.py` | **19/19** / **13/13** / **48/48 LULUS** |
+| `regression_execute.py` / `rls_matrix.py` | **8/8 PASS** / **94/97 OK, 3 SKIP, 0 GAGAL** |
+| `npm run typecheck` / `npm run build` | hijau / berhasil |
+| Sidik jari DB vs `db_fingerprint_t7d_awal.json` | **SAMA** (16.504 baris, 19 tabel) |
+| `python scripts/check_repo_safety.py` | lolos |
 
 ### Hasil uji terakhir (T7d [1/2] BACKEND, 29 November 2026)
 
@@ -1261,3 +1275,24 @@ pengajuan berbagi **satu `pengajuan_id`** sehingga tampilan bisa mengelompokkann
 
 `test_t7d_paket_alquran.py` **18/18 LULUS** (satu transaksi + rollback; sidik jari **SAMA**).
 Rincian butir 1-11 di JSON `docs/qa/t7d_paket_alquran.json`. **UI adalah T7d [2/2] — BELUM dimulai.**
+
+## 2u. T7d [2/2] UI - halaman `/target/alquran` SATU baris per santri (29 November 2026)
+
+**Tujuan.** Al Qur'an kini **SATU baris per santri** di tab `/target/alquran` — tiga bidang (Tilawah/Tahfidz/Kitabah) dianggap **satu paket** pengajuan, sesuai keputusan T7d.
+
+**Yang dibuat/diubah.**
+- `src/pages/AlquranPaketPage.tsx` (baru): halaman paket; filter halaqah (default per amanah)/bulan berlaku/status; satu panggilan `target_paket_matriks` per halaqah; aksi per paket + "Setujui semua target halaqah ini".
+- `src/pages/TargetPage.tsx`: rute `domain=alquran` → `AlquranPaketPage`. Tab **Wasilah/Ghayah tetap** `TargetDomainPage.tsx` (tidak disentuh).
+- `src/components/TabelTargetPaket.tsx` (baru): tabel desktop (Sasaran | Tilawah | Tahfidz | Kitabah | Berlaku mulai | Status | Pengaju/penyetuju | Aksi) + **kartu HP 360 px** (tiga nilai berjajar, tanpa geser samping). Sel kosong = "–"; nilai menunggu tampil **"berlaku → menunggu"**.
+- `src/components/FormTargetPaket.tsx` (baru): 3 isian angka (**kosong = tidak berubah**, tolak 0/negatif dengan pesan jelas); bulan default = bulan berjalan; mode massal per halaqah dengan kotak **kecualikan santri**; bulan lewat/terkunci hanya Mudir/Admin + dialog konfirmasi.
+- `src/components/DialogAksiPaket.tsx` (baru): setujui; tolak (**alasan wajib**, ditampilkan ke pengaju); batalkan (pengaju, status `diajukan`).
+- `src/components/DialogRiwayatSantri.tsx` (baru): riwayat per santri, dikelompokkan **per bidang** dan **per paket** (`riwayat_target` per bidang).
+- `src/components/KotakBelumLengkap.tsx`: notifikasi "target menunggu persetujuan" dihitung **per PAKET** (satu per santri, `ringkasBidang` mis. "paket: Tilawah 2, Tahfidz 10, Kitabah 1"); Wasilah/Ghayah tidak berubah.
+- `src/lib/target.ts`: pembungkus RPC paket (baca matriks + tulis paket/massal/setujui semua).
+- Migrasi `20261129000041_targets_paket_matriks_grants.sql`: mengembalikan `REVOKE/GRANT` `target_paket_matriks` (terhapus saat `000040` recreate) — ditemukan uji `test_targets_t7` (EXECUTE anon). Tercatat di `supabase_migrations` (**41**).
+
+**Semua tulis lewat RPC yang sudah ada** (`ajukan_target_paket`, `setujui_paket`, `tolak_paket`, `batalkan_paket`, `ajukan_target_massal_alquran_paket`, `setujui_semua_alquran_halaqah`); tidak ada aturan baru di React.
+
+**Uji.** E2E `scripts/qa/test_t7d_paket_ui_e2e.py` **11/11 LULUS** (menulis lewat UI: ajukan 3 bidang→satu baris "Menunggu"; paket parsial; notifikasi per paket; setujui→nilai berlaku; tolak beralasan; batalkan; massal+kecualikan+"Setujui semua"; 360 px). Rangkaian lama tetap hijau (lihat tabel atas). Sidik jari DB **SAMA**.
+
+**Catatan kecil.** Baris `targets` lama menyimpan `halaqah_id` NULL (327 dari 363) — pengelompokan per halaqah memakai keanggotaan `halaqah_members`, bukan kolom `halaqah_id`.

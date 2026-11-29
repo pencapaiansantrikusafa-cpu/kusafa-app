@@ -102,12 +102,12 @@
       "st": "DITERIMA",
       "rows": [
         [
-          "dibatalkan",
-          "cd7267f2-c163-54e2-b123-326a75e36a1d"
-        ],
-        [
           "disetujui",
           "fad06fe7-2174-5ecd-871f-0ad4127d3c3d"
+        ],
+        [
+          "dibatalkan",
+          "cd7267f2-c163-54e2-b123-326a75e36a1d"
         ]
       ],
       "pesan": ""
