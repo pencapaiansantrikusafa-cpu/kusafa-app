@@ -144,10 +144,11 @@ begin
   get diagnostics v_ganti = row_count;
 
   -- Satu baris per bidang yang diisi (kosong = tidak berubah).
+  -- Al Qur'an per santri: halaqah_id = NULL sesuai targets_bentuk_check.
   insert into public.targets
     (domain, subject_id, student_id, halaqah_id, effective_month_id,
      amount, amount_period, status, proposed_by, approved_by, approved_at, pengajuan_id)
-  select 'alquran', s.id, p_student_id, v_halaqah, v_bulan, x.amount, 'harian',
+  select 'alquran', s.id, p_student_id, null, v_bulan, x.amount, 'harian',
          v_status, v_uid, v_approved_by, v_approved_at, v_paket
   from (values ('tilawah', v_tilawah), ('tahfidz', v_tahfidz), ('kitabah', v_kitabah)) as x(kode, amount)
   join public.subjects s on s.code = x.kode and s.domain = 'alquran' and s.is_active
@@ -315,7 +316,7 @@ begin
     insert into public.targets
       (domain, subject_id, student_id, halaqah_id, effective_month_id,
        amount, amount_period, status, proposed_by, approved_by, approved_at, pengajuan_id)
-    select 'alquran', s.id, v_sid, p_halaqah_id, v_bulan, x.amount, 'harian',
+    select 'alquran', s.id, v_sid, null, v_bulan, x.amount, 'harian',
            v_status, v_uid, v_approved_by, v_approved_at, v_paket
     from (values ('tilawah', p_tilawah), ('tahfidz', p_tahfidz), ('kitabah', p_kitabah)) as x(kode, amount)
     join public.subjects s on s.code = x.kode and s.domain = 'alquran' and s.is_active
