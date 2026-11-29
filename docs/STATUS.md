@@ -1,6 +1,6 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **29 November 2026** (T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP). Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
+**Sumber kebenaran status.** Diperbarui: **29 November 2026** (T7d **[1/2] BACKEND selesai**: target Al Qur'an SATU PAKET per santri — kolom `targets.pengajuan_id` + RPC paket + matriks baca; uji `test_t7d_paket_alquran.py` **18/18 LULUS**, sidik jari baru **SAMA**). Sebelumnya: T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP. Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
 Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`.
 
 | | |
@@ -10,7 +10,18 @@ Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`
 | Commit terakhir | lihat `git log -1` (dokumen ini ikut di-commit) |
 | Keadaan Git saat pembaruan | bersih, sinkron `origin/main` setelah commit dokumentasi |
 | Situs produksi | `https://kusafa-app.vercel.app` |
-| Migrasi terakhir | `20261129000037_rls_select_performa.sql` (tercatat di `schema_migrations`; berikutnya `20261130000038_...` atau tanggal berjalan) |
+| Migrasi terakhir | `20261129000039_targets_paket_matriks_baca.sql` (tercatat di `schema_migrations`; berikutnya `20261130000040_...` atau tanggal berjalan) |
+
+### Hasil uji terakhir (T7d [1/2] BACKEND, 29 November 2026)
+
+| Rangkaian | Hasil |
+|---|---|
+| `test_t7d_paket_alquran.py` (18 uji: atomik, bidang kosong, paket sebagian, setuju/tolak/batal, pengganti, massal, setujui_semua, matriks baca, hak role, bulan lewat) | **18/18 LULUS**; sidik jari **SAMA** setelah uji (16.504 baris) |
+| Sidik jari vs baseline lama (`t7c3c_sebelum`) | **BERBEDA hanya `targets`** (363 → 363 baris, checksum berubah) = **kolom baru `pengajuan_id` + backfill**, sesuai perintah |
+| `v_monthly_report` Al Qur'an | **2.036 baris**, checksum `bc9756357f3232df1e66d4b4a3caa587`; view **tidak** merujuk `pengajuan_id` → identik sebelum/sesudah |
+| `npm run typecheck` | hijau |
+| Waktu baca matriks `target_paket_matriks` (7 anggota) | **0,07 s** (satu query, tanpa fungsi per baris) |
+| `python scripts/check_repo_safety.py` | lolos |
 
 ### Hasil uji terakhir (T7c [3c], 29 November 2026)
 
@@ -1200,3 +1211,53 @@ Keputusan Mudir atas pertanyaan 25-vs-24: halaqah × mapel yang untuk bulan depa
 `target_belum_domain` (migrasi `000036`) **sudah mengikuti aturan itu** (`ada_diajukan`/`ada_disetujui` dihitung
 untuk bulan depan). Jadi selisih 25-vs-24 murni akibat bulan berbeda pada penyebab 1, dan 500/timeout pada
 penyebab 2 — keduanya kini diperbaiki. Tidak ada pertanyaan terbuka untuk [3c].
+
+---
+
+## 2t. T7d [1/2] BACKEND - target Al Qur'an SATU PAKET per santri (29 November 2026)
+
+### 1. Kebutuhan Mudir
+
+Tampilan target Al Qur'an **satu baris per santri** dengan kolom **Tilawah** (halaman/hari),
+**Tahfidz** (baris/hari), **Kitabah** (halaman/hari), **Berlaku mulai**, **Status**, **Pengaju/penyetuju**,
+**Aksi**. Di database tiga bidang itu tetap **satu baris per (santri, bidang)**; yang baru: ketiga baris
+pengajuan berbagi **satu `pengajuan_id`** sehingga tampilan bisa mengelompokkannya menjadi satu paket.
+
+### 2. Migrasi `20261129000038_targets_paket_alquran.sql`
+
+- Kolom `targets.pengajuan_id uuid` (NULL untuk baris lama) + `comment`.
+- **Backfill baris lama**: satu UUID deterministik per (santri, bulan berlaku, status, waktu dibuat),
+  hanya mengisi baris yang `pengajuan_id` masih NULL (idempoten). Hasil: **327 baris Al Qur'an → 109 paket**.
+- Index `targets_pengajuan_idx` dan `targets_santri_bulan_status_idx` (parsial, hanya baris per santri).
+- Helper `santri_halaqah_alquran(student)` dan `pengampu_halaqah_alquran(halaqah)`.
+- RPC tulis (peran dicek DI DALAM fungsi, tanpa EXECUTE anon):
+  - `ajukan_target_paket(santri, bulan, tilawah, tahfidz, kitabah, konfirmasi)` — hanya bidang yang diisi
+    menjadi baris (kosong = tidak berubah, bukan nol); satu `pengajuan_id`; bulan sama; **ATOMIK**
+    (minimal satu bidang; satu bidang gagal → semua batal). Pengampu → `diajukan`;
+    Masul Al Quran/Mudir/Admin → `disetujui`. Bulan lewat/terkunci hanya Mudir/Admin + konfirmasi.
+    Paket baru menggantikan paket masih `diajukan` untuk (santri, bulan) itu.
+  - `setujui_paket`, `tolak_paket` (alasan wajib), `batalkan_paket` (hanya pengaju, status `diajukan`).
+  - `ajukan_target_massal_alquran_paket(halaqah, bulan, tilawah, tahfidz, kitabah, kecuali[], konfirmasi)`
+    — satu paket per santri anggota; santri tertentu bisa dikecualikan.
+  - `setujui_semua_alquran_halaqah(halaqah, bulan, konfirmasi)` — semua paket menunggu untuk santri di
+    halaqah itu (hak: Masul Al Quran/Mudir/Admin; aturan bulan sama).
+
+### 3. Migrasi `20261129000039_targets_paket_matriks_baca.sql`
+
+- RPC baca `target_paket_matriks(halaqah, bulan)` → **matriks satu baris per santri**: nilai berlaku per
+  bidang (target `disetujui` terbaru yang berlaku ≤ bulan), nilai menunggu per bidang bila ada paket
+  `diajukan`, `berlaku_mulai`, `status` ringkas (Menunggu/Disetujui/Belum ada target), pengaju, penyetuju.
+- **Satu query `targets` + agregat bersyarat (`FILTER`)**, TANPA pemanggilan fungsi per baris
+  (pelajaran `000037`). Terukur **0,07 s** untuk satu halaqah (7 anggota). Hak di dalam fungsi:
+  staf; pengampu dibatasi halaqah yang diampu; domain lain 0 baris.
+
+### 4. Yang TIDAK berubah
+
+- `v_monthly_report` Al Qur'an **identik** (2.036 baris; view tidak merujuk `pengajuan_id`).
+- Aturan individu didahulukan dari halaqah, `effective_month_id`, target harian × Hadir.
+- Bentuk baris Al Qur'an per santri tetap `halaqah_id = NULL` (sesuai `targets_bentuk_check`).
+
+### 5. Hasil uji
+
+`test_t7d_paket_alquran.py` **18/18 LULUS** (satu transaksi + rollback; sidik jari **SAMA**).
+Rincian butir 1-11 di JSON `docs/qa/t7d_paket_alquran.json`. **UI adalah T7d [2/2] — BELUM dimulai.**

@@ -1,6 +1,6 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 29 November 2026, T7c **[3c] SELESAI** (notifikasi "belum punya target" per role; E2E 33/33; temuan 25-vs-24 terpecah: race uji + timeout RPC yang diperbaiki migrasi `000037`; smoke produksi 42/42; sidik jari SAMA).
+**Terakhir diperbarui**: 29 November 2026, **T7d [1/2] BACKEND SELESAI** (target Al Qur'an satu paket per santri: kolom `pengajuan_id` + RPC paket + matriks baca; `test_t7d_paket_alquran.py` 18/18; sidik jari SAMA). Sebelumnya T7c **[3c] SELESAI** (notifikasi "belum punya target" per role; E2E 33/33; temuan 25-vs-24 terpecah: race uji + timeout RPC yang diperbaiki migrasi `000037`; smoke produksi 42/42; sidik jari SAMA).
 Dokumen ini serah terima tetap. Sumber kebenaran status dan angka: `docs/STATUS.md`. Aturan bisnis: `docs/SPEC.md`.
 Jangan menulis rahasia (kata sandi, token, `DATABASE_URL` lengkap) atau data santri asli di sini.
 
@@ -31,6 +31,7 @@ Jangan menulis rahasia (kata sandi, token, `DATABASE_URL` lengkap) atau data san
 | T7c [3/3] form | **UI butir 1-2**: form Input Wasilah/Ghayah = capaian + **target bulan depan**, simpan gabungan, kewajiban target ⓐ, peringatan di bawah capaian, Tuntas/Level 6 | **SELESAI (butir 1-2)** | migrasi `000036`, `FormInputWasilah.tsx`, `InputWasilahPage.tsx`, `DropdownCari.tsx`, `test_t7c_form_e2e.py` 4/4, sidik jari SAMA |
 | T7c [3b] | **UI tab `/target` Wasilah/Ghayah**: satu baris per halaqah, kolom = mapel aktif bulan itu (label butir target), tombol **"Setujui semua target halaqah ini"** (`setujui_target_halaqah`), tolak beralasan wajib, bulan terkunci/lewat hanya Mudir/Admin + dialog konfirmasi, `FormTarget` Ubah memakai `DropdownCari`; tabel Capaian menampilkan target & Tercapai/Kurang N butir | **SELESAI** | `TabelTargetHalaqah.tsx` (baru), `TargetDomainPage.tsx`, `TabelWasilah.tsx`, `TabelCapaian.tsx`, `laporan.ts`, `target.ts`, `FormTarget.tsx`; `test_t7c3_e2e.py` **24/24** (per role, 360/1280 px, bulan terkunci, sidik jari SAMA) |
 | T7c [3c] | **Notifikasi "belum punya target" per role + tangkapan layar HP/desktop** | **SELESAI** | `KotakBelumLengkap.tsx` (`target_belum_domain`), migrasi `000036` + `000037` (performa RLS); `test_t7c3_e2e.py` **33/33** (13a-13i per role), `serve_dist.py` threaded, tangkapan `docs/qa/t7c3/*notif*.png` |
+| **T7d [1/2]** | **BACKEND: target Al Qur'an SATU PAKET per santri (DB + RPC)** | **SELESAI** | migrasi `20261129000038_targets_paket_alquran.sql` (kolom `pengajuan_id` + backfill 327→109 paket + RPC paket) dan `20261129000039_targets_paket_matriks_baca.sql` (matriks baca); `scripts/qa/test_t7d_paket_alquran.py` **18/18**, sidik jari SAMA |
 | T8 | Kelola kurikulum, halaqah, santri, kalender, **Hari Efektif & kunci bulan**, pergantian mapel halaqah | **BELUM** | rute `/kurikulum`, `/halaqah`, `/pengaturan` masih `PlaceholderPage` |
 | T9 | Pengujian & QA penuh | **SEBAGIAN** | ± 27 skrip `scripts/qa/`; belum ada proyek Supabase QA terpisah; 3 sel RLS SKIP |
 | T10 | Deploy akhir, hapus dummy, repo privat | **BELUM** | belum ada |
@@ -39,9 +40,19 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ---
 
-## 2. Tahap yang sedang dikerjakan: T7c [3/3] SELESAI seluruhnya (form, [3b], [3c]); berikutnya T7d
+## 2. Tahap yang sedang dikerjakan: T7d [1/2] BACKEND SELESAI (paket Al Qur'an); berikutnya T7d [2/2] UI, lalu T8
 
 ### Yang sudah jalan (jangan diulang)
+
+- **T7d [1/2] BACKEND SELESAI (29 November 2026)** — migrasi `000038` + `000039`, tercatat di `supabase_migrations` (kini **39**):
+  - `targets.pengajuan_id uuid` (NULL baris lama); backfill deterministik per (santri, bulan, status, dibuat) → **327 baris Al Qur'an jadi 109 paket**; index `targets_pengajuan_idx` + `targets_santri_bulan_status_idx`.
+  - RPC tulis paket: `ajukan_target_paket` (atomik; hanya bidang terisi jadi baris, kosong = tidak berubah; minimal satu bidang; pengampu→`diajukan`, Masul Al Quran/Mudir/Admin→`disetujui`; bulan lewat/terkunci hanya Mudir/Admin + konfirmasi; paket baru menggantikan yang masih `diajukan`), `setujui_paket`, `tolak_paket` (alasan wajib), `batalkan_paket` (pengaju, `diajukan` saja), `ajukan_target_massal_alquran_paket` (satu paket/santri, bisa kecualikan), `setujui_semua_alquran_halaqah`.
+  - RPC baca `target_paket_matriks(halaqah, bulan)` → satu baris per santri (nilai berlaku per bidang ≤ bulan, nilai menunggu, berlaku_mulai, status ringkas, pengaju/penyetuju). Satu query + agregat `FILTER`; **0,07 s**, tanpa fungsi per baris.
+  - Helper `santri_halaqah_alquran` + `pengampu_halaqah_alquran`. `v_monthly_report` Al Qur'an **identik** (view tak merujuk `pengajuan_id`). Uji `test_t7d_paket_alquran.py` **18/18**, sidik jari **SAMA**.
+
+### Yang belum
+
+- **T7d [2/2] UI BELUM dimulai**: halaman target Al Qur'an satu baris per santri (kolom Tilawah/Tahfidz/Kitabah, Berlaku mulai, Status, Pengaju/penyetuju, Aksi) memakai `target_paket_matriks`; form ajukan paket (3 bidang, kosong=tidak berubah) + massal; setujui/tolak/batal per paket; setujui semua halaqah. **Semua tulis lewat RPC yang sudah ada**; jangan menambah aturan di React.
 
 - Skema target T7: `targets` + `alasan_tolak`, `rejected_by/at`, `entered_by/at`, `updated_by/at`; enum `target_status` termasuk `dibatalkan`.
 - RPC T7: `ajukan_target`, `setujui_target`, `tolak_target`, `ubah_target`, `ajukan_target_massal_alquran`, `riwayat_target`, `batalkan_target`, helper `target_*`.
@@ -82,11 +93,10 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ### Langkah berikutnya (berurutan)
 
-1. **[3b] SELESAI** (28 November 2026): tab `/target` massal + tabel Capaian target terverifikasi (E2E 24/24). Tidak ada lagi yang menggantung di [3b].
-2. **[3c] SELESAI (29 November 2026)** — 33/33 LULUS, sidik jari SAMA, smoke produksi 42/42. Dua penyebab temuan 25-vs-24: (a) uji melewatkan pemilihan bulan (`count()` sebelum React me-mount) — diperbaiki `wait_for_selector`; (b) RPC kena `57014 statement timeout` karena policy RLS lambat — diperbaiki migrasi `000037` (RPC 3,56 s → 0,11 s). **Tidak ada pertanyaan terbuka** untuk [3c].
-3. **Mulai T7d** (perintah Mudir 28 Nov 2026; **boleh dimulai sekarang**): **tabel target Al Qur'an satu baris per santri** dan **pengajuan target satu paket** (bukan per halaqah×mapel).
-4. **Setelah T7d**: mulai **T8** (kurikulum, halaqah, santri, kalender, Hari Efektif & kunci bulan, pergantian mapel halaqah). Jangan mulai T8/T9 lebih awal.
-5. Saat T8: ganti DUMMY Wasilah/Ghayah dengan butir asli dari Mudir; isi Hari Efektif bulan 8-12 lewat layar (belum ada).
+1. **T7d [1/2] BACKEND SELESAI** (29 November 2026): migrasi `000038` + `000039` tercatat (39 total), uji 18/18, sidik jari SAMA, `v_monthly_report` Al Qur'an identik. Tidak ada pertanyaan terbuka.
+2. **T7d [2/2] UI (sesi berikutnya, jangan mulai di sesi ini)**: halaman target Al Qur'an satu baris per santri memakai `target_paket_matriks`; form ajukan paket (Tilawah/Tahfidz/Kitabah, kosong = tidak berubah) + massal per halaqah; setujui/tolak (alasan wajib)/batal per paket; setujui semua halaqah; bulan lewat/terkunci hanya Mudir/Admin + dialog konfirmasi. Semua tulis lewat RPC yang sudah ada.
+3. **Setelah T7d**: mulai **T8** (kurikulum, halaqah, santri, kalender, Hari Efektif & kunci bulan, pergantian mapel halaqah). Jangan mulai T8/T9 lebih awal.
+4. Saat T8: ganti DUMMY Wasilah/Ghayah dengan butir asli dari Mudir; isi Hari Efektif bulan 8-12 lewat layar (belum ada).
 
 ---
 

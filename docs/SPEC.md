@@ -200,6 +200,26 @@ Layar kelola kurikulum (tugas T8) harus bisa menambah, mengubah, mengurutkan ula
   Mudir, Admin: jumlah menunggu persetujuan, jumlah target DUMMY, dan sasaran yang belum punya target
   (santri×mapel Al Qur'an; halaqah×mapel Wasilah/Ghayah, target `disetujui` berlaku sampai bulan berjalan).
 
+### 5d-1. Paket target Al Qur'an (T7d [1/2], 29 November 2026)
+
+Tampilan target Al Qur'an **satu baris per santri** (kolom Tilawah/Tahfidz/Kitabah). Di database tetap
+**satu baris per (santri, bidang)**; tiga baris pengajuan berbagi **satu `targets.pengajuan_id`**.
+
+- **Ajukan paket** `ajukan_target_paket(santri, bulan, tilawah, tahfidz, kitabah, konfirmasi)`:
+  hanya bidang yang **diisi** menjadi baris (kosong = **tidak berubah**, bukan nol); minimal satu bidang;
+  satu `pengajuan_id`; **ATOMIK** (satu bidang gagal → semua batal). Pengampu santri halaqahnya →
+  `diajukan`; Masul Al Quran/Mudir/Admin → langsung `disetujui`.
+- **Setujui/tolak/batal per paket:** `setujui_paket`, `tolak_paket` (alasan wajib), `batalkan_paket`
+  (hanya pengaju, hanya `diajukan`). Paket baru dari pengaju **menggantikan** paket yang masih `diajukan`
+  untuk (santri, bulan) itu (lama → `dibatalkan`).
+- **Massal** `ajukan_target_massal_alquran_paket` (satu paket per santri anggota; santri bisa dikecualikan)
+  dan **setujui semua** `setujui_semua_alquran_halaqah` (Masul Al Quran/Mudir/Admin).
+- **Matriks baca** `target_paket_matriks(halaqah, bulan)`: satu baris per santri; nilai berlaku per bidang
+  (`disetujui` terbaru ≤ bulan), nilai menunggu, berlaku mulai, status ringkas, pengaju/penyetuju.
+- **Tidak berubah:** individu didahulukan dari halaqah, `effective_month_id`, `target_monthly = harian × Hadir`,
+  `v_monthly_report`, bentuk baris per santri (`halaqah_id` NULL). Bulan lewat/terkunci hanya Mudir/Admin
+  + konfirmasi eksplisit.
+
 ## 5e. Target Wasilah/Ghayah = TUJUAN AKHIR (T7c, keputusan Mudir 26 November 2026)
 
 Memperbaiki §5d untuk domain Wasilah/Ghayah. Al Qur'an **tidak berubah** (jumlah harian × Hadir).

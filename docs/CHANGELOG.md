@@ -5,6 +5,26 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 29 November 2026 - T7d [1/2] BACKEND: target Al Qur'an SATU PAKET per santri
+
+- **Kebutuhan Mudir**: tabel target Al Qur'an **satu baris per santri** (Tilawah/Tahfidz/Kitabah per hari).
+  Di database tetap satu baris per (santri, bidang); tiga baris pengajuan kini berbagi satu `pengajuan_id`.
+- **Migrasi `20261129000038_targets_paket_alquran.sql`**: kolom `targets.pengajuan_id` (NULL baris lama) +
+  backfill deterministik per (santri, bulan, status, dibuat) → **327 baris Al Qur'an jadi 109 paket**; index
+  `pengajuan` + `(santri, bulan, status)`. RPC paket atomik `ajukan_target_paket` (kosong = tidak berubah;
+  minimal satu bidang; pengampu→`diajukan`, Masul Al Quran/Mudir/Admin→`disetujui`), `setujui_paket`,
+  `tolak_paket` (alasan wajib), `batalkan_paket` (pengaju, `diajukan` saja), `ajukan_target_massal_alquran_paket`
+  (satu paket/santri, bisa kecualikan), `setujui_semua_alquran_halaqah`. Helper `santri_halaqah_alquran` +
+  `pengampu_halaqah_alquran`. Tanpa EXECUTE anon.
+- **Migrasi `20261129000039_targets_paket_matriks_baca.sql`**: RPC baca `target_paket_matriks(halaqah, bulan)` —
+  matriks satu baris per santri; satu query `targets` + agregat `FILTER` (tanpa fungsi per baris, **0,07 s**).
+- **Tidak berubah**: `v_monthly_report` Al Qur'an identik (2.036 baris, view tak merujuk `pengajuan_id`),
+  individu didahulukan, harian × Hadir, bentuk baris per santri (`halaqah_id` NULL).
+- **Uji** `scripts/qa/test_t7d_paket_alquran.py` **18/18 LULUS**, sidik jari **SAMA** (16.504 baris).
+  UI adalah T7d [2/2] — BELUM dimulai.
+
+---
+
 ## 29 November 2026 - T7c [3c] SELESAI: notifikasi per role 33/33, temuan 25-vs-24 terpecah (uji + timeout RPC)
 
 - **Penyebab E2E notifikasi menggantung (13b) DITEMUKAN & DIPERBAIKI** — dua sebab:

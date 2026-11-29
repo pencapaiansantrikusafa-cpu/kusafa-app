@@ -1,0 +1,103 @@
+{
+  "lulus": 18,
+  "gagal": [],
+  "rincian": [
+    {
+      "uji": "1. Pengampu ajukan paket 3 bidang -> diajukan",
+      "ok": true,
+      "status": "diajukan",
+      "bidang": 3,
+      "pengajuan_sama": 1
+    },
+    {
+      "uji": "2a. ATOMIK: satu paket_id untuk 3 baris",
+      "ok": true,
+      "baris": 3
+    },
+    {
+      "uji": "2b. Minimal satu bidang (kosong ditolak)",
+      "ok": true,
+      "pesan": "Isi minimal satu bidang: Tilawah, Tahfidz, atau Ki"
+    },
+    {
+      "uji": "2c. Bidang kosong tidak membuat baris (bukan nol)",
+      "ok": true,
+      "bidang": 1
+    },
+    {
+      "uji": "3. Masul Al Quran ajukan -> langsung disetujui",
+      "ok": true,
+      "status": "disetujui"
+    },
+    {
+      "uji": "4a. setujui_paket -> semua baris disetujui",
+      "ok": true,
+      "status": "[('disetujui',)]"
+    },
+    {
+      "uji": "4b. tolak_paket alasan wajib",
+      "ok": true
+    },
+    {
+      "uji": "4c. tolak_paket (alasan) -> ditolak",
+      "ok": true,
+      "status": "[('ditolak',)]"
+    },
+    {
+      "uji": "4d. batalkan hanya pengaju (Masul ditolak)",
+      "ok": true
+    },
+    {
+      "uji": "4e. pengaju batalkan paket diajukan",
+      "ok": true,
+      "status": "dibatalkan"
+    },
+    {
+      "uji": "5. Paket baru menggantikan paket diajukan (lama dibatalkan)",
+      "ok": true,
+      "lama": "[('dibatalkan',)]",
+      "baru": "[('diajukan',)]"
+    },
+    {
+      "uji": "6. Massal: satu paket per santri, 1 kecuali",
+      "ok": true,
+      "paket": 6,
+      "anggota": 7
+    },
+    {
+      "uji": "7. setujui_semua_alquran_halaqah menyetujui semua paket menunggu",
+      "ok": true,
+      "disetujui": 7,
+      "sisa_diajukan": 0
+    },
+    {
+      "uji": "8. Matriks baca: satu baris/santri; menunggu terlihat; hak role benar",
+      "ok": true,
+      "masul": 7,
+      "guru": 7,
+      "domain_lain": 0,
+      "status": "Menunggu",
+      "menunggu": 3.0
+    },
+    {
+      "uji": "9. Pengampu hanya santri halaqahnya (halaqah lain ditolak)",
+      "ok": true,
+      "pesan": "Anda tidak berhak mengajukan target untuk santri i"
+    },
+    {
+      "uji": "10a. Pengampu bulan lewat ditolak",
+      "ok": true,
+      "pesan": "Bulan target sudah lewat. Hanya Mudir/Admin yang d"
+    },
+    {
+      "uji": "10b. Mudir + konfirmasi boleh bulan lewat",
+      "ok": true,
+      "status": "disetujui"
+    },
+    {
+      "uji": "11. Rollback: targets kembali 363",
+      "ok": true,
+      "targets": 363
+    }
+  ]
+}
