@@ -12,6 +12,8 @@
 -- ============================================================================
 
 -- 1) Matriks baca: tambah kolom `pengajuan_id` (paket menunggu terbaru per santri).
+--    Return type berubah -> DROP dulu (belum dipakai UI; aman).
+drop function if exists public.target_paket_matriks(uuid, uuid);
 create or replace function public.target_paket_matriks(
   p_halaqah_id uuid,
   p_effective_month_id uuid
