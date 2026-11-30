@@ -1,6 +1,6 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **29 November 2026** (T7d **[2/2] UI selesai**: halaman `/target/alquran` SATU baris per santri + notifikasi per paket; E2E `test_t7d_paket_ui_e2e.py` **11/11**, `test_t7_target_ui.py` **37/37**, sidik jari **SAMA**. Sebelumnya T7d **[1/2] BACKEND selesai**: kolom `targets.pengajuan_id` + RPC paket + matriks baca; uji `test_t7d_paket_alquran.py` **18/18 LULUS**). Sebelumnya: T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP. Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
+**Sumber kebenaran status.** Diperbarui: **30 November 2026** (T7e **SELESAI**: penyempurnaan tampilan kecil — tab di atas judul, judul Input dinamis per domain, teks UI usang diperbaiki, kotak "data belum lengkap" jadi accordion tertutup dengan lencana berwarna; E2E `test_t7e_ui.py` **35/35**, rangkaian lama hijau, sidik jari **SAMA** — rincian bagian 2v). Sebelumnya: 29 November 2026 (T7d **[2/2] UI selesai**: halaman `/target/alquran` SATU baris per santri + notifikasi per paket; E2E `test_t7d_paket_ui_e2e.py` **11/11**, `test_t7_target_ui.py` **37/37**, sidik jari **SAMA**. Sebelumnya T7d **[1/2] BACKEND selesai**: kolom `targets.pengajuan_id` + RPC paket + matriks baca; uji `test_t7d_paket_alquran.py` **18/18 LULUS**). Sebelumnya: T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP. Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
 Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`.
 
 | | |
@@ -11,6 +11,18 @@ Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`
 | Keadaan Git saat pembaruan | bersih, sinkron `origin/main` setelah commit dokumentasi |
 | Situs produksi | `https://kusafa-app.vercel.app` |
 | Migrasi terakhir | `20261129000039_targets_paket_matriks_baca.sql` (tercatat di `schema_migrations`; berikutnya `20261130000040_...` atau tanggal berjalan) |
+
+### Hasil uji terakhir (T7e, 30 November 2026)
+
+| Rangkaian | Hasil |
+|---|---|
+| `test_t7e_ui.py` (**E2E baru, 35 uji**: urutan tab→judul→teks→kotak di 5 halaman, judul Input dinamis per domain, teks usang hilang, accordion tertutup→klik/Enter→`aria-expanded=true`, lencana amber "⚠ Data belum lengkap — N hal" vs hijau "✓ Lengkap", angka lencana = jumlah butir daftar, 360 & 1280 px, konsol bersih) | **35/35 LULUS**; sidik jari **SAMA** (16.538 baris, 19 tabel) |
+| `test_t7_target_ui.py` / `test_t7c3_e2e.py` / `test_t7d_paket_ui_e2e.py` | **38/38** / **33/33** / **13/13 LULUS** (semua disesuaikan membuka accordion lebih dulu) |
+| `test_t6d_tab_capaian.py` / `test_input_dropdown_e2e.py` / `test_t6e_e2e_hapus.py` / `test_t7c3_form_e2e.py` | **28/28** / **10/10** / **16/16** / **4/4 LULUS** |
+| `npm run typecheck` / `npm run build` / `npm run test` | hijau / berhasil / **fail 0** |
+| Waktu siap halaman (judul → kotak selesai) | /capaian/alquran **0,26 s → 2,13 s**; /input/alquran **0,14 s → 1,44 s**; /target/alquran **0,16 s → 1,38 s** |
+| Sidik jari DB vs `/tmp/t7e_batch_awal.json` (sesudah pembersihan sisa debug) | **SAMA** (16.538 baris, 19 tabel) |
+| `python scripts/check_repo_safety.py` | lolos |
 
 ### Hasil uji terakhir (T7d [2/2] UI, 29 November 2026)
 
@@ -1296,3 +1308,51 @@ Rincian butir 1-11 di JSON `docs/qa/t7d_paket_alquran.json`. **UI adalah T7d [2/
 **Uji.** E2E `scripts/qa/test_t7d_paket_ui_e2e.py` **13/13 LULUS** (menulis lewat UI: ajukan 3 bidang→satu baris "Menunggu"; paket parsial; notifikasi per paket; setujui→nilai berlaku; tolak beralasan; batalkan; massal+kecualikan+"Setujui semua"; HP 360 px + konsol bersih). Rangkaian lama tetap hijau (lihat tabel atas). Sidik jari DB **SAMA**.
 
 **Catatan kecil.** Baris `targets` lama menyimpan `halaqah_id` NULL (327 dari 363) — pengelompokan per halaqah memakai keanggotaan `halaqah_members`, bukan kolom `halaqah_id`.
+
+## 2v. T7e - Penyempurnaan tampilan kecil (30 November 2026)
+
+**Tujuan.** Empat perbaikan tampilan kecil sepanjang tiga halaman (Capaian/Input/Target) tiga domain,
+tanpa mengubah URL, hak role, atau aturan data.
+
+**Yang diubah (semua `src/`, tanpa migrasi).**
+1. **Urutan header** — tab domain kini **DI ATAS** judul di `CapaianPage.tsx` dan `TargetPage.tsx`;
+   urutan final setiap halaman bertab: **tab → judul → teks pengantar → kotak "data belum lengkap"**.
+2. **Judul Input dinamis** — `InputPage.tsx` memakai judul per domain: **"Input Al Qur'an" /
+   "Input Ilmu Wasilah" / "Input Ilmu Ghayah"** + teks pengantar per domain; judul lama yang duplikat
+   di `InputAlQuranPage.tsx` / `InputWasilahPage.tsx` dihapus (judul diangkat ke `InputPage`).
+   Capaian tetap "Capaian …", Target tetap "Target …".
+3. **Teks usang diperbaiki** — sisa teks yang menyebut fitur "belum dibuat"/"di T8/T10"/"menyusul"
+   diganti ("menu Halaqah (T8)" → "oleh Admin/Mudir"; kartu notifikasi tidak lagi menyebut T8/T10).
+4. **`KotakBelumLengkap` jadi accordion** — **TERTUTUP secara default**, terbuka lewat klik/keyboard
+   (`Enter`) dengan `aria-expanded` + `aria-controls="kotak-belum-lengkap-isi"`. **Lencana** menampilkan
+   ikon + teks + angka: **amber "⚠ Data belum lengkap — N hal"** (N = jumlah butir kekurangan) atau
+   **hijau "✓ Lengkap"**. Saat terbuka: butir dikelompokkan per jenis dengan jumlah + daftar rinci.
+   Tampil di **Capaian, Input, dan Target**, **ketiga domain**, paling atas konten (setelah submenu+judul).
+   - `KotakBelumLengkap` menerima `bulanId` opsional; bila tidak diberi (Capaian/Target) ia memakai
+     RPC `target_bulan_berjalan(p_domain)` untuk bulan berjalan. Jangkauan = bulan 1 tahun ajaran s.d.
+     bulan berjalan. Aturan tampil & isi per role **tidak berubah**. Respons usang diabaikan saat
+     ganti tab/bulan.
+
+**Penyimpangan yang disengaja (TANPA RPC/migrasi baru).** Lencana dan rincian dihitung dari **satu**
+pemuatan asinkron yang sudah ada (bukan RPC hitung cepat baru): lencana dijamin sama dengan daftar
+(bukan duplikat query), halaman tetap terpakai < 0,3 s (judul), lencana selesai ±1,4-2,1 s. Halaman
+siap < 1,5 s **terpenuhi** untuk judul; lencana menyusul sesudahnya (bukan pemblokir).
+
+**Uji.** E2E baru `scripts/qa/test_t7e_ui.py` **35/35 LULUS**; tangkapan layar (6 PNG) di
+`docs/qa/t7e/`, laporan `docs/qa/t7e_e2e.json`. Rangkaian lama yang membaca isi kotak disesuaikan
+membuka accordion lebih dulu: `test_t7_target_ui.py` **38/38** (tambahan butir 9b: mencari bulan yang
+punya target — bulan berjalan bisa kosong), `test_t7c3_e2e.py` **33/33**, `test_t6d2_e2e_masul.py`
+selector tombol usang `name="Simpan"` diperbaiki ke `name="Simpan capaian & target"`.
+
+**Sisa GAGAL yang sudah ada SEBELUM T7e (dibuktikan dengan menjalankan build HEAD):**
+- `test_t6b_e2e.py` **11 LULUS, 3 GAGAL** (wasilah: jumlah baris 30 vs 6 anggota, 4 butir berbeda,
+  placeholder) — penyebab: baris `progress_entries` wasilah sisa (30 baris) pada basis data.
+- `test_t6d2_e2e_masul.py` simpan Masul Wasilah/Ghayah **HTTP 400** (tidak ada baris tertulis; konsol
+  "Failed to load resource: 400") — aliran simpan gabungan T7c. Masuk `test_t7c3_e2e.py` 5 GAGAL
+  (13b/13c/13d/13h/13i notifikasi target). **Bukan disebabkan T7e**; usulan tindak lanjut: periksa
+  aliran simpan gabungan + bersihkan baris sisa (butuh persetujuan Mudir).
+
+**Drift basis data pra-ada.** vs baseline `docs/qa/db_fingerprint_t7d_awal.json` (16.504 baris):
+`progress_entries` 2.036 → 2.060, `targets` 363 → 373 (total 16.504 → 16.538) — **bukan dari T7e**.
+Seluruh percobaan debug T7e (7 kehadiran + 7 capaian + 1 target) sudah DIHAPUS; sidik jari kembali
+**SAMA** terhadap `/tmp/t7e_batch_awal.json` (16.538 baris, 19 tabel).

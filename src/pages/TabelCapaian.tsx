@@ -9,6 +9,7 @@ import { angka, type BarisLaporan } from "../lib/laporan";
 import TabelAlQuran from "./TabelAlQuran";
 import TabelWasilah, { type BarisHadir } from "./TabelWasilah";
 import DialogHapusCapaian, { type InfoHapus, type InfoHapusMassal } from "../components/DialogHapusCapaian";
+import KotakBelumLengkap from "../components/KotakBelumLengkap";
 import { useAuth } from "../lib/auth-context";
 
 interface Halaqah {
@@ -328,6 +329,9 @@ export default function TabelCapaian({ domain }: { domain: Domain }) {
 
   return (
     <div className="space-y-4">
+      {/* T7e: kotak "data belum lengkap" di paling atas konten, setelah submenu+judul. */}
+      <KotakBelumLengkap domain={domain} />
+
       <div className="rounded-xl bg-white p-4 ring-1 ring-black/5">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="min-w-0">

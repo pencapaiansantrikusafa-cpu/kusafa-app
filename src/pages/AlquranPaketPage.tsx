@@ -11,6 +11,7 @@ import FormTargetPaket from "../components/FormTargetPaket";
 import DialogAksiPaket, { type JenisAksiPaket } from "../components/DialogAksiPaket";
 import DialogRiwayatSantri from "../components/DialogRiwayatSantri";
 import TabelTargetPaket from "../components/TabelTargetPaket";
+import KotakBelumLengkap from "../components/KotakBelumLengkap";
 import {
   adalahAksesPenuh,
   bolehSetujuiTarget,
@@ -261,6 +262,9 @@ export default function AlquranPaketPage() {
 
   return (
     <div className="space-y-4">
+      {/* T7e: kotak "data belum lengkap" di paling atas konten, setelah submenu+judul. */}
+      <KotakBelumLengkap domain="alquran" />
+
       <div className="rounded-xl bg-white p-4 ring-1 ring-black/5">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <PemilihHalaqah

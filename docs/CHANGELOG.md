@@ -5,6 +5,33 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 30 November 2026 - T7e: penyempurnaan tampilan kecil (urutan header, judul Input dinamis, kotak "data belum lengkap" accordion)
+
+- **Urutan header** setiap halaman bertab: **tab domain → judul → teks pengantar → kotak "data belum lengkap"**.
+  Tab dipindah ke atas judul (`CapaianPage.tsx`, `TargetPage.tsx`); kotak diletakkan paling atas konten
+  (`TabelCapaian.tsx`, `InputAlQuranPage.tsx`, `InputWasilahPage.tsx`, `AlquranPaketPage.tsx`, `TargetDomainPage.tsx`).
+- **Judul Input dinamis** (`InputPage.tsx`): "Input Al Qur'an" / "Input Ilmu Wasilah" / "Input Ilmu Ghayah"
+  + teks pengantar per domain; judul lama yang duplikat di halaman Input domain dihapus.
+- **Teks usang** ("belum dibuat", "di T8/T10", "menyusul") dibersihkan dari tampilan.
+- **`KotakBelumLengkap`** jadi **accordion tertutup** default; buka via klik/`Enter` dengan `aria-expanded`
+  + `aria-controls="kotak-belum-lengkap-isi"`. Lencana **amber "⚠ Data belum lengkap — N hal"** atau
+  **hijau "✓ Lengkap"**; terbuka menampilkan butir per jenis + jumlah + daftar. Tampil di Capaian/Input/Target
+  ketiga domain, jangkauan bulan 1 s.d. bulan berjalan. `bulanId` opsional (Capaian/Target memakai
+  `target_bulan_berjalan`); bug lama yang mengirim `bulanId` (bukan `bulanEfektif`) ke `target_belum_domain` diperbaiki.
+- **Tanpa RPC/migrasi baru** (penyimpangan disengaja): lencana dan rincian dari **satu** pemuatan asinkron
+  yang sudah ada → angka lencana dijamin sama dengan daftar. Judul siap < 0,3 s; lencana ±1,4-2,1 s.
+- **Uji**: E2E baru `scripts/qa/test_t7e_ui.py` **35/35** (urutan, judul dinamis, teks usang hilang,
+  tertutup→buka + `aria-expanded`, warna/ikon/angka, angka lencana = jumlah daftar, 360 & 1280 px, konsol bersih);
+  `test_t7_target_ui.py` **38/38**, `test_t7c3_e2e.py` **33/33**, `test_t7d_paket_ui_e2e.py` **13/13**,
+  `test_t6d_tab_capaian` **28/28**, `test_input_dropdown_e2e` **10/10**, `test_t6e_e2e_hapus` **16/16**,
+  `test_t7c3_form_e2e` **4/4**, `npm test` fail 0. Sidik jari **SAMA** (16.538 baris, 19 tabel).
+  Tangkapan layar `docs/qa/t7e/` (6 PNG), laporan `docs/qa/t7e_e2e.json`.
+- **Sisa GAGAL pra-ada (bukan T7e, terbukti di build HEAD)**: `test_t6b_e2e.py` 11/14 (baris `progress_entries`
+  wasilah sisa) dan simpan Masul Wasilah/Ghayah **HTTP 400** (memunculkan 5 GAGAL di `test_t7c3_e2e.py`
+  13b/13c/13d/13h/13i). Usulan tindak lanjut: periksa simpan gabungan T7c + bersihkan baris sisa (perlu persetujuan).
+
+---
+
 ## 29 November 2026 - T7d [2/2] UI: halaman `/target/alquran` SATU baris per santri (paket) + notifikasi per paket
 
 - **Kebutuhan Mudir**: tab target Al Qur'an menampilkan **satu baris per santri** (tiga bidang = satu paket),

@@ -128,7 +128,12 @@ export default function KotakBelumLengkap({
   tunda = false,
   domain = "alquran",
 }: {
-  bulanId: string;
+  /**
+   * Bulan batas pemeriksaan. Bila tidak diisi (halaman Capaian/Target), kotak
+   * memakai bulan berjalan domain ini lewat satu panggilan ringan
+   * `target_bulan_berjalan` (T7e).
+   */
+  bulanId?: string;
   /** Domain yang diperiksa (T6b: halaman Input Ilmu Wasilah/Ghayah). */
   domain?: Domain;
   /** Halaqah yang boleh dilihat (dari halaman induk; tidak diunduh ulang). */
@@ -142,7 +147,8 @@ export default function KotakBelumLengkap({
   tunda?: boolean;
 }) {
   const { profile } = useAuth();
-  const [buka, setBuka] = useState(true);
+  /** T7e: TERTUTUP secara default; terbuka saat diketuk (accordion). */
+  const [buka, setBuka] = useState(false);
   const [memuat, setMemuat] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
   /** Saringan halaqah; "" = semua halaqah. */
@@ -155,6 +161,8 @@ export default function KotakBelumLengkap({
     musyrif: Record<string, string[]>;
     /** Nama bulan berjalan (batas pemeriksaan) untuk teks notifikasi. */
     batasNama: string;
+    /** T7e: bulan (tahun ajaran berjalan, <= bulan berjalan) tanpa Hari Efektif. */
+    hariEfektifKurang: string[];
     /** T7 [2/2]: ringkasan target untuk role peninjau domain ini. */
     target: {
       menunggu: MenungguTarget[];
@@ -182,7 +190,7 @@ export default function KotakBelumLengkap({
 
   useEffect(() => {
     let aktif = true;
-    if (!boleh || !bulanId || tunda) {
+    if (!boleh || tunda) {
       setData(null);
       return;
     }
@@ -207,8 +215,30 @@ export default function KotakBelumLengkap({
           hijri_year: number;
           ord: number;
         }>;
-        const batas = semua.find((m) => m.id === bulanId);
-        if (!batas) throw new Error("Bulan tidak ditemukan.");
+        // 1b. T7e: bila halaman tidak mengirim bulan (Capaian/Target), pakai bulan
+        //     berjalan domain lewat satu panggilan ringan. Bila tak ada, kotak diam.
+        let bulanEfektif = bulanId ?? "";
+        if (!bulanEfektif) {
+          const { data: bj, error: eb } = await supabase.rpc("target_bulan_berjalan", {
+            p_domain: DOMAIN,
+          });
+          if (eb) throw new Error(eb.message);
+          bulanEfektif = (bj as unknown as string) ?? "";
+        }
+        const batas = semua.find((m) => m.id === bulanEfektif);
+        if (!batas) {
+          if (aktif)
+            setData({
+              bulan: [],
+              santri: [],
+              halaqah: [],
+              musyrif: {},
+              batasNama: "",
+              hariEfektifKurang: [],
+              target: null,
+            });
+          return;
+        }
 
         // 2. Bulan yang sudah berjalan: punya Hari Efektif di domain ini.
         //    (Opsi B: bulan yang belum dimulai tidak dihitung sebagai kekurangan.)
@@ -220,6 +250,16 @@ export default function KotakBelumLengkap({
         const berjalan = new Set(
           (setelan ?? []).filter((s) => s.effective_days !== null).map((s) => s.month_id as string),
         );
+        // T7e: bulan tahun ajaran berjalan (<= bulan berjalan) yang belum punya Hari Efektif.
+        const hariEfektifKurang = semua
+          .filter(
+            (m) =>
+              m.month_no > 0 &&
+              m.hijri_year === batas.hijri_year &&
+              m.ord <= batas.ord &&
+              !berjalan.has(m.id),
+          )
+          .map((m) => m.name);
         const bulanDiperiksa = semua
           .filter((m) => m.month_no > 0 && m.ord <= batas.ord && berjalan.has(m.id))
           .sort((a, b) => a.ord - b.ord);
@@ -254,7 +294,16 @@ export default function KotakBelumLengkap({
         }
         const idHalaqah = halaqah.map((h) => h.id);
         if (idHalaqah.length === 0 || bidang.length === 0) {
-          if (aktif) setData({ bulan: [], santri: [], halaqah: [], musyrif: {}, batasNama: "", target: null });
+          if (aktif)
+            setData({
+              bulan: [],
+              santri: [],
+              halaqah: [],
+              musyrif: {},
+              batasNama: "",
+              hariEfektifKurang,
+              target: null,
+            });
           return;
         }
 
@@ -463,7 +512,7 @@ export default function KotakBelumLengkap({
             bulanDepanNama = depan ? `${depan.name} ${depan.hijri_year}` : "";
             const { data: statusRows, error: e8 } = await supabase.rpc("target_belum_domain", {
               p_domain: DOMAIN,
-              p_bulan: bulanId,
+              p_bulan: bulanEfektif,
             });
             if (e8) throw new Error(e8.message);
             for (const r of (statusRows ?? []) as Array<{
@@ -506,6 +555,7 @@ export default function KotakBelumLengkap({
           halaqah,
           musyrif: Object.fromEntries(musyrifPeta),
           batasNama: batas.name,
+          hariEfektifKurang,
           target: targetRingkas,
         });
       } catch (e) {
@@ -561,39 +611,158 @@ export default function KotakBelumLengkap({
   const domainTampil = profile ? domainNotifikasi(profile.role) : [];
   const barisTanpa = tanpaHalaqah.baris.filter((b) => domainTampil.includes(b.domain));
 
+  // T7e: angka ringkas untuk badge dan ringkasan kelompok. Badge = jumlah seluruh
+  // kelompok yang tampil di daftar (jadi angka dan daftar selalu sama).
+  const sisa = useMemo(() => {
+    const tanpaDomain = barisTanpa.filter((b) => b.domain === domain).length;
+    const santriBelum = data?.santri.length ?? 0;
+    const he = semuaHalaqah ? data?.hariEfektifKurang.length ?? 0 : 0;
+    const menunggu = data?.target?.menunggu.length ?? 0;
+    const belumTarget = data?.target?.totalTanpa ?? 0;
+    const tuntas =
+      domain !== "alquran" && profile?.role === `masul_${domain}`
+        ? data?.target?.tuntas.length ?? 0
+        : 0;
+    const total = santriBelum + tanpaDomain + he + menunggu + belumTarget + tuntas;
+    return { tanpaDomain, santriBelum, he, menunggu, belumTarget, tuntas, total };
+  }, [barisTanpa, data, semuaHalaqah, domain, profile]);
+
   if (!boleh) return null;
 
+  const adaKekurangan = sisa.total > 0;
+  const judulBadge = memuat
+    ? "Memeriksa data…"
+    : galat
+      ? "Gagal memeriksa data"
+      : !data
+        ? "Data belum lengkap — awal tahun sampai bulan berjalan"
+        : adaKekurangan
+          ? `Data belum lengkap — ${sisa.total} hal`
+          : "Lengkap";
+  const subBadge = memuat
+    ? "Menghitung dari awal tahun sampai bulan berjalan…"
+    : galat
+      ? "Coba muat ulang halaman."
+      : data
+        ? `Awal tahun sampai ${data.batasNama || "bulan berjalan"}.`
+        : "Tidak ada data.";
+
   return (
-    <section className="rounded-xl bg-white ring-1 ring-black/5">
+    <section
+      className={
+        "rounded-xl bg-white ring-1 " +
+        (!data || memuat || galat
+          ? "ring-black/10"
+          : adaKekurangan
+            ? "ring-amber-300"
+            : "ring-emerald-300")
+      }
+    >
       <button
         type="button"
         onClick={() => setBuka((b) => !b)}
         aria-expanded={buka}
-        className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-3 text-left"
+        aria-controls="kotak-belum-lengkap-isi"
+        className={
+          "flex w-full flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-left " +
+          (!data || memuat || galat
+            ? "bg-white"
+            : adaKekurangan
+              ? "bg-amber-50"
+              : "bg-emerald-50")
+        }
       >
-        <span>
-          <span className="block text-sm font-bold text-gray-900">
-            Data belum lengkap — awal tahun sampai bulan berjalan
+        <span className="flex min-w-0 items-center gap-2">
+          <span
+            aria-hidden
+            className={
+              "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold " +
+              (!data || memuat || galat
+                ? "bg-gray-100 text-gray-500"
+                : adaKekurangan
+                  ? "bg-amber-200 text-amber-900"
+                  : "bg-emerald-200 text-emerald-900")
+            }
+          >
+            {!data || memuat || galat ? "…" : adaKekurangan ? "⚠" : "✓"}
           </span>
-          <span className="block text-xs text-gray-600">
-            {memuat
-              ? "Memeriksa..."
-              : galat
-                ? "Gagal memeriksa."
-                : data
-                  ? semuaHalaqah
-                    ? `${data.santri.length} santri di ${new Set(data.santri.map((s) => s.halaqahId)).size} halaqah belum lengkap.`
-                    : `${data.santri.length} santri yang Anda ampu belum lengkap.`
-                  : "Tidak ada data."}
+          <span className="min-w-0">
+            <span
+              className={
+                "block text-sm font-bold " +
+                (!data || memuat || galat
+                  ? "text-gray-900"
+                  : adaKekurangan
+                    ? "text-amber-900"
+                    : "text-emerald-900")
+              }
+            >
+              {judulBadge}
+            </span>
+            <span className="block text-xs text-gray-600">{subBadge}</span>
           </span>
         </span>
-        <span aria-hidden className="text-gray-400">
-          {buka ? "▴" : "▾"}
+        <span className="flex items-center gap-2">
+          <span className="hidden text-xs text-gray-600 sm:inline">{buka ? "Tutup" : "Rincian"}</span>
+          <span aria-hidden className="text-gray-500">
+            {buka ? "▴" : "▾"}
+          </span>
         </span>
       </button>
 
       {buka && (
-        <div className="border-t border-black/5 px-4 py-3">
+        <div id="kotak-belum-lengkap-isi" className="border-t border-black/5 px-4 py-3">
+          {/* T7e: ringkasan kelompok per jenis (jumlah). Total = angka badge. */}
+          {data && (
+            <div className="mb-4 flex flex-wrap gap-1.5 text-xs">
+              {sisa.santriBelum > 0 && (
+                <span className="rounded bg-amber-100 px-2 py-1 text-amber-900 ring-1 ring-amber-300">
+                  <strong className="font-semibold">{sisa.santriBelum}</strong> capaian/kehadiran
+                  belum diisi
+                </span>
+              )}
+              {sisa.tanpaDomain > 0 && (
+                <span className="rounded bg-amber-100 px-2 py-1 text-amber-900 ring-1 ring-amber-300">
+                  <strong className="font-semibold">{sisa.tanpaDomain}</strong> santri tanpa halaqah
+                </span>
+              )}
+              {sisa.he > 0 && (
+                <span className="rounded bg-amber-100 px-2 py-1 text-amber-900 ring-1 ring-amber-300">
+                  <strong className="font-semibold">{sisa.he}</strong> Hari Efektif belum diatur
+                </span>
+              )}
+              {sisa.menunggu > 0 && (
+                <span className="rounded bg-sky-100 px-2 py-1 text-sky-900 ring-1 ring-sky-300">
+                  <strong className="font-semibold">{sisa.menunggu}</strong> target menunggu
+                  persetujuan
+                </span>
+              )}
+              {sisa.belumTarget > 0 && (
+                <span className="rounded bg-amber-50 px-2 py-1 text-amber-900 ring-1 ring-amber-200">
+                  <strong className="font-semibold">{sisa.belumTarget}</strong> belum punya target
+                </span>
+              )}
+              {sisa.tuntas > 0 && (
+                <span className="rounded bg-emerald-50 px-2 py-1 text-emerald-900 ring-1 ring-emerald-200">
+                  <strong className="font-semibold">{sisa.tuntas}</strong> tuntas menunggu keputusan
+                  Masul
+                </span>
+              )}
+              {sisa.total === 0 && (
+                <span className="rounded bg-emerald-50 px-2 py-1 text-emerald-800 ring-1 ring-emerald-200">
+                  Semua data lengkap sampai bulan berjalan.
+                </span>
+              )}
+            </div>
+          )}
+          {/* T7e: Hari Efektif belum diatur (tahun ajaran berjalan, <= bulan berjalan). */}
+          {data && data.hariEfektifKurang.length > 0 && (
+            <div className="mb-4 rounded-lg bg-amber-50 px-3 py-2 ring-1 ring-amber-200">
+              <p className="text-xs font-medium text-amber-900">
+                Hari Efektif belum diatur: {data.hariEfektifKurang.join(", ")}
+              </p>
+            </div>
+          )}
           {/* Santri belum punya halaqah: perluasan notifikasi yang sama, bukan sistem paralel.
               Hanya untuk Mudir/Admin/Masul sesuai domain; musyrif/mudarris tidak melihat. */}
           {profile && isPeninjau(profile.role) && (
@@ -675,7 +844,7 @@ export default function KotakBelumLengkap({
                     </p>
                   )}
                   <p className="mt-2 text-xs text-gray-600">
-                    Penugasan halaqah dilakukan di menu Halaqah (T8). Daftar ini hilang otomatis
+                    Penugasan halaqah dilakukan oleh Admin/Mudir. Daftar ini hilang otomatis
                     begitu santri dimasukkan ke halaqah.
                   </p>
                 </>
@@ -708,7 +877,7 @@ export default function KotakBelumLengkap({
                 </span>
                 <span
                   className="rounded bg-white px-2 py-1 text-gray-700 ring-1 ring-gray-200"
-                  title="Target sementara, wajib diganti data asli di T8/T10"
+                  title="Target sementara, wajib diganti data asli"
                 >
                   <strong className="font-semibold">{data.target.dummy}</strong> target DUMMY
                 </span>

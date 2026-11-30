@@ -311,6 +311,17 @@ def main() -> int:  # noqa: C901
         if p.locator("#input-wasilah-bulan").count():
             pilih(p, "input-wasilah-bulan", nama_bulan, re.escape(nama_bulan))
         _progres("  pilih bulan selesai")
+        # T7e: kotak "data belum lengkap" kini accordion TERTUTUP secara default. Buka dulu
+        # supaya isi kotak (bagian Target Ilmu Wasilah) ter-render dan bisa diperiksa.
+        try:
+            tombol_kotak = p.locator("section button[aria-expanded]").first
+            if tombol_kotak.count() and tombol_kotak.get_attribute("aria-expanded") == "false":
+                tombol_kotak.click()
+                p.wait_for_selector("#kotak-belum-lengkap-isi", timeout=20000)
+        except Exception:
+            pass
+        tunggu_notifikasi_selesai(p)
+        _progres("  kotak dibuka, tunggu notifikasi selesai")
         depan_label = satu(
             """select name || ' ' || hijri_year from public.v_months_ordered
                where id = (select public.bulan_berikutnya(%s))""",

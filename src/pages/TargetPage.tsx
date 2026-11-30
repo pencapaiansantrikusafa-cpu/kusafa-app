@@ -42,11 +42,7 @@ export default function TargetPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-gray-900">Target {DOMAIN_LABEL[aktif]}</h1>
-        <p className="mt-1 text-sm text-gray-700">{item.description}</p>
-      </div>
-
+      {/* Tab paling atas, lalu judul, lalu teks pengantar (sama seperti halaman Input). */}
       <TabDomain
         dasar="/target"
         aktif={aktif}
@@ -54,6 +50,11 @@ export default function TargetPage() {
         label={`Pilih target per domain, ${DOMAIN_LABEL[aktif]}`}
         idPanel="isi-target"
       />
+
+      <div>
+        <h1 className="text-xl font-bold text-gray-900">Target {DOMAIN_LABEL[aktif]}</h1>
+        <p className="mt-1 text-sm text-gray-700">{item.description}</p>
+      </div>
 
       <div id="isi-target" role="tabpanel" aria-label={`Target ${DOMAIN_LABEL[aktif]}`}>
         {aktif === "alquran" ? <AlquranPaketPage /> : <TargetDomainPage key={aktif} domain={aktif} />}

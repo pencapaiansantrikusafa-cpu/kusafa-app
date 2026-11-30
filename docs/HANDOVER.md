@@ -1,6 +1,6 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 29 November 2026, **T7d [2/2] UI SELESAI** (halaman `/target/alquran` SATU baris per santri: `AlquranPaketPage` + `TabelTargetPaket`/`FormTargetPaket`/`DialogAksiPaket`/`DialogRiwayatSantri`; notifikasi dihitung per paket; E2E `test_t7d_paket_ui_e2e.py` 11/11; sidik jari SAMA). Sebelumnya T7d [1/2] BACKEND SELESAI (kolom `pengajuan_id` + RPC paket + matriks baca; `test_t7d_paket_alquran.py` 18/18). Sebelumnya T7c **[3c] SELESAI**.
+**Terakhir diperbarui**: 30 November 2026, **T7e SELESAI** (penyempurnaan tampilan kecil: tab di atas judul, judul Input dinamis per domain, kotak "data belum lengkap" jadi accordion tertutup + lencana berwarna amber/hijau; E2E `test_t7e_ui.py` 35/35, sidik jari SAMA). Sebelumnya T7d [2/2] UI SELESAI (halaman `/target/alquran` SATU baris per santri: `AlquranPaketPage` + `TabelTargetPaket`/`FormTargetPaket`/`DialogAksiPaket`/`DialogRiwayatSantri`; notifikasi dihitung per paket; E2E `test_t7d_paket_ui_e2e.py` 11/11; sidik jari SAMA). Sebelumnya T7d [1/2] BACKEND SELESAI (kolom `pengajuan_id` + RPC paket + matriks baca; `test_t7d_paket_alquran.py` 18/18). Sebelumnya T7c **[3c] SELESAI**.
 Dokumen ini serah terima tetap. Sumber kebenaran status dan angka: `docs/STATUS.md`. Aturan bisnis: `docs/SPEC.md`.
 Jangan menulis rahasia (kata sandi, token, `DATABASE_URL` lengkap) atau data santri asli di sini.
 
@@ -33,6 +33,7 @@ Jangan menulis rahasia (kata sandi, token, `DATABASE_URL` lengkap) atau data san
 | T7c [3c] | **Notifikasi "belum punya target" per role + tangkapan layar HP/desktop** | **SELESAI** | `KotakBelumLengkap.tsx` (`target_belum_domain`), migrasi `000036` + `000037` (performa RLS); `test_t7c3_e2e.py` **33/33** (13a-13i per role), `serve_dist.py` threaded, tangkapan `docs/qa/t7c3/*notif*.png` |
 | **T7d [1/2]** | **BACKEND: target Al Qur'an SATU PAKET per santri (DB + RPC)** | **SELESAI** | migrasi `20261129000038_targets_paket_alquran.sql` (kolom `pengajuan_id` + backfill 327→109 paket + RPC paket) dan `20261129000039_targets_paket_matriks_baca.sql` (matriks baca); `scripts/qa/test_t7d_paket_alquran.py` **18/18**, sidik jari SAMA |
 | **T7d [2/2]** | **UI: halaman `/target/alquran` SATU baris per santri (paket) + notifikasi per paket** | **SELESAI** | migrasi `20261129000041_targets_paket_matriks_grants.sql` (kembalikan GRANT/REVOKE `target_paket_matriks`); `AlquranPaketPage.tsx`, `TabelTargetPaket.tsx`, `FormTargetPaket.tsx`, `DialogAksiPaket.tsx`, `DialogRiwayatSantri.tsx`, `TargetPage.tsx`, `KotakBelumLengkap.tsx` (hitung per paket), `target.ts`; E2E `test_t7d_paket_ui_e2e.py` **11/11**, `test_t7_target_ui.py` **37/37**, sidik jari SAMA |
+| **T7e** | **Penyempurnaan tampilan kecil: urutan tab→judul, judul Input dinamis per domain, teks usang, kotak "data belum lengkap" accordion + lencana amber/hijau** | **SELESAI** | `CapaianPage.tsx`, `TargetPage.tsx` (tab di atas judul), `InputPage.tsx` (judul per domain), `InputAlQuranPage.tsx`/`InputWasilahPage.tsx` (judul lama dihapus, kotak di atas), `TabelCapaian.tsx`/`TargetDomainPage.tsx`/`AlquranPaketPage.tsx` (kotak di atas), `KotakBelumLengkap.tsx` (accordion tertutup, lencana ikon+teks+angka, `bulanId` opsional, perbaikan bug `bulanEfektif`); E2E baru `test_t7e_ui.py` **35/35**, `test_t7_target_ui.py` **38/38**, `test_t7c3_e2e.py` **33/33**, sidik jari SAMA |
 | T8 | Kelola kurikulum, halaqah, santri, kalender, **Hari Efektif & kunci bulan**, pergantian mapel halaqah | **BELUM** | rute `/kurikulum`, `/halaqah`, `/pengaturan` masih `PlaceholderPage` |
 | T9 | Pengujian & QA penuh | **SEBAGIAN** | ± 27 skrip `scripts/qa/`; belum ada proyek Supabase QA terpisah; 3 sel RLS SKIP |
 | T10 | Deploy akhir, hapus dummy, repo privat | **BELUM** | belum ada |
@@ -41,7 +42,19 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ---
 
-## 2. Tahap yang sedang dikerjakan: T7d SELESAI (backend + UI paket Al Qur'an); berikutnya T8 LANGKAH 0 (perencanaan saja)
+## 2. Tahap yang sedang dikerjakan: T7e SELESAI (penyempurnaan tampilan kecil); berikutnya T8 LANGKAH 0 (perencanaan saja)
+
+### T7e SELESAI (30 November 2026): tampilan kecil
+
+- **Urutan header** setiap halaman bertab: **tab domain → judul → teks pengantar → kotak "data belum lengkap"**. Tab dipindah ke atas judul di `CapaianPage.tsx` dan `TargetPage.tsx`; kotak diletakkan sebagai elemen pertama konten di `TabelCapaian.tsx`, `InputAlQuranPage.tsx`, `InputWasilahPage.tsx`, `AlquranPaketPage.tsx`, `TargetDomainPage.tsx`.
+- **Judul Input dinamis** per domain di `InputPage.tsx`: "Input Al Qur'an" / "Input Ilmu Wasilah" / "Input Ilmu Ghayah" (+ teks pengantar per domain). Judul duplikat lama di halaman Input domain dihapus. Capaian/Target tetap.
+- **Teks usang** ("belum dibuat", "di T8/T10", "menyusul") dibersihkan dari UI.
+- **`KotakBelumLengkap`**: **accordion TERTUTUP** default; buka via klik/`Enter` dengan `aria-expanded` + `aria-controls="kotak-belum-lengkap-isi"`. Lencana: **amber "⚠ Data belum lengkap — N hal"** (N = jumlah butir) atau **hijau "✓ Lengkap"**. Terbuka: butir per jenis + jumlah + daftar. Tampil di Capaian/Input/Target, ketiga domain. `bulanId` opsional (Capaian/Target memakai RPC `target_bulan_berjalan`). Jangkauan bulan 1 s.d. bulan berjalan. Hak/aturan tidak berubah; respons usang diabaikan.
+- **Tanpa RPC/migrasi baru** (penyimpangan disengaja): lencana + rincian dari **satu** pemuatan asinkron yang sudah ada, jadi angka lencana dijamin sama dengan daftar. Judul siap < 0,3 s; lencana ±1,4-2,1 s.
+- **Bug diperbaiki**: `KotakBelumLengkap` mengirim `bulanId` ke `target_belum_domain` padahal harus `bulanEfektif`.
+- **Uji**: `test_t7e_ui.py` **35/35** (urutan, judul dinamis, teks usang hilang, tertutup→buka + `aria-expanded`, warna/ikon/angka kekurangan vs lengkap, angka lencana = jumlah daftar, 360 & 1280 px, konsol bersih); `test_t7_target_ui.py` **38/38**, `test_t7c3_e2e.py` **33/33**, `test_t7d_paket_ui_e2e.py` **13/13**, `test_t6d_tab_capaian` 28/28, `test_input_dropdown_e2e` 10/10, `test_t6e_e2e_hapus` 16/16, `test_t7c3_form_e2e` 4/4. Sidik jari **SAMA** (16.538 baris).
+- **Sisa GAGAL pra-ada (bukan T7e)**: `test_t6b_e2e.py` 11/14 (baris `progress_entries` wasilah sisa 30 baris) dan simpan Masul Wasilah/Ghayah **HTTP 400** (`test_t6d2_e2e_masul.py`; memicu 5 GAGAL di `test_t7c3_e2e.py` 13b/13c/13d/13h/13i). Dibuktikan pada build HEAD. Usulan: periksa aliran simpan gabungan T7c + bersihkan baris sisa (butuh persetujuan Mudir).
+- **Drift pra-ada**: `progress_entries` 2.036→2.060 dan `targets` 363→373 vs baseline T7d (16.504→16.538 baris). Sisa debug T7e sudah dihapus.
 
 ### Yang sudah jalan (jangan diulang)
 

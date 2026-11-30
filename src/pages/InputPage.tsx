@@ -37,6 +37,12 @@ export default function InputPage() {
     return <Navigate to={`/input/${boleh[0]}`} replace />;
   }
 
+  /** Teks pengantar per domain (T7e): tidak ada lagi teks usang "belum dibuat (T6)". */
+  const pengantar =
+    aktif === "alquran"
+      ? "Mengisi capaian, kehadiran, dan catatan bulanan per santri."
+      : "Mengisi capaian, kehadiran, dan catatan bulanan; target bulan depan diisi bersamaan.";
+
   return (
     <div className="space-y-4">
       <TabDomain
@@ -46,6 +52,10 @@ export default function InputPage() {
         label={`Pilih domain input, ${DOMAIN_LABEL[aktif]}`}
         idPanel="isi-input"
       />
+      <div>
+        <h1 className="text-xl font-bold text-gray-900">Input {DOMAIN_LABEL[aktif]}</h1>
+        <p className="mt-1 text-sm text-gray-700">{pengantar}</p>
+      </div>
       <div id="isi-input" role="tabpanel" aria-label={`Input ${DOMAIN_LABEL[aktif]}`}>
         {aktif === "alquran" ? (
           <InputAlQuranPage />

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../lib/auth-context";
-import { bolehInputDomain, hanyaHalaqahDiampu, navItemsFor } from "../lib/roles";
+import { bolehInputDomain, hanyaHalaqahDiampu } from "../lib/roles";
 import { supabase } from "../lib/supabase";
 import FormInputAlQuran, { type BarisInput, type BidangInput, type InfoLalu } from "./FormInputAlQuran";
 import KotakBelumLengkap from "../components/KotakBelumLengkap";
@@ -107,7 +107,6 @@ export default function InputAlQuranPage() {
   const [galat, setGalat] = useState<string | null>(null);
 
   const bolehHeKhusus = profile?.role === "mudir" || profile?.role === "admin";
-  const item = profile ? navItemsFor(profile.role).find((i) => i.key === "input") : undefined;
 
   // Daftar halaqah + bulan + pengampu.
   // T5c-2: satu RPC (`input_alquran_boot`) menggantikan tiga permintaan berurutan
@@ -345,13 +344,10 @@ export default function InputAlQuranPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-gray-900">{item?.label ?? "Input"}</h1>
-        <p className="mt-1 text-sm text-gray-700">
-          Mengisi capaian, kehadiran, dan catatan bulanan. Saat ini Al Qur'an; input Ilmu Wasilah
-          dan Ilmu Ghayah belum dibuat (T6).
-        </p>
-      </div>
+      {/* Kotak "data belum lengkap" di paling atas konten (paling atas setelah submenu+judul). */}
+      {bulanId && (
+        <KotakBelumLengkap bulanId={bulanId} halaqahAwal={semuaHalaqah} guruAwal={guruSemua} />
+      )}
 
       <div className="space-y-3 rounded-xl bg-white p-4 ring-1 ring-black/5">
         <PemilihHalaqah
@@ -389,10 +385,6 @@ export default function InputAlQuranPage() {
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
           Gagal memuat: {galat}
         </p>
-      )}
-
-      {bulanId && (
-        <KotakBelumLengkap bulanId={bulanId} halaqahAwal={semuaHalaqah} guruAwal={guruSemua} />
       )}
 
       {memuat ? (

@@ -1,0 +1,208 @@
+{
+  "lulus": 35,
+  "gagal": [],
+  "rincian": [
+    {
+      "uji": "urutan tab<judul>kotak /capaian/alquran",
+      "ok": true,
+      "tab": 81,
+      "judul": 141,
+      "kotak": 209
+    },
+    {
+      "uji": "judul dinamis /capaian/alquran = 'Capaian Al Qur'an'",
+      "ok": true,
+      "terbaca": "Capaian Al Qur'an"
+    },
+    {
+      "uji": "kotak tertutup + aria-controls /capaian/alquran",
+      "ok": true,
+      "badge": "⚠ | Data belum lengkap — 75 hal | Awal tahun sampai Rabiul Akhir. | Rincian | ▾"
+    },
+    {
+      "uji": "urutan tab<judul>kotak /capaian/wasilah",
+      "ok": true,
+      "tab": 81,
+      "judul": 141,
+      "kotak": 209
+    },
+    {
+      "uji": "judul dinamis /capaian/wasilah = 'Capaian Ilmu Wasilah'",
+      "ok": true,
+      "terbaca": "Capaian Ilmu Wasilah"
+    },
+    {
+      "uji": "kotak tertutup + aria-controls /capaian/wasilah",
+      "ok": true,
+      "badge": "⚠ | Data belum lengkap — 130 hal | Awal tahun sampai Rabiul Akhir. | Rincian | ▾"
+    },
+    {
+      "uji": "urutan tab<judul>kotak /capaian/ghayah",
+      "ok": true,
+      "tab": 81,
+      "judul": 141,
+      "kotak": 209
+    },
+    {
+      "uji": "judul dinamis /capaian/ghayah = 'Capaian Ilmu Ghayah'",
+      "ok": true,
+      "terbaca": "Capaian Ilmu Ghayah"
+    },
+    {
+      "uji": "kotak tertutup + aria-controls /capaian/ghayah",
+      "ok": true,
+      "badge": "⚠ | Data belum lengkap — 120 hal | Awal tahun sampai Rabiul Akhir. | Rincian | ▾"
+    },
+    {
+      "uji": "urutan tab<judul>kotak /input/alquran",
+      "ok": true,
+      "tab": 81,
+      "judul": 141,
+      "kotak": 209
+    },
+    {
+      "uji": "judul dinamis /input/alquran = 'Input Al Qur'an'",
+      "ok": true,
+      "terbaca": "Input Al Qur'an"
+    },
+    {
+      "uji": "kotak tertutup + aria-controls /input/alquran",
+      "ok": true,
+      "badge": "⚠ | Data belum lengkap — 80 hal | Awal tahun sampai Ramadhan. | Rincian | ▾"
+    },
+    {
+      "uji": "urutan tab<judul>kotak /input/wasilah",
+      "ok": true,
+      "tab": 81,
+      "judul": 141,
+      "kotak": 209
+    },
+    {
+      "uji": "judul dinamis /input/wasilah = 'Input Ilmu Wasilah'",
+      "ok": true,
+      "terbaca": "Input Ilmu Wasilah"
+    },
+    {
+      "uji": "kotak tertutup + aria-controls /input/wasilah",
+      "ok": true,
+      "badge": "⚠ | Data belum lengkap — 130 hal | Awal tahun sampai Rabiul Akhir. | Rincian | ▾"
+    },
+    {
+      "uji": "urutan tab<judul>kotak /input/ghayah",
+      "ok": true,
+      "tab": 81,
+      "judul": 141,
+      "kotak": 209
+    },
+    {
+      "uji": "judul dinamis /input/ghayah = 'Input Ilmu Ghayah'",
+      "ok": true,
+      "terbaca": "Input Ilmu Ghayah"
+    },
+    {
+      "uji": "kotak tertutup + aria-controls /input/ghayah",
+      "ok": true,
+      "badge": "⚠ | Data belum lengkap — 120 hal | Awal tahun sampai Rabiul Akhir. | Rincian | ▾"
+    },
+    {
+      "uji": "urutan tab<judul>kotak /target/alquran",
+      "ok": true,
+      "tab": 81,
+      "judul": 141,
+      "kotak": 209
+    },
+    {
+      "uji": "judul dinamis /target/alquran = 'Target Al Qur'an'",
+      "ok": true,
+      "terbaca": "Target Al Qur'an"
+    },
+    {
+      "uji": "kotak tertutup + aria-controls /target/alquran",
+      "ok": true,
+      "badge": "⚠ | Data belum lengkap — 75 hal | Awal tahun sampai Rabiul Akhir. | Rincian | ▾"
+    },
+    {
+      "uji": "urutan tab<judul>kotak /target/wasilah",
+      "ok": true,
+      "tab": 81,
+      "judul": 141,
+      "kotak": 209
+    },
+    {
+      "uji": "judul dinamis /target/wasilah = 'Target Ilmu Wasilah'",
+      "ok": true,
+      "terbaca": "Target Ilmu Wasilah"
+    },
+    {
+      "uji": "kotak tertutup + aria-controls /target/wasilah",
+      "ok": true,
+      "badge": "⚠ | Data belum lengkap — 130 hal | Awal tahun sampai Rabiul Akhir. | Rincian | ▾"
+    },
+    {
+      "uji": "urutan tab<judul>kotak /target/ghayah",
+      "ok": true,
+      "tab": 81,
+      "judul": 141,
+      "kotak": 209
+    },
+    {
+      "uji": "judul dinamis /target/ghayah = 'Target Ilmu Ghayah'",
+      "ok": true,
+      "terbaca": "Target Ilmu Ghayah"
+    },
+    {
+      "uji": "kotak tertutup + aria-controls /target/ghayah",
+      "ok": true,
+      "badge": "⚠ | Data belum lengkap — 120 hal | Awal tahun sampai Rabiul Akhir. | Rincian | ▾"
+    },
+    {
+      "uji": "teks usang hilang di seluruh UI",
+      "ok": true,
+      "sisa": []
+    },
+    {
+      "uji": "kotak accordion: tertutup -> terbuka (klik) -> tertutup",
+      "ok": true,
+      "siklus": [
+        "false",
+        "true",
+        "false"
+      ]
+    },
+    {
+      "uji": "kotak terbuka lewat keyboard (Enter)",
+      "ok": true,
+      "keyboard": "true"
+    },
+    {
+      "uji": "kondisi kekurangan: amber + ikon ⚠ + angka = jumlah kelompok",
+      "ok": true,
+      "badge": "⚠ | Data belum lengkap — 75 hal | Awal tahun sampai Rabiul Akhir. | Tutup | ▴",
+      "jumlahChips": [
+        75
+      ],
+      "barisTabel": 78
+    },
+    {
+      "uji": "kondisi lengkap: hijau + ikon ✓ + 'Lengkap'",
+      "ok": true,
+      "halaman": "/capaian/alquran",
+      "badge": "✓ | Lengkap | Awal tahun sampai bulan berjalan. | Rincian | ▾"
+    },
+    {
+      "uji": "HP 360 px tanpa geser samping",
+      "ok": true,
+      "geser": []
+    },
+    {
+      "uji": "konsol browser bersih (tanpa galat)",
+      "ok": true,
+      "galat": []
+    },
+    {
+      "uji": "sidik jari DB tetap SAMA (uji hanya membaca)",
+      "ok": true,
+      "selisih": []
+    }
+  ]
+}

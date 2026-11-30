@@ -197,12 +197,16 @@ export default function InputWasilahPage({ domain }: { domain: Domain }) {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-gray-900">Input capaian {DOMAIN_LABEL[domain]}</h1>
-        <p className="mt-1 text-sm text-gray-700">
-          Nilai dipilih sekali per halaqah dan mata pelajaran, lalu disalin ke semua anggota.
-        </p>
-      </div>
+      {/* Kotak "data belum lengkap" di paling atas konten (paling atas setelah submenu+judul). */}
+      {bulanId && (
+        <KotakBelumLengkap
+          bulanId={bulanId}
+          domain={domain}
+          halaqahAwal={semuaHalaqah}
+          guruAwal={guru}
+          tunda={memuatForm}
+        />
+      )}
 
       <div className="space-y-3 rounded-xl bg-white p-4 ring-1 ring-black/5">
         <PemilihHalaqah
@@ -250,16 +254,6 @@ export default function InputWasilahPage({ domain }: { domain: Domain }) {
         <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
           {sukses}
         </p>
-      )}
-
-      {bulanId && (
-        <KotakBelumLengkap
-          bulanId={bulanId}
-          domain={domain}
-          halaqahAwal={semuaHalaqah}
-          guruAwal={guru}
-          tunda={memuatForm}
-        />
       )}
 
       {memuat || memuatForm ? (

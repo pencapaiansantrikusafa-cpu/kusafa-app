@@ -224,7 +224,8 @@ def main() -> int:  # noqa: C901
             for role, domain, tabel in (("masul_wasilah", "wasilah", "wasilah"), ("masul_ghayah", "ghayah", "ghayah")):
                 login(page, akun(role))
                 page.goto(f"{BASE}/input/{domain}", wait_until="load")
-                page.get_by_role("button", name="Simpan", exact=True).first.wait_for(timeout=60000)
+                page.get_by_role("button", name="Simpan capaian & target",
+                                 exact=True).first.wait_for(timeout=60000)
                 page.wait_for_timeout(1500)
                 domain_lain = "ghayah" if domain == "wasilah" else "wasilah"
                 page.goto(f"{BASE}/input/{domain_lain}", wait_until="load")
@@ -232,7 +233,8 @@ def main() -> int:  # noqa: C901
                 catat(f"{role}: domain lain dialihkan ke domainnya", page.url.endswith(f"/input/{domain}"),
                       url=page.url)
                 page.goto(f"{BASE}/input/{domain}", wait_until="load")
-                page.get_by_role("button", name="Simpan", exact=True).first.wait_for(timeout=60000)
+                page.get_by_role("button", name="Simpan capaian & target",
+                                 exact=True).first.wait_for(timeout=60000)
                 page.wait_for_timeout(1500)
                 opsi = opsi_halaqah(page, f"input-halaqah-{domain}")
                 semua = db.execute(
@@ -256,7 +258,8 @@ def main() -> int:  # noqa: C901
                 if opsi_item:
                     opsi_item[0].click()
                 page.wait_for_timeout(400)
-                page.get_by_role("button", name="Simpan", exact=True).first.click()
+                page.get_by_role("button", name="Simpan capaian & target",
+                                 exact=True).first.click()
                 batas = time.time() + 120
                 sesudah = sebelum
                 while time.time() < batas:

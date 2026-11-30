@@ -40,11 +40,7 @@ export default function CapaianPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-gray-900">Capaian {DOMAIN_LABEL[aktif]}</h1>
-        <p className="mt-1 text-sm text-gray-700">{item.description}</p>
-      </div>
-
+      {/* Tab paling atas, lalu judul, lalu teks pengantar (sama seperti halaman Input). */}
       <TabDomain
         dasar="/capaian"
         aktif={aktif}
@@ -52,6 +48,11 @@ export default function CapaianPage() {
         label="Pilih capaian per domain"
         idPanel="isi-capaian"
       />
+
+      <div>
+        <h1 className="text-xl font-bold text-gray-900">Capaian {DOMAIN_LABEL[aktif]}</h1>
+        <p className="mt-1 text-sm text-gray-700">{item.description}</p>
+      </div>
 
       <div id="isi-capaian" role="tabpanel" aria-label={`Capaian ${DOMAIN_LABEL[aktif]}`}>
         <TabelCapaian key={aktif} domain={aktif} />

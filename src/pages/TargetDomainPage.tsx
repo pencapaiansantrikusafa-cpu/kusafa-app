@@ -11,6 +11,7 @@ import FormTarget from "../components/FormTarget";
 import DialogRiwayatTarget from "../components/DialogRiwayatTarget";
 import DialogAksiTarget, { type JenisAksiTarget } from "../components/DialogAksiTarget";
 import TabelTargetHalaqah, { type GrupHalaqah } from "../components/TabelTargetHalaqah";
+import KotakBelumLengkap from "../components/KotakBelumLengkap";
 import { supabase } from "../lib/supabase";
 import { ambilSemua } from "../lib/ambil-semua";
 import { angka } from "../lib/laporan";
@@ -550,6 +551,9 @@ export default function TargetDomainPage({ domain }: { domain: Domain }) {
 
   return (
     <div className="space-y-4">
+      {/* T7e: kotak "data belum lengkap" di paling atas konten, setelah submenu+judul. */}
+      <KotakBelumLengkap domain={domain} />
+
       <div className="rounded-xl bg-white p-4 ring-1 ring-black/5">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <PemilihHalaqah

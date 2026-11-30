@@ -1,6 +1,6 @@
 # FILE-MAP - peta kode KUSAFA
 
-Diperbarui 26 November 2026. Satu baris per berkas penting: apa fungsinya.
+Diperbarui 30 November 2026. Satu baris per berkas penting: apa fungsinya.
 Dibaca bersama `docs/STATUS.md` (kondisi nyata) dan `docs/HANDOVER.md` (serah terima).
 
 ---
@@ -54,7 +54,7 @@ Dibaca bersama `docs/STATUS.md` (kondisi nyata) dan `docs/HANDOVER.md` (serah te
 | `DropdownCari.tsx` | **Satu-satunya dropdown** yang boleh dipakai. Punya kotak cari (cocok teks + nomor), panel dilayangkan ke `<body>` dengan `LAPISAN_DROPDOWN = 60`, dan menulis "Menampilkan 60 dari N". Menyimpan objek pilihan (label & `siklik`) di state agar label tetap tampil walau item tidak ada di daftar/hasil pencarian terakhir; `onChange` meneruskan objek pilihan. |
 | `PemilihTahunBulan.tsx` | Dua dropdown terpisah: Tahun Hijriyah dan Bulan. Tidak pernah digabung. |
 | `PemilihHalaqah.tsx` | Dropdown halaqah berlabel "HLQ-PA-1 - Ust. Fulan 1" + fungsi `ambilGuru()`, `ambilPengampu()`, `halaqahDiampu()` untuk menyaring sesuai amanah. |
-| `KotakBelumLengkap.tsx` | Kotak "Data belum lengkap" (awal tahun s.d. bulan berjalan): ringkasan x/y per bulan, tabel santri belum lengkap dengan kepala kolom beku dua arah, saringan halaqah. **T7**: bagian Target (menunggu persetujuan, target DUMMY, sasaran belum punya target) untuk Masul domainnya/Mudir/Admin. **T7c [3c]**: untuk Wasilah/Ghayah memakai `target_belum_domain` (kekurangan = mapel aktif tanpa target bulan depan; "Tuntas, menunggu keputusan Masul"; Level 6 tak dihitung; jumlah & daftar sesuai database). |
+| `KotakBelumLengkap.tsx` | Kotak "Data belum lengkap" (awal tahun s.d. bulan berjalan): ringkasan x/y per bulan, tabel santri belum lengkap dengan kepala kolom beku dua arah, saringan halaqah. **T7**: bagian Target (menunggu persetujuan, target DUMMY, sasaran belum punya target) untuk Masul domainnya/Mudir/Admin. **T7c [3c]**: untuk Wasilah/Ghayah memakai `target_belum_domain` (kekurangan = mapel aktif tanpa target bulan depan; "Tuntas, menunggu keputusan Masul"; Level 6 tak dihitung; jumlah & daftar sesuai database). **T7e**: jadi **accordion tertutup** default (klik/`Enter`, `aria-expanded` + `aria-controls="kotak-belum-lengkap-isi"`) dengan **lencana** ikon+teks+angka (amber "⚠ Data belum lengkap — N hal" / hijau "✓ Lengkap"); `bulanId` opsional (Capaian/Target memakai `target_bulan_berjalan`); perbaikan bug mengirim `bulanId` (bukan `bulanEfektif`) ke `target_belum_domain`. |
 | `FormTarget.tsx` | **T7**: form ajukan/ubah target (alquran per santri harian; wasilah/ghayah per halaqah bulanan), pilihan target massal Al Qur'an, bulan berlaku default bulan berjalan, peringatan + centang konfirmasi bulan lewat/terkunci (hanya Mudir/Admin), catatan. Semua tulis lewat RPC. |
 | `DialogAksiTarget.tsx` | **T7**: dialog Setujui / Tolak (alasan **wajib**) / Batalkan, dengan centang konfirmasi bila bulan berlaku lewat atau terkunci. |
 | `DialogRiwayatTarget.tsx` | **T7**: riwayat target satu sasaran dari RPC `riwayat_target` (nilai, periode, status, pengaju/penyetuju/penolak, alasan, catatan). |
@@ -80,8 +80,8 @@ Dibaca bersama `docs/STATUS.md` (kondisi nyata) dan `docs/HANDOVER.md` (serah te
 | Berkas | Fungsi |
 |---|---|
 | `LoginPage.tsx` | Formulir login (email + kata sandi) lewat Supabase Auth. |
-| `CapaianPage.tsx` | Halaman Capaian per domain; memilih halaqah, tahun, bulan. |
-| `TabelCapaian.tsx` | Tabel capaian halaqah + nama pengampu; **T6e**: tombol "Hapus capaian" per santri & "Hapus semua <mapel>" (massal) hanya untuk Mudir/Admin, memanggil RPC hapus. |
+| `CapaianPage.tsx` | Halaman Capaian per domain; memilih halaqah, tahun, bulan. **T7e**: tab domain di **atas** judul. |
+| `TabelCapaian.tsx` | Tabel capaian halaqah + nama pengampu; **T6e**: tombol "Hapus capaian" per santri & "Hapus semua <mapel>" (massal) hanya untuk Mudir/Admin, memanggil RPC hapus. **T7e**: kotak "data belum lengkap" paling atas konten. |
 | `DialogHapusCapaian.tsx` | **T6e**: dialog konfirmasi hapus (menyebut santri/jumlah, bidang, bulan, nilai), peringatan putaran, centang konfirmasi bulan terkunci/bulan sesudahnya. |
 | `TabDomain.tsx` | Komponen **bersama** tab domain (Al Qur'an / Ilmu Wasilah / Ilmu Ghayah) untuk halaman Capaian, Input, dan **Target** (`dasar` = `/capaian`, `/input`, `/target`). Memakai `<Link>` ke `${dasar}/${domain}` sehingga tab aktif tercermin di URL; HP 360 tiga tab dibagi rata, tinggi sentuh 44 px. |
 | `InputPage.tsx` | Pemilih domain halaman Input; rute `/input`, `/input/alquran`, `/input/wasilah`, `/input/ghayah`. Domain mengikuti role (`domainInputUntuk`). |
@@ -99,7 +99,7 @@ Dibaca bersama `docs/STATUS.md` (kondisi nyata) dan `docs/HANDOVER.md` (serah te
 | `DialogAksiPaket.tsx` | **T7d [2/2]**: dialog setujui / tolak (alasan wajib, tampil ke pengaju) / batalkan (pengaju, `diajukan`) per paket + konfirmasi bulan lewat/terkunci. |
 | `DialogRiwayatSantri.tsx` | **T7d [2/2]**: riwayat target seorang santri, dikelompokkan per bidang dan per paket (`riwayat_target` per bidang), tanpa RPC baru. |
 | `SantriPage.tsx` | Halaman satu santri: pilih domain + rentang (Semester 1/2/satu tahun), grafik dan riwayat. |
-| `InputPage.tsx` | Halaman Input: pilih halaqah + tahun + bulan, daftar santri, Hari Efektif domain, kotak belum lengkap. Memuat item per buku (label diberi nama mata pelajaran). |
+| `InputPage.tsx` | Halaman Input: pilih halaqah + tahun + bulan, daftar santri, Hari Efektif domain, kotak belum lengkap. Memuat item per buku (label diberi nama mata pelajaran). **T7e**: judul + teks pengantar **dinamis per domain** ("Input Al Qur'an"/"Input Ilmu Wasilah"/"Input Ilmu Ghayah"); judul lama di halaman domain dihapus. |
 | `FormInputAlQuran.tsx` | Formulir input per santri: Tilawah/Tahfidz/Kitabah, izin/sakit/alpha, Hari Efektif khusus, catatan; konfirmasi hanya untuk bidang yang diubah; penanda ⚠ untuk yang sudah mundur. |
 | `PlaceholderPage.tsx` | Bingkai "belum diisi" untuk menu T7-T8. |
 
@@ -205,7 +205,8 @@ Migrasi **tidak boleh diubah** setelah dijalankan. Perubahan skema = berkas baru
 | `scripts/db/fixes/2026-11-26_t7c_hapus_target_dummy_lama.sql` | **T7c**: hapus DUMMY bentuk lama (`amount = 1`, tanpa butir, catatan berpola koma). Idempoten; **tidak** menyentuh DUMMY bentuk baru. |
 | `scripts/db/fixes/2026-11-26_t7c_target_dummy_tujuan.sql` | **T7c**: buat DUMMY bentuk baru (satu per halaqah x mapel, butir pertama, Syawwal 1447). Idempoten; wajib diganti data asli T8/T10. |
 | `scripts/qa/test_input_dropdown_e2e.py` | Uji E2E **tampilan** dropdown Input: label terpilih setelah pilih dari daftar/pencarian, centang khatam, simpan -> database -> muat ulang; memulihkan data uji. Langkah a2 memakai bulan Jumadal Ula (bulan sebelumnya Rabiul Akhir terisi). |
-| `scripts/qa/test_t7_target_ui.py` | T7 [2/2] E2E **baca-saja** (36 uji, 1280 & 360 px): tab & URL halaman Target, saringan, form, dialog aksi, riwayat, notifikasi target; konsol bersih. |
+| `scripts/qa/test_t7_target_ui.py` | T7 [2/2] E2E **baca-saja** (38 uji, 1280 & 360 px): tab & URL halaman Target, saringan, form, dialog aksi, riwayat, notifikasi target; konsol bersih. **T7e**: membuka accordion "data belum lengkap" sebelum membaca isi `main`, dan mencari bulan yang benar-benar punya target (butir 9b) untuk uji riwayat. |
+| `scripts/qa/test_t7e_ui.py` | **T7e** E2E (35 uji, 1280 & 360 px): urutan tab→judul→teks→kotak di 5 halaman, judul Input dinamis per domain, teks usang hilang, accordion tertutup→klik/Enter + `aria-expanded`, lencana amber "⚠ … N hal" vs hijau "✓ Lengkap", angka lencana = jumlah butir daftar, konsol bersih; **baca-saja**. |
 | `scripts/qa/repro_input_dropdown.py` | Reproduksi bug label dropdown per langkah + sapuan dropdown tiap role (Playwright). |
 | `scripts/qa/serve_dist.py` | Server statis `dist/` (SPA) untuk mengukur hasil build tanpa `serve`. **29 Nov 2026**: kini `ThreadingMixIn` (thread per koneksi) + timeout soket 30 dtk — sebelumnya `TCPServer` satu-koneksi yang kelaparan saat Chrome preconnect diam (penyebab E2E menggantung). |
 | `scripts/qa/compare_rabiul_awwal_excel.py` | Bandingkan HE/Hadir/izin-sakit-alpha/label+posisi capaian Rabiul Awwal DB vs Excel (109 santri, sampel 15); hanya baca. |

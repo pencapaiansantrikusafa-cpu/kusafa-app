@@ -87,6 +87,31 @@ def tunggu_tabel(page) -> None:
     page.wait_for_timeout(1200)
 
 
+def pilih_bulan_dengan_target(page, domain: str) -> str:
+    """Pilih bulan pada dropdown Bulan sampai daftar target memuat SETIDAKNYA SATU target.
+
+    Alasan (ditemukan saat T7e): bulan berjalan bisa saja BELUM punya target (data dummy
+    Ilmu Wasilah berlaku mulai Syawwal, bukan Rabiul Akhir), sehingga daftar target kosong
+    dan tombol Riwayat tidak ada. Uji riwayat butuh ADA target, bukan bulan tertentu, jadi
+    bulan dipilih dari pilihan yang benar-benar tampil di UI. Hanya MEMBACA.
+    """
+    id_dropdown = f"#target-filter-bulan-{domain}-bulan"
+    page.click(id_dropdown)
+    page.wait_for_selector("[role=option]", timeout=10000)
+    labels = [x.strip() for x in page.locator("[role=option]").all_inner_texts() if x.strip()]
+    # Panel sudah terbuka untuk label pertama; label berikutnya: buka lagi lalu pilih.
+    for i, lab in enumerate(labels):
+        if i > 0:
+            page.click(id_dropdown)
+            page.wait_for_selector("[role=option]", timeout=10000)
+        page.get_by_role("option", name=lab, exact=True).first.click()
+        page.wait_for_selector("table", timeout=20000)
+        page.wait_for_timeout(1200)
+        if page.get_by_role("button", name="Riwayat", exact=True).count() > 0:
+            return lab
+    return ""
+
+
 def main() -> int:  # noqa: C901
     FOTO.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
@@ -127,7 +152,13 @@ def main() -> int:  # noqa: C901
 
         # Notifikasi target di kotak "Data belum lengkap" (halaman Input).
         page.goto(f"{BASE}/input/alquran", wait_until="load")
-        page.wait_for_timeout(4000)
+        page.wait_for_timeout(1500)
+        # T7e: kotak "data belum lengkap" kini accordion TERTUTUP default; buka dulu.
+        kotak_notif = page.locator("section button[aria-expanded]").first
+        if kotak_notif.count() > 0 and kotak_notif.get_attribute("aria-expanded") == "false":
+            kotak_notif.click()
+            page.wait_for_selector("#kotak-belum-lengkap-isi", timeout=20000)
+        page.wait_for_timeout(3000)
         teks_input = page.inner_text("main")
         catat("6c. kotak notifikasi memuat bagian Target Al Qur'an",
               "Target Al Qur'an" in teks_input and "menunggu persetujuan" in teks_input)
@@ -153,17 +184,25 @@ def main() -> int:  # noqa: C901
               page.url.endswith("/target/wasilah") and tab_aktif(page) == "Ilmu Wasilah",
               aktif=tab_aktif(page), url=page.url)
 
-        # Riwayat target.
-        page.get_by_role("button", name="Riwayat", exact=True).first.click()
-        page.wait_for_selector('[aria-labelledby="judul-riwayat-target"]', timeout=20000)
-        page.wait_for_timeout(1200)
-        teks_dialog = page.inner_text('[aria-labelledby="judul-riwayat-target"]')
-        catat("10. dialog riwayat tampil berisi target", "Riwayat target" in teks_dialog
-              and ("Disetujui" in teks_dialog or "Berlaku mulai" in teks_dialog),
-              cuplikan=teks_dialog[:80])
-        page.screenshot(path=str(FOTO / "desktop_03_riwayat.png"), full_page=False)
-        page.get_by_role("button", name="Tutup", exact=True).click()
-        page.wait_for_timeout(500)
+        # Riwayat target. Bulan berjalan bisa saja belum punya target pada data (target
+        # Ilmu Wasilah dummy berlaku mulai Syawwal), jadi cari dulu bulan yang punya target.
+        bulan_target = pilih_bulan_dengan_target(page, "wasilah")
+        catat("9b. ada bulan dengan target Ilmu Wasilah (syarat uji riwayat)",
+              bulan_target != "", bulan=bulan_target)
+        if bulan_target == "":
+            catat("10. dialog riwayat tampil berisi target", False,
+                  sebab="tidak ada target Ilmu Wasilah pada bulan mana pun")
+        else:
+            page.get_by_role("button", name="Riwayat", exact=True).first.click()
+            page.wait_for_selector('[aria-labelledby="judul-riwayat-target"]', timeout=20000)
+            page.wait_for_timeout(1200)
+            teks_dialog = page.inner_text('[aria-labelledby="judul-riwayat-target"]')
+            catat("10. dialog riwayat tampil berisi target", "Riwayat target" in teks_dialog
+                  and ("Disetujui" in teks_dialog or "Berlaku mulai" in teks_dialog),
+                  cuplikan=teks_dialog[:80])
+            page.screenshot(path=str(FOTO / "desktop_03_riwayat.png"), full_page=False)
+            page.get_by_role("button", name="Tutup", exact=True).click()
+            page.wait_for_timeout(500)
 
         # Form ajukan target terbuka lalu ditutup (tidak menyimpan apa pun).
         page.get_by_role("button", name="Ajukan target", exact=True).click()
