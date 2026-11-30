@@ -45,6 +45,20 @@ Jangan menulis data santri asli di berkas ini; semua contoh di bawah adalah data
 
 ---
 
+## 0c. Koreksi PRA-T8a: dua target Wasilah Sirah Level 1A (30 November 2026) - DIHAPUS
+
+- Pemeriksaan ulang `targets` Wasilah di luar 25 baris DUMMY T7c menemukan **2 baris** yang
+  sebelumnya dilaporkan "tidak ditemukan" oleh sesi PRA-T8a: Level 1A, **Sirah**, bulan 2
+  (Dzul Qa'dah) dan bulan 3 (Dzul Hijjah), status `disetujui`, pengaju/penyetuju akun dummy
+  `Ust. Masul Wasilah`, dibuat 29 Nov 2026 07:50:19 / 07:52:53 UTC, tanpa catatan.
+- Keduanya identik dengan STATUS 2w butir 1c, jadi termasuk izin hapus 10 baris percobaan Mudir.
+- Skrip: `scripts/db/fixes/2026-11-30_pra_t8a_hapus_2_target_sirah.sql` (idempoten, hanya 2 UUID,
+  commit + push lebih dulu, tiap DELETE tercatat `change_log`).
+- Hasil: `targets` **365 → 363** = Al Qur'an **327** + Wasilah **25 DUMMY** (non-DUMMY = 0) +
+  Ghayah **11**. Baseline T8a baru **16.504 baris, 19 tabel** (`/tmp/t8a_awal.json`).
+
+---
+
 ## 1. Alur seed (tidak berubah)
 
 1. Taruh 5 file Excel di `data/source/` (berawalan `1-` s.d. `5-`). Berkas tidak di-commit.
