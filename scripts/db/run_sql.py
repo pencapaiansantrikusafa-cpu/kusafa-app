@@ -39,7 +39,8 @@ def main():
     except ImportError:
         sys.exit("Pasang dulu: pip install -r scripts/seed/requirements.txt")
     try:
-        with psycopg.connect(url, autocommit=True, connect_timeout=20) as conn:
+        with psycopg.connect(url, autocommit=True, connect_timeout=20,
+                             prepared_statement_name_func=None, prepare_threshold=None) as conn:
             for f in a.files:
                 conn.execute(open(f, encoding="utf-8").read())
                 print("OK:", f)

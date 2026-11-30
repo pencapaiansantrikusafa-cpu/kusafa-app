@@ -1,6 +1,17 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 30 November 2026, **T7g LANGKAH 0 + 0b SELESAI** (commit `a64a4c0` + push): baris ringkas `SPEC.md` bagian 3 dipecah menjadi tiga (Hari Efektif / kunci bulan / kelola pengguna) sesuai jawaban Mudir untuk butir 15 (YA); butir 15 DITUTUP; keputusan dicatat di 3.7; `check_repo_safety.py` kini mengenali pola variabel rahasia QA. LANGKAH 1-7 T7g (pelari DB per lingkungan, seed QA, verifikasi QA=produksi, pelari uji QA + guard, aturan AGENTS.md, suite di QA, pembaruan dokumen) **BELUM** — berhenti sesuai aturan sesi pendek; lanjutkan di sesi baru. Sebelumnya **T8a [1/2] BACKEND SELESAI** (migrasi `20261130000042_t8a_kalender_bulan_berjalan`, commit `d30fb61` + push SEBELUM diterapkan, tercatat → **42 migrasi**). Penanda "bulan berjalan" kini **eksplisit**: tabel baru `app_settings` (1 baris, `bulan_berjalan_month_id` = bulan 7) + RPC `set_bulan_berjalan` (Mudir/Admin, diaudit). `target_bulan_berjalan`/`target_info_konfirmasi` membaca penanda itu (hasil identik dengan semula: Rabiul Akhir = bulan 7). Kolom **`keterangan`** ditambah ke `month_domain_settings`; `simpan_hari_efektif` menerima keterangan; `kunci_bulan`/`buka_kunci_bulan` (Masul boleh kunci domain sendiri, hanya Mudir/Admin buka, semua diaudit) + hitungan "data belum lengkap"; `kalender_matriks` satu panggilan 39 baris. Trigger `catat_perubahan_setelan` mengaudit `app_settings`/`month_domain_settings` (check `change_log.aksi` diperluas ke `insert`). Keputusan kalender Mudir dicatat di HANDOVER 3.6 + SPEC. Uji baru `test_t8a_kalender.py` **49/49**; E2E `test_t7c3_e2e.py` **33/33**; seluruh uji lama tetap hijau; sidik jari **SAMA** (20 tabel, 16.505 baris). UI T8a [2/2] menyusul. Sebelumnya KOREKSI PRA-T8a SELESAI (dua target Wasilah Sirah Level 1A bulan 2–3 ternyata MASIH ADA dan cocok persis dengan laporan STATUS 2w butir 1c; klaim "tidak ada" pada PRA-T8a adalah keliru dan sudah dikoreksi; skrip `scripts/db/fixes/2026-11-30_pra_t8a_hapus_2_target_sirah.sql` dua ID eksplisit, commit `e33259c` + push SEBELUM dijalankan, idempoten, 2 delete tercatat di `change_log`; targets **365→363** = Al Qur'an 327, Wasilah 25 DUMMY, Ghayah 11; rincian STATUS 2y).
+**Terakhir diperbarui**: 30 November 2026, **T7g LANGKAH 1-3 SELESAI** (commit + push): lingkungan QA terpisah
+kini **siap dan terverifikasi sama dengan produksi**. LANGKAH 1: pelari DB per lingkungan `--env qa|prod`
+(`run_sql.py`, `db_fingerprint.py`, `create_auth_users.py`; modul baru `env_db.py`), skrip yang MENULIS menolak
+produksi, dan `npm run qa:db:apply` (`apply_migrations.py`) — **42/42 migrasi** diterapkan ke QA, idempoten,
+tercatat **42** di `schema_migrations` (= produksi); isi berkas migrasi produksi tidak diubah. LANGKAH 2: seed
+QA dari Excel lokal + 24 akun auth dummy (`create_auth_users.py --env qa`, kata sandi acak tidak dicetak) +
+9 skrip `scripts/db/fixes` pembentuk keadaan produksi; penanda `app_settings` diisi ulang (Rabiul Akhir = bulan
+7). LANGKAH 3: **QA = produksi** — 16.505 baris / 20 tabel / 57 kebijakan RLS / 75 fungsi / matriks EXECUTE /
+42 migrasi **SEMUA SAMA**; selisih checksum hanya ID surrogate + tanggal (sah); **sidik jari PRODUKSI SAMA**
+sebelum-sesudah. Rincian STATUS bagian 2aa. **Berikutnya: T7g LANGKAH 4-7 = T7g-B** (pelari uji QA + guard
+produksi, aturan AGENTS.md, jalankan suite di QA) — JANGAN mulai T8a [2/2] sebelum T7g tuntas. Sebelumnya
+**T8a [1/2] BACKEND SELESAI** (migrasi `20261130000042_t8a_kalender_bulan_berjalan`, commit `d30fb61` + push SEBELUM diterapkan, tercatat → **42 migrasi**). Penanda "bulan berjalan" kini **eksplisit**: tabel baru `app_settings` (1 baris, `bulan_berjalan_month_id` = bulan 7) + RPC `set_bulan_berjalan` (Mudir/Admin, diaudit). `target_bulan_berjalan`/`target_info_konfirmasi` membaca penanda itu (hasil identik dengan semula: Rabiul Akhir = bulan 7). Kolom **`keterangan`** ditambah ke `month_domain_settings`; `simpan_hari_efektif` menerima keterangan; `kunci_bulan`/`buka_kunci_bulan` (Masul boleh kunci domain sendiri, hanya Mudir/Admin buka, semua diaudit) + hitungan "data belum lengkap"; `kalender_matriks` satu panggilan 39 baris. Trigger `catat_perubahan_setelan` mengaudit `app_settings`/`month_domain_settings` (check `change_log.aksi` diperluas ke `insert`). Keputusan kalender Mudir dicatat di HANDOVER 3.6 + SPEC. Uji baru `test_t8a_kalender.py` **49/49**; E2E `test_t7c3_e2e.py` **33/33**; seluruh uji lama tetap hijau; sidik jari **SAMA** (20 tabel, 16.505 baris). UI T8a [2/2] menyusul. Sebelumnya KOREKSI PRA-T8a SELESAI (dua target Wasilah Sirah Level 1A bulan 2–3 ternyata MASIH ADA dan cocok persis dengan laporan STATUS 2w butir 1c; klaim "tidak ada" pada PRA-T8a adalah keliru dan sudah dikoreksi; skrip `scripts/db/fixes/2026-11-30_pra_t8a_hapus_2_target_sirah.sql` dua ID eksplisit, commit `e33259c` + push SEBELUM dijalankan, idempoten, 2 delete tercatat di `change_log`; targets **365→363** = Al Qur'an 327, Wasilah 25 DUMMY, Ghayah 11; rincian STATUS 2y).
 Dokumen ini serah terima tetap. Sumber kebenaran status dan angka: `docs/STATUS.md`. Aturan bisnis: `docs/SPEC.md`.
 Jangan menulis rahasia (kata sandi, token, `DATABASE_URL` lengkap) atau data santri asli di sini.
 
@@ -148,14 +159,14 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ### Langkah berikutnya (berurutan)
 
-0. **T7g LANGKAH 0 + 0b SELESAI (30 November 2026), commit `a64a4c0` + push.** LANGKAH 0b: baris ringkas
-   `SPEC.md` bagian 3 dipecah tiga (Hari Efektif / kunci bulan / kelola pengguna), butir 15 DITUTUP, keputusan
-   dicatat di 3.7. LANGKAH 0: `.env.qa.local` ada (4 nama variabel QA, nilai tidak ditampilkan), `.gitignore`
-   menutupnya, `check_repo_safety.py` mengenali pola variabel rahasia QA. Git bersih & sinkron sebelum mulai.
-   **Berikutnya: T7g LANGKAH 1** (pelari DB per lingkungan `--env qa|prod`, `npm run qa:db:apply`), lalu 2-7
-   (seed QA, verifikasi sidik jari QA=produksi, pelari uji QA + guard produksi, aturan AGENTS.md, jalankan
-   suite di QA, perbarui STATUS/HANDOVER/CHANGELOG/FILE-MAP). **Jangan mulai T8a [2/2] sebelum T7g selesai.**
-   T7g LANGKAH 1-7 belum dikerjakan pada sesi ini (diputus berhenti sesuai aturan sesi pendek AGENTS.md).
+0. **T7g LANGKAH 0 + 0b + LANGKAH 1-3 SELESAI (30 November 2026).** LANGKAH 0b: baris ringkas
+   `SPEC.md` bagian 3 dipecah tiga; butir 15 DITUTUP. LANGKAH 0: `.env.qa.local` + `.gitignore` +
+   `check_repo_safety.py`. **LANGKAH 1-3 (sesi ini):** pelari DB per lingkungan `--env qa|prod` +
+   `npm run qa:db:apply` (42/42 migrasi ke QA, tercatat 42); seed QA (Excel + 24 akun dummy + 9 skrip
+   fixes); verifikasi **QA = produksi** (16.505 baris/20 tabel/57 RLS/75 fungsi/42 migrasi SEMUA SAMA;
+   sidik jari PRODUKSI SAMA). Rincian STATUS bagian 2aa.
+   **Berikutnya: T7g LANGKAH 4-7 = T7g-B** (pelari uji QA + guard produksi, aturan AGENTS.md, jalankan
+   suite uji di QA). **Jangan mulai T8a [2/2] sebelum T7g selesai.**
 0b. **T8a [1/2] BACKEND SELESAI** (30 November 2026): migrasi `000042` tercatat (42 total), uji `test_t8a_kalender.py` 49/49, E2E `test_t7c3_e2e.py` 33/33, seluruh uji lama hijau, sidik jari SAMA (20 tabel, 16.505 baris). **Langkah berikutnya: T8a [2/2] UI** — layar Admin/Mudir untuk kalender/Hari Efektif/keterangan/kunci bulan/penanda bulan berjalan (diuji di QA sesuai T7g).
 1. **T7d [1/2] BACKEND SELESAI** (29 November 2026): migrasi `000038` + `000039` tercatat (39 total), uji 18/18, sidik jari SAMA, `v_monthly_report` Al Qur'an identik. Tidak ada pertanyaan terbuka.
 2. **T7d [2/2] UI SELESAI** (29 November 2026): halaman `/target/alquran` satu baris per santri + notifikasi per paket; migrasi `000041` (kembalikan GRANT/REVOKE `target_paket_matriks`, tercatat → **41 total**); E2E `test_t7d_paket_ui_e2e.py` 11/11, `test_t7_target_ui.py` 37/37; seluruh rangkaian uji lama tetap hijau (t7d 18/18, targets_t7 34/34, t7c3_e2e 33/33, t7c3_form 4/4, t7c_simpan 19/19, t7c_kewajiban 13/13, t7c_target_tujuan 48/48, regression 8/8, rls 94/97+3 SKIP); sidik jari **SAMA**.

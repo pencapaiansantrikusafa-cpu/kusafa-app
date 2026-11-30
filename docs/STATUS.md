@@ -1,6 +1,10 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **30 November 2026** (T8a **[1/2] BACKEND SELESAI**: migrasi `20261130000042_t8a_kalender_bulan_berjalan`, commit `d30fb61` + push sebelum diterapkan, tercatat **42 migrasi**; penanda "bulan berjalan" kini **eksplisit** lewat tabel baru `app_settings` + `set_bulan_berjalan`; `target_bulan_berjalan`/`target_info_konfirmasi` membaca penanda itu dengan hasil identik; kolom **`keterangan`** + `kunci_bulan`/`buka_kunci_bulan` + `kalender_matriks` + audit `catat_perubahan_setelan`; uji baru `test_t8a_kalender.py` **49/49**, E2E `test_t7c3_e2e.py` **33/33**, uji lama hijau, sidik jari **SAMA**, 20 tabel; rincian bagian 2z. Sebelumnya KOREKSI PRA-T8a **SELESAI**: dua target Wasilah Sirah Level 1A bulan 2–3 ternyata masih ada dan cocok persis dengan laporan STATUS 2w butir 1c, akun dummy `Ust. Masul Wasilah`, 29 Nov; dihapus lewat skrip idempoten khusus dua ID, di-commit + push sebelum dijalankan, tercatat 2 delete di `change_log`. Total `targets` kini **363**: Al Qur'an **327**, Wasilah **25 DUMMY**, Ghayah **11**. Rincian bagian 2y.) Sebelumnya: T7f **SELESAI**: selidiki 6 kegagalan uji pra-ada — 24 baris wasilah sisa + 10 target sisa dipulihkan/dicatat, HTTP 400 simpan gabungan Masul = penolakan SAH bukan bug, uji E2E dibuat tahan DB tidak bersih; `test_t6b_e2e.py` **16/16**, `test_t6d2_e2e_masul.py` **18/18**, `test_t7c3_e2e.py` **33/33**, sidik jari **SAMA** — rincian bagian 2w). Sebelumnya: T7e **SELESAI**: penyempurnaan tampilan kecil — tab di atas judul, judul Input dinamis per domain, teks UI usang diperbaiki, kotak "data belum lengkap" jadi accordion tertutup dengan lencana berwarna; E2E `test_t7e_ui.py` **35/35**, rangkaian lama hijau, sidik jari **SAMA** — rincian bagian 2v. Sebelumnya: 29 November 2026 (T7d **[2/2] UI selesai**: halaman `/target/alquran` SATU baris per santri + notifikasi per paket; E2E `test_t7d_paket_ui_e2e.py` **11/11**, `test_t7_target_ui.py` **37/37**, sidik jari **SAMA**. Sebelumnya T7d **[1/2] BACKEND selesai**: kolom `targets.pengajuan_id` + RPC paket + matriks baca; uji `test_t7d_paket_alquran.py` **18/18 LULUS**). Sebelumnya: T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP. Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
+**Sumber kebenaran status.** Diperbarui: **30 November 2026** (T7g **LANGKAH 1-3 SELESAI**: lingkungan QA
+terpisah kini siap — pelari DB per lingkungan `--env qa|prod` + `npm run qa:db:apply`; 42/42 migrasi diterapkan
+ke QA, seed Excel + akun dummy + skrip fixes dimuat, **QA = produksi 16.505 baris / 20 tabel / 57 RLS / 75
+fungsi / 42 migrasi, SEMUA SAMA**; sidik jari PRODUKSI **SAMA** sebelum-sesudah, rincian bagian 2aa. Sebelumnya
+T8a **[1/2] BACKEND SELESAI**: migrasi `20261130000042_t8a_kalender_bulan_berjalan`, commit `d30fb61` + push sebelum diterapkan, tercatat **42 migrasi**; penanda "bulan berjalan" kini **eksplisit** lewat tabel baru `app_settings` + `set_bulan_berjalan`; `target_bulan_berjalan`/`target_info_konfirmasi` membaca penanda itu dengan hasil identik; kolom **`keterangan`** + `kunci_bulan`/`buka_kunci_bulan` + `kalender_matriks` + audit `catat_perubahan_setelan`; uji baru `test_t8a_kalender.py` **49/49**, E2E `test_t7c3_e2e.py` **33/33**, uji lama hijau, sidik jari **SAMA**, 20 tabel; rincian bagian 2z. Sebelumnya KOREKSI PRA-T8a **SELESAI**: dua target Wasilah Sirah Level 1A bulan 2–3 ternyata masih ada dan cocok persis dengan laporan STATUS 2w butir 1c, akun dummy `Ust. Masul Wasilah`, 29 Nov; dihapus lewat skrip idempoten khusus dua ID, di-commit + push sebelum dijalankan, tercatat 2 delete di `change_log`. Total `targets` kini **363**: Al Qur'an **327**, Wasilah **25 DUMMY**, Ghayah **11**. Rincian bagian 2y.) Sebelumnya: T7f **SELESAI**: selidiki 6 kegagalan uji pra-ada — 24 baris wasilah sisa + 10 target sisa dipulihkan/dicatat, HTTP 400 simpan gabungan Masul = penolakan SAH bukan bug, uji E2E dibuat tahan DB tidak bersih; `test_t6b_e2e.py` **16/16**, `test_t6d2_e2e_masul.py` **18/18**, `test_t7c3_e2e.py` **33/33**, sidik jari **SAMA** — rincian bagian 2w). Sebelumnya: T7e **SELESAI**: penyempurnaan tampilan kecil — tab di atas judul, judul Input dinamis per domain, teks UI usang diperbaiki, kotak "data belum lengkap" jadi accordion tertutup dengan lencana berwarna; E2E `test_t7e_ui.py` **35/35**, rangkaian lama hijau, sidik jari **SAMA** — rincian bagian 2v. Sebelumnya: 29 November 2026 (T7d **[2/2] UI selesai**: halaman `/target/alquran` SATU baris per santri + notifikasi per paket; E2E `test_t7d_paket_ui_e2e.py` **11/11**, `test_t7_target_ui.py` **37/37**, sidik jari **SAMA**. Sebelumnya T7d **[1/2] BACKEND selesai**: kolom `targets.pengajuan_id` + RPC paket + matriks baca; uji `test_t7d_paket_alquran.py` **18/18 LULUS**). Sebelumnya: T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP. Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
 Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`.
 
 | | |
@@ -1585,3 +1589,44 @@ label tahun 1–3 = TA, 4–12 = TA+1, bulan 0 = "Data Awal (TA)"; Wali ditunda 
 - Layar Admin/Mudir untuk kalender: isi HE + keterangan per bulan per domain, centang kunci, tandai bulan
   berjalan, dan pengisian HE bulan 8–12. Frontend **belum disentuh** di sub-tugas ini.
 - **Konflik SPEC bagian 3** soal hak Masul atas HE/kunci bulan — menunggu konfirmasi Mudir (HANDOVER 5 butir 15).
+
+## 2aa. T7g LANGKAH 1-3 - lingkungan QA terpisah: pelari DB, seed QA, verifikasi QA=produksi (30 November 2026)
+
+### Hasil (LULUS)
+
+| Butir | Hasil |
+|---|---|
+| Pelari DB per lingkungan (`--env qa|prod`) | **LULUS** — `run_sql.py`, `db_fingerprint.py`, `create_auth_users.py` terima `--env` (bawaan prod). Skrip yang menulis menolak produksi (`tolak_prod` / guard seed-fixes). |
+| `npm run qa:db:apply` | **LULUS** — **42/42 migrasi** ke QA, 0 gagal, idempoten, tercatat di `schema_migrations` (**42** = produksi). |
+| Pengaman produksi | **LULUS** — host/ref QA (`aws-1-...:6543`) ≠ produksi (`aws-0-...:5432`); `.env.local` tidak diubah; `QA_DATABASE_URL` hanya di proses. |
+| Seed QA | **LULUS** — 24 akun auth dummy (`create_auth_users.py --env qa`, kata sandi acak tidak dicetak), `01_curriculum.sql` + `02_school_data.sql` + 9 skrip fixes urutan produksi. |
+| Sidik jari QA vs produksi | **LULUS** — **16.505 baris, 20 tabel, semua jumlah baris SAMA.** |
+| Skema QA vs produksi | **LULUS** — 20 tabel, 57 kebijakan RLS, 75 fungsi, tanda tangan fungsi & matriks EXECUTE (public/anon/authenticated/service_role), 4 view, **42 migrasi — SEMUA SAMA.** |
+| Sidik jari PRODUKSI | **LULUS** — **SAMA (16.505 baris, 20 tabel)** sebelum dan sesudah seluruh pekerjaan. |
+
+### Perbedaan yang SAH (bukan penyimpangan)
+
+- **`change_log`:** QA **22** vs produksi **3.943** — append-only; QA baru berisi jejak 9 skrip fixes. Wajar.
+- **Checksum 7 tabel berbeda** (`app_settings`, `attendance`, `halaqah_members`, `halaqah_teachers`,
+  `profiles`, `progress_entries`, `targets`) padahal jumlah baris sama — berasal dari **ID surrogate (UUID)**
+  dan **tanggal** (`created_at`/`entered_at`/`joined_on`) yang memang berbeda antar dua proyek.
+- **Perbandingan kunci bisnis identik SAMA:** nama+role 24 pengguna; target per domain/mapel/status;
+  jumlah izin/sakit/alpha per domain; peran pengampu; anggota per halaqah.
+
+### Catatan teknis
+
+- `supabase_migrations.schema_migrations` QA di-bootstrap meniru struktur produksi (kolom `version`,
+  `statements`, `name`; PK `version`). Migrasi lama tidak memuat insert pencatatan sendiri (mengandalkan CLI
+  Supabase), sehingga `apply_migrations.py` kini mencatat setiap versi setelah menjalankannya, dan
+  `--rekam-saja` mengisi-mundur versi yang skemanya sudah diverifikasi.
+- Penanda "bulan berjalan" (`app_settings`) diisi ulang di QA: insert migrasi `000042` membaca
+  `month_domain_settings` yang waktu migrasi dijalankan masih kosong (seed belum masuk). Hasil = Rabiul Akhir
+  (bulan 7), sama dengan produksi. Ini ketergantungan urutan seed→migrasi yang perlu diingat bila QA di-seed
+  ulang dari nol.
+- Koneksi QA memakai pgbouncer mode transaksi (port 6543): psycopg prepared statement bentrok, jadi pelari
+  mematikan prepare (`prepared_statement_name_func=None, prepare_threshold=None`). Prod tetap aman.
+
+### Yang belum (T7g LANGKAH 4-7)
+
+- Pelari uji QA + guard produksi; aturan AGENTS.md untuk QA; menjalankan suite uji di QA; pembaruan
+  dokumen lanjutan. **Belum dikerjakan** (berhenti sesuai aturan sesi pendek).

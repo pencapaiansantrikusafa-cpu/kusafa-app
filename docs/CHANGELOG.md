@@ -5,6 +5,41 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 30 November 2026 - T7g [LANGKAH 1-3]: pelari DB per lingkungan, seed QA, verifikasi QA=produksi
+
+- **LANGKAH 1 — pelari DB per lingkungan (`--env qa|prod`).** Modul baru `scripts/db/env_db.py` menjadi
+  sumber tunggal resolusi koneksi: prod membaca `.env.local`, QA membaca `.env.qa.local` (variabel
+  `QA_DATABASE_URL`/`QA_SUPABASE_URL`/`QA_SUPABASE_SERVICE_ROLE_KEY`). Nilai QA HANYA dipetakan ke variabel
+  lingkungan proses — `.env.local` tidak pernah diubah dan `QA_DATABASE_URL` tidak pernah disalin ke `DATABASE_URL`
+  di berkas mana pun. `run_sql.py`, `db_fingerprint.py`, dan `create_auth_users.py` kini menerima `--env`
+  (bawaan `prod` untuk skrip lama). Skrip yang MENULIS (`create_auth_users.py`, dan `run_sql.py` saat
+  menjalankan berkas seed/fixes) MENOLAK produksi kecuali diberi `--ya-saya-yakin-prod`. Perintah npm baru
+  **`npm run qa:db:apply`** (`scripts/db/apply_migrations.py`): menerapkan SEMUA `supabase/migrations`
+  berurutan ke proyek QA, idempoten (yang sudah tercatat di `schema_migrations` dilewati), dan mencatat
+  setiap versi; `--rekam-saja` untuk mencatat versi tanpa menjalankan SQL. Isi berkas migrasi yang sudah
+  diterapkan di produksi TIDAK diubah.
+- **LANGKAH 2 — seed QA.** `qa:db:apply` menjalankan **42/42 migrasi** ke proyek QA (0 gagal); tabel
+  pencatat `supabase_migrations.schema_migrations` dibuat meniru struktur produksi. Seed dari Excel lokal
+  (`data/source`, sama dengan produksi) dimuat ke QA: `create_auth_users.py --env qa` (24 akun dummy, kata
+  sandi acak ke `scripts/seed/output/users.csv` yang tidak ikut Git dan tidak dicetak), lalu
+  `01_curriculum.sql` + `02_school_data.sql`. Selanjutnya skrip `scripts/db/fixes` pembentuk keadaan
+  produksi dijalankan berurutan (HE dummy Wasilah/Ghayah, hapus kehadiran Jumadal Ula & Ramadhan, pulihkan
+  Shafar, pulihkan capaian 024, hapus target dummy lama, target DUMMY tujuan akhir, hapus target percobaan
+  R5, koreksi HE Rabiul Awwal = 3). Penanda "bulan berjalan" (`app_settings`) diisi ulang karena insert
+  migrasi `000042` waktu dijalankan masih menemui `month_domain_settings` kosong (seed belum masuk); hasil =
+  Rabiul Akhir (bulan 7), sama dengan produksi.
+- **LANGKAH 3 — verifikasi QA = produksi.** Sidik jari QA vs produksi: **16.505 baris, 20 tabel, SEMUA SAMA**
+  (jumlah baris identik per tabel). `change_log` QA 22 vs produksi 3.943 — wajar (append-only; QA baru berisi
+  jejak skrip fixes). Perbandingan skema: **20 tabel, 57 kebijakan RLS, 75 fungsi, 4 view, matriks hak
+  EXECUTE (public/anon/authenticated/service_role), dan 42 migrasi tercatat — SEMUA SAMA.** Perbedaan
+  checksum pada 7 tabel ternyata hanya berasal dari ID surrogate (UUID) dan tanggal (`created_at`/
+  `entered_at`/`joined_on`); perbandingan berdasar kunci bisnis (nama+role pengguna, target per domain/mapel/
+  status, jumlah izin/sakit/alpha per domain, peran pengampu, anggota per halaqah) **identik SAMA**.
+  **Sidik jari PRODUKSI SAMA (16.505 baris, 20 tabel) sebelum dan sesudah seluruh pekerjaan** — tidak ada data
+  produksi yang tersentuh.
+
+---
+
 ## 30 November 2026 - T7g [LANGKAH 0 + 0b]: lingkungan QA terpisah (setup awal) + perbaikan SPEC bagian 3
 
 - **LANGKAH 0b (jawaban Mudir untuk HANDOVER 5 butir 15): YA.** Baris ringkas `docs/SPEC.md` bagian 3

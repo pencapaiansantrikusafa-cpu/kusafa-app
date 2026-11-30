@@ -168,12 +168,14 @@ Migrasi **tidak boleh diubah** setelah dijalankan. Perubahan skema = berkas baru
 | `scripts/db/fixes/2026-11-25_he_wasilah_ghayah_dummy.sql` | **DUMMY**: Hari Efektif Wasilah & Ghayah = Al Qur'an bulan 1-7 + baris kehadiran 0/0/0. Idempoten, tidak menimpa nilai yang ada. Wajib diganti data asli. |
 | `scripts/db/fixes/2026-11-24_rabiul_awwal_revert_to_3.sql` | Pemulihan Hari Efektif Rabiul Awwal 19 → 3 (koreksi Mudir). |
 | `scripts/db/fixes/2026-11-24_rabiul_awwal_effective_days.sql` | **DIBATALKAN** — skrip 3→19 keliru; hanya jejak riwayat, diberi penghenti keras. |
-| `scripts/db/run_sql.py` | Menjalankan berkas SQL atau satu query ke database tanpa `psql`; membaca `DATABASE_URL` dari `.env.local` dan tidak pernah mencetaknya. |
+| `scripts/db/env_db.py` | **T7g**: resolusi koneksi per lingkungan (`--env qa|prod`). Prod baca `.env.local`, QA baca `.env.qa.local` (variabel `QA_*`). `tolak_prod()` membuat skrip yang MENULIS menolak produksi; `describe()` mencetak host/ref tanpa kata sandi. TIDAK pernah menimpa `.env.local` atau menyalin `QA_DATABASE_URL` ke `DATABASE_URL`. |
+| `scripts/db/run_sql.py` | Menjalankan berkas SQL atau satu query ke database tanpa `psql`; `--env qa|prod` (bawaan prod). Menolak berkas seed/fixes ke produksi kecuali `--ya-saya-yakin-prod`. Tidak pernah mencetak URL/kata sandi. |
+| `scripts/db/apply_migrations.py` | **T7g**: `npm run qa:db:apply` — menerapkan SEMUA `supabase/migrations` berurutan ke proyek QA, idempoten (yang sudah tercatat dilewati), mencatat ke `schema_migrations`. `--rekam-saja` untuk mencatat versi tanpa menjalankan SQL. Tidak mengubah isi berkas migrasi. |
 | `scripts/seed/build_seed.py` | Membangun `supabase/seed/*.sql`, `scripts/seed/output/users.csv`, dan `seed-report.md` dari 5 file Excel. |
-| `scripts/seed/create_auth_users.py` | Membuat akun dummy di Supabase Auth (memakai kunci service role di `.env.local`, hanya lokal). |
+| `scripts/seed/create_auth_users.py` | Membuat akun dummy di Supabase Auth (`--env qa|prod`; bawaan prod). Menulis = hanya QA (`tolak_prod`); kata sandi acak di `users.csv` (tidak ikut Git, tidak dicetak). |
 | `scripts/seed/smoke_login.py` | Menguji login beberapa akun dummy tanpa browser; kata sandi tidak dicetak. |
 | `scripts/seed/requirements.txt` | Dependensi Python untuk skrip seed. |
-| `scripts/qa/db_fingerprint.py` | **T6d3**: sidik jari database (19 tabel, jumlah baris + checksum md5). `--simpan` sebelum uji, `--banding` sesudah; hasil wajib SAMA. Hanya membaca. |
+| `scripts/qa/db_fingerprint.py` | **T6d3**: sidik jari database (19 tabel, jumlah baris + checksum md5). `--simpan` sebelum uji, `--banding` sesudah; hasil wajib SAMA. `--env qa|prod` (**T7g**) untuk membandingkan QA vs produksi. Hanya membaca. |
 | `scripts/qa/pulihkan_data.py` | **T6d3**: simpan salinan penuh `progress_entries`/`attendance`/`monthly_notes`/`targets` lalu pulihkan persis (nilai + jejak). **T7 [2/2]**: parameter `urus` membatasi baris yang boleh disentuh uji, sehingga baris baru milik orang lain (mis. Mudir mencoba `/target`) tidak dihapus. Dipakai semua uji yang menulis. |
 | `scripts/qa/test_t6e_hapus_capaian.py` | T6e (35 uji, transaksi + ROLLBACK): role, pratinjau, hapus satu/massal, bulan terkunci, bulan sesudahnya, bulan 0, log DELETE/UPDATE tiga tabel, log tanpa JWT, log tidak bisa diubah/dihapus/ditulis. |
 | `scripts/qa/test_t6e_e2e_hapus.py` | T6e E2E (16 uji): Masul tanpa tombol hapus, dialog (santri/bulan/nilai), hapus satu & massal, bulan terkunci minta centang, data dipulihkan persis. |

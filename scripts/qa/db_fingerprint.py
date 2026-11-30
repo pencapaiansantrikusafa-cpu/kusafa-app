@@ -90,7 +90,11 @@ def sidik(c, tabel: str) -> dict:
 
 
 def rekam(lingkungan: str = "prod") -> dict:
-    conn = psycopg.connect(env_db.database_url(lingkungan), autocommit=True, connect_timeout=30)
+    # QA memakai pgbouncer mode transaksi (port 6543); prepared statement psycopg
+    # bentrok dengannya. Mematikan prepare (None) aman untuk prod juga.
+    conn = psycopg.connect(env_db.database_url(lingkungan), autocommit=True,
+                           connect_timeout=30, prepared_statement_name_func=None,
+                           prepare_threshold=None)
     c = conn.cursor()
     hasil = {t: sidik(c, t) for t in TABEL}
     hasil["_log_change_log"] = sidik_log(c)
@@ -100,7 +104,11 @@ def rekam(lingkungan: str = "prod") -> dict:
 
 def cek_log_sampai(maks_id: int, lingkungan: str = "prod") -> str:
     """Checksum baris log yang SUDAH ADA saat perekaman (id <= maks_id) pada keadaan sekarang."""
-    conn = psycopg.connect(env_db.database_url(lingkungan), autocommit=True, connect_timeout=30)
+    # QA memakai pgbouncer mode transaksi (port 6543); prepared statement psycopg
+    # bentrok dengannya. Mematikan prepare (None) aman untuk prod juga.
+    conn = psycopg.connect(env_db.database_url(lingkungan), autocommit=True,
+                           connect_timeout=30, prepared_statement_name_func=None,
+                           prepare_threshold=None)
     c = conn.cursor()
     cek = c.execute(
         "select coalesce(md5(string_agg(t::text, '' order by id)), '') "
