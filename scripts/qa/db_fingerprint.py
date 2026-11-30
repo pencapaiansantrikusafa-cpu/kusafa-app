@@ -37,7 +37,7 @@ TABEL = [
     "academic_years", "hijri_months", "subjects", "books", "curriculum_items",
     "students", "guardians", "student_levels", "halaqahs", "halaqah_members",
     "halaqah_teachers", "halaqah_subjects", "targets", "progress_entries",
-    "attendance", "monthly_notes", "month_domain_settings", "profiles",
+    "attendance", "monthly_notes", "month_domain_settings", "app_settings", "profiles",
 ]
 
 
