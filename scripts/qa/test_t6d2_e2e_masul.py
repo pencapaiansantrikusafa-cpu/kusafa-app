@@ -8,7 +8,7 @@ Yang diperiksa:
  3. Tab Input hanya menawarkan domain milik Masul itu.
  4. Musyrif/ah TETAP hanya ditawari halaqahnya sendiri.
 
-Data uji dipulihkan: setiap baris progress_entries/attendance/monthly_notes yang
+Data uji dipulihkan: setiap baris progress_entries/attendance/monthly_notes/targets yang
 dibuat/diubah uji ini dikembalikan atau dihapus pada blok finally, lalu jumlah baris
 dibandingkan dengan sebelum uji.
 
@@ -84,6 +84,30 @@ def opsi_halaqah(page, id_tombol: str) -> list[str]:
     return opsi
 
 
+def pilih_target_mapel(page, tombol_mapel, indeks: int, kata: str) -> str:
+    """Pilih butir TARGET bulan depan untuk mapel ke-`indeks` (dropdown `target-<id>`).
+
+    Wajib diisi pada simpan PERTAMA: tanpa ini RPC `wasilah_simpan_gabungan`
+    menolak sah ("Target bulan depan belum diisi") dan uji menganggapnya HTTP 400.
+    """
+    id_mapel = (tombol_mapel[indeks].get_attribute("id") or "").split("-", 1)[1]
+    tombol = [b for b in page.query_selector_all('[role="combobox"]')
+              if (b.get_attribute("id") or "") == f"target-{id_mapel}"]
+    if not tombol:
+        return ""
+    tombol[0].click()
+    page.wait_for_selector('input[type="search"]:visible', timeout=20000)
+    page.locator('input[type="search"]:visible').first.fill(kata)
+    page.wait_for_timeout(1800)
+    opsi = page.query_selector_all('[role="option"]')
+    if not opsi:
+        return ""
+    label = opsi[0].inner_text().strip()
+    opsi[0].click()
+    page.wait_for_timeout(400)
+    return label
+
+
 def main() -> int:  # noqa: C901
     FOTO.mkdir(parents=True, exist_ok=True)
     db = psycopg.connect(env_local()["DATABASE_URL"], autocommit=True, connect_timeout=30)
@@ -92,11 +116,14 @@ def main() -> int:  # noqa: C901
     # Sidik jari LENGKAP tiga tabel yang mungkin disentuh: salinan semua kolom,
     # supaya pemulihan persis (nilai, entered_by/entered_at, updated_by/updated_at).
     # Sejak T6d3: uji yang menulis wajib memulihkan baris PERSIS dan lolos sidik jari.
-    TABEL_UJI = ("progress_entries", "attendance", "monthly_notes")
+    # T7f: `targets` ikut dipulihkan PERSIS. Sebelumnya hanya 3 tabel, sehingga
+    # target yang dibuat aliran simpan gabungan tertinggal (penyebab drift 363->373).
+    TABEL_UJI = ("progress_entries", "attendance", "monthly_notes", "targets")
     KUNCI = {
         "progress_entries": ("id",),
         "attendance": ("student_id", "month_id", "domain"),
         "monthly_notes": ("student_id", "month_id", "domain"),
+        "targets": ("id",),
     }
 
     def rekam(tabel: str) -> dict:
@@ -258,6 +285,10 @@ def main() -> int:  # noqa: C901
                 if opsi_item:
                     opsi_item[0].click()
                 page.wait_for_timeout(400)
+                # Simpan PERTAMA wajib mengisi target bulan depan (keputusan ⓐ).
+                label_target = pilih_target_mapel(page, tombol_item, 0, "1")
+                catat(f"{role}: butir target bulan depan terpilih", bool(label_target),
+                      target=label_target)
                 page.get_by_role("button", name="Simpan capaian & target",
                                  exact=True).first.click()
                 batas = time.time() + 120
@@ -273,6 +304,26 @@ def main() -> int:  # noqa: C901
                 catat(f"{role}: Simpan menulis capaian untuk semua anggota", sesudah > sebelum,
                       sebelum=sebelum, sesudah=sesudah)
                 page.screenshot(path=str(FOTO / f"{role}_simpan.png"), full_page=True)
+
+                # T7f: simpan ulang DI BULAN YANG SAMA (koreksi capaian) TANPA mengisi
+                # ulang target HARUS berhasil — target hidup bulan depan sudah ada.
+                page.wait_for_timeout(1500)
+                tombol_item2 = page.query_selector_all('button[id^="wasilah-"]')
+                if tombol_item2:
+                    tombol_item2[0].click()
+                    page.wait_for_selector('input[type="search"]:visible', timeout=20000)
+                    page.locator('input[type="search"]:visible').first.fill("2")
+                    page.wait_for_timeout(1800)
+                    opsi2 = page.query_selector_all('[role="option"]')
+                    if opsi2:
+                        opsi2[0].click()
+                    page.wait_for_timeout(400)
+                    page.get_by_role("button", name="Simpan capaian & target",
+                                     exact=True).first.click()
+                    page.wait_for_timeout(2500)
+                    salah = page.get_by_role("alert").count()
+                    catat(f"{role}: simpan ulang tanpa target (koreksi capaian) berhasil",
+                          salah == 0, galat_alert=salah)
 
             # ---------- 4. Musyrif tetap hanya halaqahnya ----------
             login(page, akun("musyrif"))

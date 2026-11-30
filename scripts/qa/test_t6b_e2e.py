@@ -95,6 +95,55 @@ def teks_dropdown_item(page) -> list[str]:
     return hasil
 
 
+def kombinasi_kosong(db, domain: str) -> dict | None:
+    """Cari halaqah x bulan yang KOSONG (T7f: uji tak boleh bergantung DB bersih).
+
+    Bulan = bulan default halaman Input (terakhir yang sudah punya Hari Efektif).
+    Halaqah = yang aktif, punya anggota & mapel aktif, dan BELUM punya capaian
+    pada bulan itu maupun target hidup pada bulan berikutnya.
+    """
+    bulan = db.execute(
+        """select hm.id, hm.month_no from public.hijri_months hm
+           join public.month_domain_settings ms on ms.month_id = hm.id and ms.domain = %s
+           where ms.effective_days is not null order by hm.month_no desc limit 1""",
+        (domain,),
+    ).fetchone()
+    if not bulan:
+        return None
+    depan = db.execute("select id from public.bulan_berikutnya(%s)", (bulan[0],)).fetchone()
+    baris = db.execute(
+        """select h.id, h.code from public.halaqahs h
+           where h.domain = %s and h.is_active
+             and exists (select 1 from public.halaqah_members m
+                         where m.halaqah_id = h.id and m.left_on is null)
+             and exists (select 1 from public.halaqah_mapel_aktif(h.id, %s))
+             and not exists (select 1 from public.progress_entries p
+                             where p.halaqah_id = h.id and p.month_id = %s)
+             and not exists (select 1 from public.targets t
+                             where t.halaqah_id = h.id and t.effective_month_id = %s
+                               and t.status in ('diajukan', 'disetujui'))
+           order by h.code""",
+        (domain, bulan[0], bulan[0], depan[0] if depan else None),
+    ).fetchall()
+    if not baris:
+        return None
+    return {"halaqah_id": baris[0][0], "kode": baris[0][1], "bulan_id": bulan[0], "bulan": bulan[1]}
+
+
+def pilih_halaqah(page, domain: str, kode: str) -> bool:
+    """Pilih halaqah pada dropdown `input-halaqah-<domain>` menurut kodenya."""
+    page.click(f"#input-halaqah-{domain}")
+    page.wait_for_selector('[role="option"]', timeout=20000)
+    for o in page.query_selector_all('[role="option"]'):
+        t = (o.inner_text() or "").strip()
+        if t.split("\n")[0].strip().startswith(kode):
+            o.click()
+            page.wait_for_timeout(1500)
+            return True
+    page.keyboard.press("Escape")
+    return False
+
+
 def pilih_item(page, indeks: int, kata: str) -> str:
     tombol = [b for b in page.query_selector_all('[role="combobox"]') if (b.get_attribute("id") or "").startswith("wasilah-")]
     tombol[indeks].click()
@@ -154,6 +203,11 @@ def main() -> int:  # noqa: C901
                 page.wait_for_timeout(1200)
 
                 catat(f"{domain}: halaman siap < 1,5 s", siap < 1.5, detik=round(siap, 2))
+                # T7f: pilih halaqah x bulan yang KOSONG (jangan bergantung DB bersih).
+                kombi = kombinasi_kosong(db, domain)
+                terpilih = bool(kombi) and pilih_halaqah(page, domain, kombi["kode"])
+                catat(f"{domain}: halaqah x bulan kosong tersedia & terpilih", terpilih,
+                      kode=kombi["kode"] if kombi else None, bulan=kombi["bulan"] if kombi else None)
                 awal = teks_dropdown_item(page)
                 catat(
                     f"{domain}: belum ada capaian -> placeholder wajar",
@@ -175,24 +229,22 @@ def main() -> int:  # noqa: C901
 
                 # Simpan.
                 page.get_by_role("button", name="Simpan capaian & target", exact=True).first.click()
-                # Tunggu bukti database: baris muncul untuk domain ini.
+                # Tunggu bukti database: baris muncul untuk halaqah & bulan ini.
                 batas = time.time() + 120
                 jml = 0
                 while time.time() < batas:
                     jml = db.execute(
                         """select count(*) from public.progress_entries pe
-                           join public.subjects s on s.id = pe.subject_id
-                           where s.domain = %s""",
-                        (domain,),
+                           where pe.halaqah_id = %s and pe.month_id = %s""",
+                        (kombi["halaqah_id"], kombi["bulan_id"]),
                     ).fetchone()[0]
                     if jml > 0:
                         break
                     page.wait_for_timeout(500)
                 anggota = db.execute(
                     """select count(*) from public.halaqah_members hm
-                       join public.halaqahs h on h.id = hm.halaqah_id
-                       where h.domain=%s and h.code=%s and hm.left_on is null""",
-                    (domain, "Level 1A" if domain == "wasilah" else "Kelompok 1"),
+                       where hm.halaqah_id=%s and hm.left_on is null""",
+                    (kombi["halaqah_id"],),
                 ).fetchone()[0]
                 catat(
                     f"{domain}: simpan menulis ke database untuk semua anggota",
@@ -203,17 +255,20 @@ def main() -> int:  # noqa: C901
                 # Semua anggota menerima item yang SAMA.
                 beda = db.execute(
                     """select count(distinct pe.item_id) from public.progress_entries pe
-                       join public.subjects s on s.id = pe.subject_id where s.domain=%s""",
-                    (domain,),
+                       where pe.halaqah_id=%s and pe.month_id=%s""",
+                    (kombi["halaqah_id"], kombi["bulan_id"]),
                 ).fetchone()[0]
                 catat(f"{domain}: semua anggota mendapat item yang sama", beda == 1, variasi=beda)
                 page.get_by_role("button", name="Simpan capaian & target", exact=True).first.wait_for(state="visible", timeout=120000)
                 page.wait_for_timeout(2500)
                 page.screenshot(path=str(FOTO / f"{domain}_03_tersimpan.png"), full_page=True)
 
-                # Muat ulang: label tersimpan harus tetap tampil.
+                # Muat ulang: label tersimpan harus tetap tampil (halaqah kembali ke
+                # bawaan, jadi pilih lagi halaqah kosong tadi).
                 page.reload(wait_until="load")
                 page.get_by_role("button", name="Simpan capaian & target", exact=True).first.wait_for(timeout=60000)
+                page.wait_for_timeout(2000)
+                pilih_halaqah(page, domain, kombi["kode"])
                 page.wait_for_timeout(2500)
                 ulang = teks_dropdown_item(page)
                 catat(

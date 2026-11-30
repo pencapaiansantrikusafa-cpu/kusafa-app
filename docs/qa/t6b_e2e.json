@@ -7,7 +7,7 @@
     {
       "uji": "wasilah: halaman siap < 1,5 s",
       "ok": true,
-      "detik": 1.43
+      "detik": 1.42
     },
     {
       "uji": "wasilah: belum ada capaian -> placeholder wajar",
@@ -43,7 +43,7 @@
     {
       "uji": "ghayah: halaman siap < 1,5 s",
       "ok": true,
-      "detik": 0.91
+      "detik": 0.88
     },
     {
       "uji": "ghayah: belum ada capaian -> placeholder wajar",
