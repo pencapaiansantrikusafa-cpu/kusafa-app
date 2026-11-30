@@ -55,6 +55,7 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 - **Uji**: `test_t7e_ui.py` **35/35** (urutan, judul dinamis, teks usang hilang, tertutup→buka + `aria-expanded`, warna/ikon/angka kekurangan vs lengkap, angka lencana = jumlah daftar, 360 & 1280 px, konsol bersih); `test_t7_target_ui.py` **38/38**, `test_t7c3_e2e.py` **33/33**, `test_t7d_paket_ui_e2e.py` **13/13**, `test_t6d_tab_capaian` 28/28, `test_input_dropdown_e2e` 10/10, `test_t6e_e2e_hapus` 16/16, `test_t7c3_form_e2e` 4/4. Sidik jari **SAMA** (16.538 baris).
 - **Sisa GAGAL pra-ada (bukan T7e)**: `test_t6b_e2e.py` 11/14 (baris `progress_entries` wasilah sisa 30 baris) dan simpan Masul Wasilah/Ghayah **HTTP 400** (`test_t6d2_e2e_masul.py`; memicu 5 GAGAL di `test_t7c3_e2e.py` 13b/13c/13d/13h/13i). Dibuktikan pada build HEAD. Usulan: periksa aliran simpan gabungan T7c + bersihkan baris sisa (butuh persetujuan Mudir).
 - **Drift pra-ada**: `progress_entries` 2.036→2.060 dan `targets` 363→373 vs baseline T7d (16.504→16.538 baris). Sisa debug T7e sudah dihapus.
+- **Smoke produksi (30 Nov 2026)**: `smoke_e2e.py` membuka accordion sebelum mencari "belum punya halaqah" → **42/42 PASS** terhadap `https://kusafa-app.vercel.app` (baca saja, 7 role); `docs/qa/smoke_e2e_2026-11-30_prod.json`.
 
 ### Yang sudah jalan (jangan diulang)
 

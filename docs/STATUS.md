@@ -22,6 +22,7 @@ Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`
 | `npm run typecheck` / `npm run build` / `npm run test` | hijau / berhasil / **fail 0** |
 | Waktu siap halaman (judul → kotak selesai) | /capaian/alquran **0,26 s → 2,13 s**; /input/alquran **0,14 s → 1,44 s**; /target/alquran **0,16 s → 1,38 s** |
 | Sidik jari DB vs `/tmp/t7e_batch_awal.json` (sesudah pembersihan sisa debug) | **SAMA** (16.538 baris, 19 tabel) |
+| Smoke produksi Vercel (baca saja, `DATA_UJI=0`, 7 role) | **42/42 PASS** — `docs/qa/smoke_e2e_2026-11-30_prod.json` (membuka accordion lebih dulu) |
 | `python scripts/check_repo_safety.py` | lolos |
 
 ### Hasil uji terakhir (T7d [2/2] UI, 29 November 2026)
@@ -1356,3 +1357,9 @@ selector tombol usang `name="Simpan"` diperbaiki ke `name="Simpan capaian & targ
 `progress_entries` 2.036 → 2.060, `targets` 363 → 373 (total 16.504 → 16.538) — **bukan dari T7e**.
 Seluruh percobaan debug T7e (7 kehadiran + 7 capaian + 1 target) sudah DIHAPUS; sidik jari kembali
 **SAMA** terhadap `/tmp/t7e_batch_awal.json` (16.538 baris, 19 tabel).
+
+**Smoke produksi (30 November 2026).** `smoke_e2e.py` kini membuka accordion "data belum lengkap"
+sebelum mencari teks "belum punya halaqah" (kotak tertutup default tidak merender isinya) — pemilih
+`main button[aria-controls="kotak-belum-lengkap-isi"]`, hanya diklik bila `aria-expanded=false`.
+Hasil terhadap `https://kusafa-app.vercel.app` (baca saja, `DATA_UJI=0`, 7 role): **42/42 PASS**
+(`docs/qa/smoke_e2e_2026-11-30_prod.json`). Bundle produksi memuat build T7e (teks "T8" tidak ada lagi).

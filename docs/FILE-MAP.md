@@ -211,7 +211,7 @@ Migrasi **tidak boleh diubah** setelah dijalankan. Perubahan skema = berkas baru
 | `scripts/qa/serve_dist.py` | Server statis `dist/` (SPA) untuk mengukur hasil build tanpa `serve`. **29 Nov 2026**: kini `ThreadingMixIn` (thread per koneksi) + timeout soket 30 dtk — sebelumnya `TCPServer` satu-koneksi yang kelaparan saat Chrome preconnect diam (penyebab E2E menggantung). |
 | `scripts/qa/compare_rabiul_awwal_excel.py` | Bandingkan HE/Hadir/izin-sakit-alpha/label+posisi capaian Rabiul Awwal DB vs Excel (109 santri, sampel 15); hanya baca. |
 | `scripts/qa/test_data_awal_tahun_kedua.py` | Tahun kedua tanpa bulan 0; Syawwal 1448 membandingkan Ramadhan 1447 (transaksi + ROLLBACK). |
-| `scripts/qa/smoke_e2e.py` | Smoke browser Playwright 7 role; Mudir menulis lalu menghapus satu capaian (`entered_at` baru saja). |
+| `scripts/qa/smoke_e2e.py` | Smoke browser Playwright 7 role; Mudir menulis lalu menghapus satu capaian (`entered_at` baru saja). **T7e**: membuka accordion "data belum lengkap" sebelum mencari "belum punya halaqah". |
 | `tests/putaran.test.mjs` | 6 uji aturan putaran (khatam +27, pengulangan -577, dll). |
 | `tests/audit-rules.test.mjs` | 8 uji cermin rumus SPEC (posisi lintas buku, target×Hadir, mundur, khatam, bulan terkunci). |
 

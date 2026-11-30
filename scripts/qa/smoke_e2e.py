@@ -213,12 +213,25 @@ def main():
                 tunggu_muat(page)
                 # Notifikasi "belum punya halaqah" dimuat dari database. Polling (bukan
                 # wait_for_function pada elemen): elemen dari React baru ada setelah render.
+                # T7e: kotak kini accordion TERTUTUP default — bila teks belum muncul,
+                # buka sekali lewat tombol lencana (aria-expanded=false), lalu lanjut polling.
                 ada_kotak = False
+                kotak_dibuka = False
                 for _ in range(60):
                     isi_input = page.inner_text("main")
                     if "belum punya halaqah" in isi_input.lower() and "Memeriksa..." not in isi_input:
                         ada_kotak = True
                         break
+                    if not kotak_dibuka:
+                        try:
+                            tombol_kotak = page.locator(
+                                'main button[aria-controls="kotak-belum-lengkap-isi"]'
+                            ).first
+                            if tombol_kotak.count() and tombol_kotak.get_attribute("aria-expanded") == "false":
+                                tombol_kotak.click()
+                                kotak_dibuka = True
+                        except Exception:
+                            pass
                     page.wait_for_timeout(1000)
                 catat(role, "notifikasi",
                       ada_kotak if role in ("mudir", "admin", "masul_wasilah", "masul_ghayah") else True,

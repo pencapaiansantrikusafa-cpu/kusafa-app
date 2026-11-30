@@ -26,6 +26,10 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
   `test_t6d_tab_capaian` **28/28**, `test_input_dropdown_e2e` **10/10**, `test_t6e_e2e_hapus` **16/16**,
   `test_t7c3_form_e2e` **4/4**, `npm test` fail 0. Sidik jari **SAMA** (16.538 baris, 19 tabel).
   Tangkapan layar `docs/qa/t7e/` (6 PNG), laporan `docs/qa/t7e_e2e.json`.
+- **Smoke produksi (30 Nov 2026)**: `smoke_e2e.py` disesuaikan membuka accordion (pemilih
+  `main button[aria-controls="kotak-belum-lengkap-isi"]`) sebelum mencari "belum punya halaqah".
+  Hasil terhadap `https://kusafa-app.vercel.app` (baca saja, 7 role): **42/42 PASS**; bundle produksi
+  memuat build T7e.
 - **Sisa GAGAL pra-ada (bukan T7e, terbukti di build HEAD)**: `test_t6b_e2e.py` 11/14 (baris `progress_entries`
   wasilah sisa) dan simpan Masul Wasilah/Ghayah **HTTP 400** (memunculkan 5 GAGAL di `test_t7c3_e2e.py`
   13b/13c/13d/13h/13i). Usulan tindak lanjut: periksa simpan gabungan T7c + bersihkan baris sisa (perlu persetujuan).
