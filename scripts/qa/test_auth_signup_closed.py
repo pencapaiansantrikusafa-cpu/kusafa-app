@@ -12,6 +12,27 @@ Membaca .env.local + scripts/seed/output/users.csv; TIDAK mencetak kata sandi/to
 Jalankan: python scripts/qa/test_auth_signup_closed.py
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_here = _pl.Path(__file__).resolve().parent
+_sys.path.insert(0, str(_here))
+_sys.path.insert(0, str(_here.parent / "db"))
+import env_db  # noqa: E402
+# QA memakai pgbouncer mode transaksi: prepared statement psycopg bentrok
+# (DuplicatePreparedStatement). Matikan prepare hanya untuk koneksi QA (port 6543).
+try:
+    import psycopg as _psycopg
+    _orig_connect = _psycopg.connect
+
+    def _connect_qa(*a, **kw):
+        info = (a[0] if a else kw.get("conninfo", "")) or ""
+        if ":6543" in info or "port=6543" in info:
+            kw.setdefault("prepared_statement_name_func", None)
+            kw.setdefault("prepare_threshold", None)
+        return _orig_connect(*a, **kw)
+
+    _psycopg.connect = _connect_qa
+except Exception:
+    pass
 
 import csv
 import datetime
@@ -26,14 +47,14 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "qa" / f"auth_signup_closed_{datetime.date.today().isoformat()}.json"
 
 env: dict[str, str] = {}
-for line in open(ROOT / ".env.local", encoding="utf-8"):
+for line in open(env_db.env_path_override() or (ROOT / ".env.local"), encoding="utf-8"):
     line = line.strip()
     if line and not line.startswith("#") and "=" in line:
         k, v = line.split("=", 1)
         env[k.strip()] = v.strip().strip('"').strip("'")
 
-base = env["VITE_SUPABASE_URL"].rstrip("/")
-anon = env["VITE_SUPABASE_ANON_KEY"]
+base = env_db.ambil_env(env, "VITE_SUPABASE_URL").rstrip("/")
+anon = env_db.ambil_env(env, "VITE_SUPABASE_ANON_KEY")
 results: list[dict] = []
 
 
@@ -78,7 +99,7 @@ if st < 400:
     rec("B_peringatan_akun_tercipta", False, "Signup DITERIMA padahal seharusnya ditutup.")
 
 # ---------------------------------------------------------------- C. login tiap role
-rows = list(csv.DictReader(open(ROOT / "scripts/seed/output/users.csv", encoding="utf-8")))
+rows = list(csv.DictReader(open(env_db.users_csv_untuk_target(), encoding="utf-8")))
 per_role = {}
 for r in rows:
     per_role.setdefault(r["role"], r)

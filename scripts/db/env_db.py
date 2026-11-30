@@ -91,6 +91,131 @@ def add_arg(p) -> None:
                    help="lingkungan basis data (bawaan: prod)")
 
 
+def users_csv(lingkungan: str) -> pathlib.Path:
+    """Berkas kata sandi akun dummy per lingkungan (T7g-B butir 0b).
+
+    users.prod.csv = kata sandi produksi (TIDAK PERNAH direset).
+    users.qa.csv   = kata sandi QA.
+    Keduanya gitignored (scripts/seed/output/).
+    """
+    if lingkungan not in ENV_FILES:
+        raise SystemExit(f"lingkungan tidak dikenal: {lingkungan!r} (pakai qa|prod)")
+    return ROOT / "scripts" / "seed" / "output" / f"users.{lingkungan}.csv"
+
+
+def users_csv_untuk_target(default: str = "qa") -> pathlib.Path:
+    """Pilih berkas pengguna untuk skrip BACA (login) berdasar target (T7g-B butir 0b).
+
+    Target diambil dari variabel lingkungan BASE_URL bila ada: URL yang memuat
+    'vercel' berarti produksi, selain itu QA. Bila BASE_URL tidak diisi, pakai
+    `default` (bawaan 'qa' untuk skrip uji).
+    """
+    base = os.environ.get("BASE_URL", "")
+    ling = "prod" if "vercel" in base else ("qa" if base else default)
+    return users_csv(ling)
+
+
+# Target skrip uji (T7g-B butir 2). Pelari QA menyetel QA_TARGET=qa sehingga
+# env_local() skrip uji membaca .env.qa.local (QA_DATABASE_URL, dsb.). Di luar
+# pelari QA nilainya kosong -> perilaku lama (.env.local = produksi) tidak berubah.
+TARGET = os.environ.get("QA_TARGET", "")
+
+
+def env_file(lingkungan: str) -> pathlib.Path:
+    """Berkas .env untuk lingkungan tsb. (untuk skrip yang membaca dict env sendiri)."""
+    if lingkungan not in ENV_FILES:
+        raise SystemExit(f"lingkungan tidak dikenal: {lingkungan!r} (pakai qa|prod)")
+    return ROOT / ENV_FILES[lingkungan]
+
+
+def env_path_override() -> str:
+    """Jalur berkas .env yang harus dipakai skrip uji (T7g-B butir 2).
+
+    Mengembalikan '' bila tidak ada penimpaan (pakai .env.local seperti biasa).
+    """
+    if TARGET == "qa":
+        return str(ROOT / ".env.qa.local")
+    return ""
+
+
+def kunci_env(nama: str) -> str:
+    """Petakan nama kunci env bawaan (produksi) ke kunci QA bila TARGET=qa (T7g-B).
+
+    DATABASE_URL -> QA_DATABASE_URL, SUPABASE_URL -> QA_SUPABASE_URL,
+    VITE_SUPABASE_URL -> QA_SUPABASE_URL, VITE_SUPABASE_ANON_KEY -> QA_SUPABASE_ANON_KEY,
+    SUPABASE_SERVICE_ROLE_KEY -> QA_SUPABASE_SERVICE_ROLE_KEY. Selain itu kembali apa adanya.
+    """
+    if TARGET != "qa":
+        return nama
+    petakan = {
+        "DATABASE_URL": "QA_DATABASE_URL",
+        "SUPABASE_URL": "QA_SUPABASE_URL",
+        "VITE_SUPABASE_URL": "QA_SUPABASE_URL",
+        "VITE_SUPABASE_ANON_KEY": "QA_SUPABASE_ANON_KEY",
+        "SUPABASE_SERVICE_ROLE_KEY": "QA_SUPABASE_SERVICE_ROLE_KEY",
+    }
+    return petakan.get(nama, nama)
+
+
+def ambil_env(env: dict, nama: str) -> str:
+    """Ambil nilai kunci env bawaan (nama produksi) dari dict env aktif (T7g-B).
+
+    Saat TARGET=qa, `env` berasal dari .env.qa.local (kunci QA_*), jadi nama
+    produksi dipetakan dulu lewat kunci_env(). Saat TARGET != qa, perilaku lama.
+    """
+    return env[kunci_env(nama)]
+
+
+def baca_env_dict(nama: str = ".env.local") -> dict:
+    """Baca berkas .env menjadi dict (dipakai skrip yang memuat env sendiri)."""
+    out: dict[str, str] = {}
+    for line in open(nama, encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            out[k.strip()] = v.strip().strip('"').strip("'")
+    return out
+
+
+def cocok_target(lingkungan: str, nama_skrip: str) -> None:
+    """Tolak bila --env TIDAK cocok dengan BASE_URL (T7g-B butir 0b/2).
+
+    Mencegah skrip lingkungan QA mengarah ke server produksi (atau sebaliknya).
+    Bila BASE_URL tidak diisi (uji non-browser), tidak ada penimpaan.
+    """
+    base = os.environ.get("BASE_URL", "")
+    if not base:
+        return
+    target_prod = "vercel" in base
+    if (lingkungan == "qa" and target_prod) or (lingkungan == "prod" and not target_prod):
+        raise SystemExit(
+            f"{nama_skrip}: --env {lingkungan} tidak cocok dengan BASE_URL "
+            f"({'produksi' if target_prod else 'lokal/QA'}). Periksa sasaran skrip.")
+
+
+def guard_qa(nama_skrip: str, menulis: bool = True) -> None:
+    """Pengaman awal pelari QA (T7g-B butir 2).
+
+    Bila TARGET == "qa": pastikan host/ref QA BENAR-BENAR BERBEDA dari produksi
+    (kalau sama, berhenti — jangan sampai uji QA mengarah ke produksi), lalu
+    cetak label "LINGKUNGAN: QA" TANPA rahasia.
+    Bila skrip MENULIS dan target produksi: tolak (kecuali pintu --ya-saya-yakin-prod
+    yang sudah ditangani masing-masing skrip).
+    """
+    if TARGET != "qa":
+        return
+    qa_ref = hostref("qa")
+    prod_ref = hostref("prod")
+    if qa_ref == prod_ref:
+        raise SystemExit(
+            f"{nama_skrip}: host/ref QA SAMA dengan produksi ({qa_ref}). "
+            "Uji QA tidak boleh mengarah ke produksi. Periksa QA_DATABASE_URL.")
+    if menulis:
+        print(f"LINGKUNGAN: QA (menulis diizinkan; host {qa_ref[0]}:{qa_ref[1]})")
+    else:
+        print(f"LINGKUNGAN: QA (baca; host {qa_ref[0]}:{qa_ref[1]})")
+
+
 def tolak_prod(lingkungan: str, nama_skrip: str, paksa: bool = False) -> None:
     """Skrip yang MENULIS menolak produksi (T7g)."""
     if lingkungan == "prod" and not paksa:

@@ -10,9 +10,9 @@ import csv, json, os, sys, urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
-def env():
+def env(nama=".env.local"):
     out = {}
-    for line in open(os.path.join(ROOT, ".env.local"), encoding="utf-8"):
+    for line in open(os.path.join(ROOT, nama), encoding="utf-8"):
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             k, v = line.split("=", 1)
@@ -38,9 +38,17 @@ def get(url, token, apikey):
         return e.code, json.loads(e.read() or b"[]")
 
 def main():
-    e = env()
-    base, anon = e["VITE_SUPABASE_URL"].rstrip("/"), e["VITE_SUPABASE_ANON_KEY"]
-    rows = list(csv.DictReader(open(os.path.join(ROOT, "scripts/seed/output/users.csv"), encoding="utf-8")))
+    import argparse, sys as _sys
+    sys.path.insert(0, os.path.join(ROOT, "scripts", "db"))
+    import env_db
+    ap = argparse.ArgumentParser()
+    env_db.add_arg(ap)
+    ling = ap.parse_args().env
+    nama_env = ".env.local" if ling == "prod" else ".env.qa.local"
+    e = env(nama_env)
+    base, anon = e["VITE_SUPABASE_URL" if ling == "prod" else "QA_SUPABASE_URL"].rstrip("/"), \
+        e["VITE_SUPABASE_ANON_KEY" if ling == "prod" else "QA_SUPABASE_ANON_KEY"]
+    rows = list(csv.DictReader(open(env_db.users_csv(ling), encoding="utf-8")))
     # satu akun per role
     per_role = {}
     for r in rows:

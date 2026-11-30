@@ -21,14 +21,16 @@ def main():
     a = ap.parse_args()
     # Membuat akun dummy = MENULIS ke Auth -> hanya QA.
     env_db.tolak_prod(a.env, "create_auth_users.py")
+    env_db.cocok_target(a.env, "create_auth_users.py")
     env = a.env
     url = env_db.supabase_url(env)
     key = env_db.service_role_key(env)
     if not url or not key:
         sys.exit(f"Isi URL dan service-role key QA dulu di .env.qa.local (lingkungan {env}).")
-    path = os.path.join(os.path.dirname(__file__), "output", "users.csv")
+    path = env_db.users_csv(env)
     if not os.path.exists(path):
-        sys.exit("users.csv belum ada. Jalankan scripts/seed/build_seed.py dulu.")
+        sys.exit(f"{path.name} belum ada (butir 0b). Salin dari users.csv atau minta Mudir "
+                 f"membuatnya. Format kolom: email,full_name,role,password.")
 
     made = skipped = 0
     with open(path, newline="", encoding="utf-8") as fh:

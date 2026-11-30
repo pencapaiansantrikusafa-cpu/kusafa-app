@@ -5,6 +5,43 @@ Menulis laporan ke docs/qa/pre-t6-audit-YYYY-MM-DD.md dan ringkasan JSON.
 Uji tulis DB dibungkus transaksi dan ROLLBACK.
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_here = _pl.Path(__file__).resolve().parent
+_sys.path.insert(0, str(_here))
+_sys.path.insert(0, str(_here.parent / "db"))
+import env_db  # noqa: E402
+# QA memakai pgbouncer mode transaksi: prepared statement psycopg bentrok
+# (DuplicatePreparedStatement). Matikan prepare hanya untuk koneksi QA (port 6543).
+try:
+    import psycopg as _psycopg
+    _orig_connect = _psycopg.connect
+
+    def _connect_qa(*a, **kw):
+        info = (a[0] if a else kw.get("conninfo", "")) or ""
+        if ":6543" in info or "port=6543" in info:
+            kw.setdefault("prepared_statement_name_func", None)
+            kw.setdefault("prepare_threshold", None)
+        return _orig_connect(*a, **kw)
+
+    _psycopg.connect = _connect_qa
+except Exception:
+    pass
+# QA memakai pgbouncer mode transaksi: prepared statement psycopg bentrok
+# (DuplicatePreparedStatement). Matikan prepare hanya untuk koneksi QA (port 6543).
+try:
+    import psycopg as _psycopg
+    _orig_connect = _psycopg.connect
+
+    def _connect_qa(*a, **kw):
+        info = (a[0] if a else kw.get("conninfo", "")) or ""
+        if ":6543" in info or "port=6543" in info:
+            kw.setdefault("prepared_statement_name_func", None)
+            kw.setdefault("prepare_threshold", None)
+        return _orig_connect(*a, **kw)
+
+    _psycopg.connect = _connect_qa
+except Exception:
+    pass
 import os, re, json, subprocess, sys, datetime, hashlib, base64, traceback
 from pathlib import Path
 
@@ -177,8 +214,8 @@ def check_views_functions(env):
 
 def anon_rest(env, path, method="GET", body=None, token=None):
     import json, urllib.request, urllib.error
-    url = env["VITE_SUPABASE_URL"]
-    anon = env["VITE_SUPABASE_ANON_KEY"]
+    url = env_db.ambil_env(env, "VITE_SUPABASE_URL")
+    anon = env_db.ambil_env(env, "VITE_SUPABASE_ANON_KEY")
     headers = {"apikey": anon, "Authorization": f"Bearer {token or anon}", "Content-Type": "application/json", "Prefer": "count=exact"}
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url + path, data=data, headers=headers, method=method)
@@ -206,9 +243,9 @@ def anon_access_test(env):
 
 def auth_signup_test(env):
     import json, urllib.request, urllib.error, time
-    url = env["VITE_SUPABASE_URL"]
-    anon = env["VITE_SUPABASE_ANON_KEY"]
-    sr = env["SUPABASE_SERVICE_ROLE_KEY"]
+    url = env_db.ambil_env(env, "VITE_SUPABASE_URL")
+    anon = env_db.ambil_env(env, "VITE_SUPABASE_ANON_KEY")
+    sr = env_db.ambil_env(env, "SUPABASE_SERVICE_ROLE_KEY")
     email = f"qa.signup.test.{int(time.time())}@gmail.com"
     pw = "QaTest!12345"
     body = json.dumps({"email": email, "password": pw}).encode()

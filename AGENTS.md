@@ -125,6 +125,26 @@ sesi menumpuk** — bukan kehabisan token model. Karena itu disiplin berikut men
 - Uji banding Excel **penuh**: `python scripts/qa/compare_alquran_full_excel.py` (semua bulan, semua santri,
   kehadiran + capaian). Sampel tidak cukup.
 
+## Disiplin lingkungan QA (T7g, perintah Mudir 30 November 2026)
+
+- **Migrasi diterapkan ke QA lebih dulu, baru ke produksi.** Urutan wajib: (1) tulis berkas migrasi,
+  (2) `npm run typecheck` bila menyentuh kode, (3) commit + push berkas migrasi, (4) terapkan ke QA
+  (`npm run qa:db:apply`), (5) jalankan **suite penuh di QA sampai hijau** + sidik jari QA SAMA,
+  (6) baru terapkan ke produksi. Jangan pernah melompat ke produksi sebelum QA hijau.
+- **Uji yang MENULIS tidak pernah ke produksi.** E2E, uji DB, smoke yang menulis, dan `pulihkan_data`
+  hanya berjalan terhadap QA (`QA_TARGET=qa`). Produksi hanya boleh disentuh smoke **baca saja**
+  (`smoke_e2e.py` ke URL Vercel). Skrip penulis menolak produksi di awal (`env_db.tolak_prod` / guard).
+- **Tidak ada pembersihan berbasis jendela waktu di produksi.** Jangan membuat skrip yang menghapus
+  data produksi "yang lebih tua dari N hari". Pembersihan hanya lewat skrip `scripts/db/fixes/` yang
+  disetujui Mudir, eksplisit per ID/kunci, aman dijalankan ulang.
+- **Sidik jari QA sebelum/sesudah tiap suite wajib SAMA.** `qa_test.py` merekam sidik jari QA sebelum
+  dan sesudah lalu membandingkannya; bila bukan "SAMA", suite GAGAL. Sidik jari produksi juga dicek
+  sebelum/sesudah pekerjaan dan tidak boleh berubah.
+- **Berkas kata sandi per lingkungan.** `users.prod.csv` (kata sandi produksi, **TIDAK PERNAH direset**)
+  dan `users.qa.csv` (kata sandi QA), keduanya di `scripts/seed/output/` (gitignored). `create_auth_users.py`
+  menulis ke berkas sesuai `--env` dan menolak menimpa berkas lingkungan lain. Uji/smoke membaca berkas
+  sesuai target (`env_db.users_csv_untuk_target`).
+
 ## Perintah
 ```
 npm install
@@ -138,6 +158,9 @@ python scripts/qa/db_fingerprint.py --banding X.json  # harus "SAMA"
 npm run seed:build   # membangun supabase/seed/*.sql dari data/source/*.xlsx
 npm run seed:users   # membuat akun dummy di Supabase Auth
 npm run db:sql -- <file.sql>   # menjalankan SQL ke database (atau: -- --query "select ...")
+npm run qa:db:apply  # menerapkan seluruh migrasi ke QA (harus sebelum produksi)
+npm run qa:prepare   # bangun dist-qa + pastikan QA siap
+npm run qa:test      # suite uji penuh di QA (batas waktu per uji, log ke /tmp)
 ```
 
 ## Definisi selesai untuk setiap tugas

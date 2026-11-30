@@ -1,3 +1,40 @@
+import sys as _sys, pathlib as _pl
+_here = _pl.Path(__file__).resolve().parent
+_sys.path.insert(0, str(_here))
+_sys.path.insert(0, str(_here.parent / "db"))
+import env_db  # noqa: E402
+# QA memakai pgbouncer mode transaksi: prepared statement psycopg bentrok
+# (DuplicatePreparedStatement). Matikan prepare hanya untuk koneksi QA (port 6543).
+try:
+    import psycopg as _psycopg
+    _orig_connect = _psycopg.connect
+
+    def _connect_qa(*a, **kw):
+        info = (a[0] if a else kw.get("conninfo", "")) or ""
+        if ":6543" in info or "port=6543" in info:
+            kw.setdefault("prepared_statement_name_func", None)
+            kw.setdefault("prepare_threshold", None)
+        return _orig_connect(*a, **kw)
+
+    _psycopg.connect = _connect_qa
+except Exception:
+    pass
+# QA memakai pgbouncer mode transaksi: prepared statement psycopg bentrok
+# (DuplicatePreparedStatement). Matikan prepare hanya untuk koneksi QA (port 6543).
+try:
+    import psycopg as _psycopg
+    _orig_connect = _psycopg.connect
+
+    def _connect_qa(*a, **kw):
+        info = (a[0] if a else kw.get("conninfo", "")) or ""
+        if ":6543" in info or "port=6543" in info:
+            kw.setdefault("prepared_statement_name_func", None)
+            kw.setdefault("prepare_threshold", None)
+        return _orig_connect(*a, **kw)
+
+    _psycopg.connect = _connect_qa
+except Exception:
+    pass
 #!/usr/bin/env python3
 """Server statis kecil untuk menguji hasil build `dist/` (SPA: semua rute -> index.html)."""
 import http.server
@@ -5,8 +42,11 @@ import os
 import socketserver
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "dist"))
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 4173
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+# `serve_dist.py qa` -> dist-qa (T7g-B butir 1); bawaan -> dist (produksi).
+DIST = "dist-qa" if (len(sys.argv) > 1 and sys.argv[1] == "qa") else "dist"
+ROOT = os.path.join(ROOT, DIST)
+PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 4173
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

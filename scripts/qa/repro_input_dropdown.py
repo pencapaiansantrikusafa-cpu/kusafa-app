@@ -8,6 +8,27 @@ Pakai:
   BASE_URL=https://kusafa-app.vercel.app .venv-qa/bin/python scripts/qa/repro_input_dropdown.py
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_here = _pl.Path(__file__).resolve().parent
+_sys.path.insert(0, str(_here))
+_sys.path.insert(0, str(_here.parent / "db"))
+import env_db  # noqa: E402
+# QA memakai pgbouncer mode transaksi: prepared statement psycopg bentrok
+# (DuplicatePreparedStatement). Matikan prepare hanya untuk koneksi QA (port 6543).
+try:
+    import psycopg as _psycopg
+    _orig_connect = _psycopg.connect
+
+    def _connect_qa(*a, **kw):
+        info = (a[0] if a else kw.get("conninfo", "")) or ""
+        if ":6543" in info or "port=6543" in info:
+            kw.setdefault("prepared_statement_name_func", None)
+            kw.setdefault("prepare_threshold", None)
+        return _orig_connect(*a, **kw)
+
+    _psycopg.connect = _connect_qa
+except Exception:
+    pass
 
 import csv
 import json
@@ -21,7 +42,7 @@ BASE = os.environ.get("BASE_URL", "http://localhost:4173")
 HASIL = pathlib.Path(os.environ.get("HASIL", "docs/qa/repro_input_dropdown.json"))
 FOTO = pathlib.Path(os.environ.get("FOTO", "docs/qa/bug_dropdown"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-AKUN = pathlib.Path("scripts/seed/output/users.csv")
+AKUN = env_db.users_csv_untuk_target()
 
 PLACEHOLDER = "belum diisi"
 

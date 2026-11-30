@@ -16,6 +16,27 @@ Pakai:
   .venv-qa/bin/python scripts/qa/test_t6d2_e2e_masul.py
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_here = _pl.Path(__file__).resolve().parent
+_sys.path.insert(0, str(_here))
+_sys.path.insert(0, str(_here.parent / "db"))
+import env_db  # noqa: E402
+# QA memakai pgbouncer mode transaksi: prepared statement psycopg bentrok
+# (DuplicatePreparedStatement). Matikan prepare hanya untuk koneksi QA (port 6543).
+try:
+    import psycopg as _psycopg
+    _orig_connect = _psycopg.connect
+
+    def _connect_qa(*a, **kw):
+        info = (a[0] if a else kw.get("conninfo", "")) or ""
+        if ":6543" in info or "port=6543" in info:
+            kw.setdefault("prepared_statement_name_func", None)
+            kw.setdefault("prepare_threshold", None)
+        return _orig_connect(*a, **kw)
+
+    _psycopg.connect = _connect_qa
+except Exception:
+    pass
 
 import csv
 import datetime as dt
@@ -48,7 +69,7 @@ def catat(nama: str, ok: bool, **info) -> None:
 
 def env_local() -> dict[str, str]:
     env: dict[str, str] = {}
-    for line in pathlib.Path(".env.local").read_text(encoding="utf-8").splitlines():
+    for line in (pathlib.Path(env_db.env_path_override()) if env_db.env_path_override() else pathlib.Path(".env.local")).read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             k, v = line.split("=", 1)
@@ -57,7 +78,7 @@ def env_local() -> dict[str, str]:
 
 
 def akun(role: str) -> dict:
-    for r in csv.DictReader(pathlib.Path("scripts/seed/output/users.csv").open(encoding="utf-8")):
+    for r in csv.DictReader(env_db.users_csv_untuk_target().open(encoding="utf-8")):
         if r["role"] == role:
             return r
     raise SystemExit(f"akun role {role} tidak ada")
@@ -110,7 +131,7 @@ def pilih_target_mapel(page, tombol_mapel, indeks: int, kata: str) -> str:
 
 def main() -> int:  # noqa: C901
     FOTO.mkdir(parents=True, exist_ok=True)
-    db = psycopg.connect(env_local()["DATABASE_URL"], autocommit=True, connect_timeout=30)
+    db = psycopg.connect(env_db.ambil_env(env_local(), "DATABASE_URL"), autocommit=True, connect_timeout=30)
     mulai = dt.datetime.now(dt.timezone.utc)
 
     # Sidik jari LENGKAP tiga tabel yang mungkin disentuh: salinan semua kolom,

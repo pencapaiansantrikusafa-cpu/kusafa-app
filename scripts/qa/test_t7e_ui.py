@@ -22,6 +22,27 @@ Pakai:
   BASE_URL=http://localhost:4173 .venv-qa/bin/python scripts/qa/test_t7e_ui.py
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_here = _pl.Path(__file__).resolve().parent
+_sys.path.insert(0, str(_here))
+_sys.path.insert(0, str(_here.parent / "db"))
+import env_db  # noqa: E402
+# QA memakai pgbouncer mode transaksi: prepared statement psycopg bentrok
+# (DuplicatePreparedStatement). Matikan prepare hanya untuk koneksi QA (port 6543).
+try:
+    import psycopg as _psycopg
+    _orig_connect = _psycopg.connect
+
+    def _connect_qa(*a, **kw):
+        info = (a[0] if a else kw.get("conninfo", "")) or ""
+        if ":6543" in info or "port=6543" in info:
+            kw.setdefault("prepared_statement_name_func", None)
+            kw.setdefault("prepare_threshold", None)
+        return _orig_connect(*a, **kw)
+
+    _psycopg.connect = _connect_qa
+except Exception:
+    pass
 
 import csv
 import json
@@ -37,14 +58,12 @@ HASIL = pathlib.Path(os.environ.get("HASIL", "docs/qa/t7e_e2e.json"))
 FOTO = pathlib.Path(os.environ.get("FOTO", "docs/qa/t7e"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
-sys_path = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(sys_path))
 import db_fingerprint  # noqa: E402
 
 LULUS = 0
 GAGAL: list[str] = []
 RINCIAN: list[dict] = []
-USERS = list(csv.DictReader(pathlib.Path("scripts/seed/output/users.csv").open(encoding="utf-8")))
+USERS = list(csv.DictReader(env_db.users_csv_untuk_target().open(encoding="utf-8")))
 
 # Halaman bertab + judul dinamis yang diharapkan.
 HALAMAN = [
