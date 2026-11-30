@@ -5,6 +5,21 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 30 November 2026 - T7g [LANGKAH 0 + 0b]: lingkungan QA terpisah (setup awal) + perbaikan SPEC bagian 3
+
+- **LANGKAH 0b (jawaban Mudir untuk HANDOVER 5 butir 15): YA.** Baris ringkas `docs/SPEC.md` bagian 3
+  "Hari Efektif, kunci bulan, pengguna" dipecah menjadi **tiga baris**: (1) Mengatur **Hari Efektif** —
+  Mudir/Admin semua domain, Masul domainnya; (2) **Mengunci bulan** — Masul boleh mengunci domainnya,
+  membuka kunci **hanya Mudir/Admin**; (3) **Mengelola pengguna (akun)** — Mudir/Admin saja. Catatan
+  bagian 5f diperbarui (tidak lagi "menunggu konfirmasi"). Keputusan final dicatat di HANDOVER 3.6.
+- **LANGKAH 0:** `.env.qa.local` ada dan hanya memuat **nama** variabel `QA_SUPABASE_URL`,
+  `QA_SUPABASE_ANON_KEY`, `QA_SUPABASE_SERVICE_ROLE_KEY`, `QA_DATABASE_URL` (nilai tidak ditampilkan).
+  `.gitignore` sudah menutupnya lewat `.env.*`. `scripts/check_repo_safety.py` diperluas: penugasan
+  variabel rahasia QA (`QA_SUPABASE_SERVICE_ROLE_KEY`/`QA_SUPABASE_ANON_KEY`/`QA_DATABASE_URL`) kini
+  ditandai bila muncul di berkas yang dilacak; `QA_SUPABASE_URL` (publik) tetap diizinkan.
+
+---
+
 ## 30 November 2026 - T8a [1/2] BACKEND: kalender, "bulan berjalan" eksplisit, Hari Efektif + keterangan, kunci bulan
 
 - **Migrasi `20261130000042_t8a_kalender_bulan_berjalan`** (commit `d30fb61` + push **sebelum** diterapkan).

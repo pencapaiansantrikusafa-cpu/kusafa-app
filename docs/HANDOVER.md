@@ -283,6 +283,14 @@ Berlaku di atas 3.2.
   Diverifikasi cocok `hijri_months` (bulan 7 = Rabiul Akhir 1448 H).
 - **Wali** (role) ditunda setelah T10. Repo tetap publik.
 
+### 3.7 Pemecahan baris hak akses kalender di SPEC bagian 3 (keputusan Mudir, jawaban butir 15, 30 November 2026)
+
+- Mudir **menyetujui** pembaruan `SPEC.md` bagian 3. Baris ringkas "Hari Efektif, kunci bulan, pengguna"
+  dipecah menjadi **tiga**: (1) **Hari Efektif** — Mudir/Admin semua domain, **Masul boleh mengisi HE
+  domainnya**; (2) **kunci bulan** — **Masul boleh mengunci domainnya sendiri**, membuka kunci **hanya
+  Mudir/Admin**; (3) **kelola pengguna (akun)** — **Mudir/Admin saja**. Ini mengikuti keputusan kalender
+  T8a di 3.6 dan migrasi `000042` (yang sudah diimplementasi). Butir 15 kini **ditutup**.
+
 ---
 
 ## 4. Status Supabase
@@ -319,7 +327,11 @@ Berlaku di atas 3.2.
 12. **Smoke produksi** — **DITUTUP 27 Nov 2026**, terakhir setelah deploy form T7c [3/3] (commit `8275103`): smoke baca-saja **42/42 PASS**.
 13. **ASUMSI kewajiban target [2/3] — SELESAI DIKONFIRMASI (keputusan Mudir 27 November 2026 = keputusan ⓐ).** Target bulan depan **wajib hanya untuk mapel yang capaiannya sedang disimpan**; tidak wajib bila untuk mapel itu di bulan berikutnya **sudah ada target hidup** (`diajukan`/`disetujui`) atau mapel sudah **tuntas**; koreksi capaian tidak memaksa mengisi ulang target. Diimplementasikan di `wasilah_simpan_gabungan` (migrasi `000036`) dan diuji `test_t7c_form_e2e.py`. Mapel lain yang belum punya target dilaporkan lewat notifikasi "belum punya target" ([3c]).
 14. **Temuan 25-vs-24 — DITUTUP 29 November 2026.** Bukan kejanggalan data: (a) uji melewatkan pemilihan bulan karena `count()` dicek sebelum React me-mount (kotak memakai bulan default 7 → menghitung bulan 8 = 25, cermin bulan 6 → 24); (b) RPC bulan 6 kena `57014 statement timeout` (policy RLS lambat). Keduanya diperbaiki; E2E **33/33**, sidik jari SAMA, smoke produksi **42/42**. Semantik `target_belum_domain` sudah sesuai keputusan Mudir (target hidup bulan depan tidak dihitung "belum").
-15. **KONFLIK SPEC bagian 3 vs keputusan kalender T8a (menunggu konfirmasi Mudir).** Tabel hak akses di `SPEC.md` bagian 3 menulis baris *"Hari Efektif, kunci bulan, pengguna: Ya (Mudir/Admin) | Tidak (Masul)"* — artinya **Masul tidak boleh** mengisi Hari Efektif maupun mengunci bulan. Keputusan kalender T8a (HANDOVER 3.6) sebaliknya: **Masul boleh mengisi HE dan mengunci domainnya sendiri**; hanya **membuka kunci** yang eksklusif Mudir/Admin. Implementasi mengikuti keputusan T8a (yang lebih baru). **SPEC bagian 3 sengaja TIDAK diubah** karena aturan AGENTS.md melarang mengubah keputusan final tanpa persetujuan. **Pertanyaan:** konfirmasi bahwa baris tabel SPEC bagian 3 itu boleh diperbarui mengikuti keputusan T8a (Masul boleh HE + kunci domain sendiri), atau keputusan T8a perlu ditinjau.
+15. **DITUTUP (30 November 2026): konfirmasi Mudir diterima — YA.** Baris ringkas `SPEC.md` bagian 3
+    *"Hari Efektif, kunci bulan, pengguna"* **sudah dipecah menjadi tiga baris** mengikuti keputusan
+    kalender T8a (HANDOVER 3.6): (1) **Hari Efektif** — Mudir/Admin semua domain, Masul domainnya;
+    (2) **kunci bulan** — Masul boleh mengunci domainnya sendiri, **membuka kunci hanya Mudir/Admin**;
+    (3) **kelola pengguna (akun)** — Mudir/Admin saja. Lihat LANGKAH 0b tugas T7g dan catatan bagian 5f.
 
 ---
 

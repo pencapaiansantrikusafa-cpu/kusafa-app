@@ -26,7 +26,9 @@ Role: `mudir`, `admin`, `masul_alquran` (Masul Al Quran), `masul_wasilah` (Masul
 | Membaca **log perubahan** | **Ya** | Tidak | Tidak |
 | Mengajukan target | Ya | Ya | Ya, halaqah yang diampu |
 | Menyetujui target | Ya | Hanya domain masing-masing | Tidak |
-| Hari Efektif, kunci bulan, pengguna | Ya | Tidak | Tidak |
+| Mengatur **Hari Efektif** | Ya (semua domain) | Hanya domainnya (Masul Al Qur'an → Al Qur'an, dst.) | Tidak |
+| **Mengunci bulan** | Ya | Hanya mengunci domainnya; membuka kunci **hanya Mudir/Admin** | Tidak |
+| **Mengelola pengguna (akun)** | Ya | Tidak | Tidak |
 | Kurikulum, halaqah, pengampu | Ya | Hanya domain masing-masing | Tidak |
 Pengampu hanya bisa mengisi bulan yang belum terkunci. Mudir dan Admin bisa mengubah bulan terkunci. Hari Efektif khusus santri hanya Mudir/Admin.
 
@@ -287,9 +289,9 @@ Memperbaiki §5d untuk domain Wasilah/Ghayah. Al Qur'an **tidak berubah** (jumla
 ## 5f. Kalender, "bulan berjalan", Hari Efektif, dan kunci bulan (T8a, keputusan Mudir 30 November 2026)
 
 Implementasi: migrasi `20261130000042`. Bagian ini adalah **keputusan kalender terbaru** dan menerangkan
-hak akses kalender secara rinci. Bila ada perbedaan redaksi dengan baris ringkas di **bagian 3**
-("Hari Efektif, kunci bulan, pengguna"), **bagian 5f ini yang berlaku**; pembaharuan baris bagian 3
-menunggu konfirmasi Mudir (lihat HANDOVER 5 butir 15).
+hak akses kalender secara rinci. Baris ringkas di **bagian 3** ("Hari Efektif", "Mengunci bulan",
+"Mengelola pengguna") **sudah disesuaikan** dengan keputusan Mudir (jawaban HANDOVER 5 butir 15,
+30 November 2026); bila ada perbedaan redaksi, **bagian 5f ini yang berlaku**.
 
 - **"Bulan berjalan" = penanda global eksplisit**, satu untuk semua domain, ditetapkan **manual oleh
   Mudir/Admin** lewat `set_bulan_berjalan(month_id)`, **bukan** diturunkan dari `month_domain_settings`.

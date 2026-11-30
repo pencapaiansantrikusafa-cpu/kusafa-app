@@ -34,6 +34,17 @@ VERCEL_OIDC = re.compile(r"(?i)VERCEL_OIDC_TOKEN\s*=\s*['\"]?[^\s'\"#]+|https://
 SB_SECRET = re.compile(r"sb_secret_[A-Za-z0-9]{8,}")
 SERVICE_ROLE_RAW = re.compile(r"service_role[^\n]{0,16}?(?:[A-Za-z0-9_-]{20,})")
 
+# Lingkungan QA terpisah: nama variabel rahasia QA. Penugasan bernilai (bukan
+# placeholder) di berkas yang dilacak git dianggap rahasia. `.env.qa.local`
+# sendiri sudah tertutup pola `.env.*` (FORBIDDEN). Ini menjaga bila nilai QA
+# tercopy ke berkas lain (mis. skrip, docs, .env.example).
+QA_SECRET_VAR = re.compile(
+    r"(?im)^[ \t]*"
+    r"(?:export[ \t]+)?"
+    r"(?:QA_SUPABASE_SERVICE_ROLE_KEY|QA_SUPABASE_ANON_KEY|QA_DATABASE_URL)"
+    r"[ \t]*=[ \t]*['\"]?[^\s'\"#]{8,}"
+)
+
 # Refresh token Supabase: nilai panjang tak bertitik di dekat kata kunci `refresh_token`.
 REFRESH = re.compile(r"(?i)refresh_token[^\n]{0,8}[=:\s]['\"]?(?:[A-Za-z0-9_-]{80,})")
 
@@ -56,6 +67,8 @@ def scan_text(name, text):
             found.append((no, "kunci secret Supabase (sb_secret_...) tidak boleh ada di repo."))
         if SERVICE_ROLE_RAW.search(line):
             found.append((no, "kunci service_role Supabase (mentah) tidak boleh ada di repo."))
+        if QA_SECRET_VAR.search(line):
+            found.append((no, "penugasan variabel rahasia QA (QA_SUPABASE_SERVICE_ROLE_KEY / QA_SUPABASE_ANON_KEY / QA_DATABASE_URL) tidak boleh ada di repo."))
         if DB_URL.search(line):
             found.append((no, "URL database berisi kata sandi."))
         if REFRESH.search(line):
