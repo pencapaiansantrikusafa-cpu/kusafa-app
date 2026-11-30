@@ -1,7 +1,16 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **30 November 2026** (T7g **LANGKAH 1-3 SELESAI**: lingkungan QA
-terpisah kini siap — pelari DB per lingkungan `--env qa|prod` + `npm run qa:db:apply`; 42/42 migrasi diterapkan
+**Sumber kebenaran status.** Diperbarui: **1 Desember 2026** (T7g-B **SELESAI**: pelari uji QA + guard
+produksi + suite penuh di QA. Berkas kata sandi dipisah per lingkungan (`users.prod.csv` / `users.qa.csv`,
+gitignored), kata sandi produksi **TIDAK direset** — smoke login prod & QA masing-masing **7/7**. Pelari QA
+`npm run qa:test` / `qa:prepare` + build `dist-qa` (gitignored); guard `env_db.tolak_prod`/`guard_qa`/
+`cocok_target` terbukti menolak skrip penulis ke produksi. 2 migrasi perbaikan lingkungan QA: `000043`
+(samakan GRANT bawaan Supabase) + `000044` (pulihkan pengecualian `change_log`/`app_settings`/`targets`),
+**44 migrasi** tercatat di QA. Suite penuh di QA: **16/21 LULUS, sidik jari QA SAMA, sidik jari PRODUKSI
+SAMA** sebelum-sesudah. 4 kegagalan awal diperbaiki (kebersihan data + hak GRANT); 1 tersisa
+(`test_t7_target_tulis`) = **ketidakcocokan uji-vs-aplikasi pra-ada dari T7d** (bukan lingkungan), DITUNDA
+dengan alasan — rincian bagian 2ab. Sebelumnya 30 November 2026: T7g **LANGKAH 1-3 SELESAI**: lingkungan QA
+terpisah siap — pelari DB per lingkungan `--env qa|prod` + `npm run qa:db:apply`; 42/42 migrasi diterapkan
 ke QA, seed Excel + akun dummy + skrip fixes dimuat, **QA = produksi 16.505 baris / 20 tabel / 57 RLS / 75
 fungsi / 42 migrasi, SEMUA SAMA**; sidik jari PRODUKSI **SAMA** sebelum-sesudah, rincian bagian 2aa. Sebelumnya
 T8a **[1/2] BACKEND SELESAI**: migrasi `20261130000042_t8a_kalender_bulan_berjalan`, commit `d30fb61` + push sebelum diterapkan, tercatat **42 migrasi**; penanda "bulan berjalan" kini **eksplisit** lewat tabel baru `app_settings` + `set_bulan_berjalan`; `target_bulan_berjalan`/`target_info_konfirmasi` membaca penanda itu dengan hasil identik; kolom **`keterangan`** + `kunci_bulan`/`buka_kunci_bulan` + `kalender_matriks` + audit `catat_perubahan_setelan`; uji baru `test_t8a_kalender.py` **49/49**, E2E `test_t7c3_e2e.py` **33/33**, uji lama hijau, sidik jari **SAMA**, 20 tabel; rincian bagian 2z. Sebelumnya KOREKSI PRA-T8a **SELESAI**: dua target Wasilah Sirah Level 1A bulan 2–3 ternyata masih ada dan cocok persis dengan laporan STATUS 2w butir 1c, akun dummy `Ust. Masul Wasilah`, 29 Nov; dihapus lewat skrip idempoten khusus dua ID, di-commit + push sebelum dijalankan, tercatat 2 delete di `change_log`. Total `targets` kini **363**: Al Qur'an **327**, Wasilah **25 DUMMY**, Ghayah **11**. Rincian bagian 2y.) Sebelumnya: T7f **SELESAI**: selidiki 6 kegagalan uji pra-ada — 24 baris wasilah sisa + 10 target sisa dipulihkan/dicatat, HTTP 400 simpan gabungan Masul = penolakan SAH bukan bug, uji E2E dibuat tahan DB tidak bersih; `test_t6b_e2e.py` **16/16**, `test_t6d2_e2e_masul.py` **18/18**, `test_t7c3_e2e.py` **33/33**, sidik jari **SAMA** — rincian bagian 2w). Sebelumnya: T7e **SELESAI**: penyempurnaan tampilan kecil — tab di atas judul, judul Input dinamis per domain, teks UI usang diperbaiki, kotak "data belum lengkap" jadi accordion tertutup dengan lencana berwarna; E2E `test_t7e_ui.py` **35/35**, rangkaian lama hijau, sidik jari **SAMA** — rincian bagian 2v. Sebelumnya: 29 November 2026 (T7d **[2/2] UI selesai**: halaman `/target/alquran` SATU baris per santri + notifikasi per paket; E2E `test_t7d_paket_ui_e2e.py` **11/11**, `test_t7_target_ui.py` **37/37**, sidik jari **SAMA**. Sebelumnya T7d **[1/2] BACKEND selesai**: kolom `targets.pengajuan_id` + RPC paket + matriks baca; uji `test_t7d_paket_alquran.py` **18/18 LULUS**). Sebelumnya: T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP. Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
@@ -1630,3 +1639,62 @@ label tahun 1–3 = TA, 4–12 = TA+1, bulan 0 = "Data Awal (TA)"; Wali ditunda 
 
 - Pelari uji QA + guard produksi; aturan AGENTS.md untuk QA; menjalankan suite uji di QA; pembaruan
   dokumen lanjutan. **Belum dikerjakan** (berhenti sesuai aturan sesi pendek).
+
+## 2ab. T7g-B - pelari uji QA + guard produksi + suite penuh di QA (1 Desember 2026)
+
+### Hasil per butir
+
+| Butir | Hasil |
+|---|---|
+| 0a. Tentukan lingkungan berkas `users.csv` (tanpa cetak kata sandi) | **LULUS** — isi berkas = kata sandi **produksi**; login 7/7 role **LULUS di PRODUKSI dan QA** (identik). Tidak ada kata sandi yang direset. |
+| 0b. Pecah `users.prod.csv` / `users.qa.csv` (gitignored) | **LULUS** — `env_db.users_csv()` / `users_csv_untuk_target()`; `create_auth_users.py` baca berkas sesuai `--env` + `cocok_target`; semua skrip uji/smoke baca berkas sesuai target. Keduanya tertutup `.gitignore` (`scripts/seed/output/`) + `check_repo_safety`. |
+| 0c. Smoke produksi | **LULUS** (bukan DITUNDA) — `smoke_login.py --env prod` **7/7**, `--env qa` **7/7**. |
+| 1. Pelari uji QA | **LULUS** — `vite build --mode qa` → `dist-qa` (gitignored); `serve_dist.py qa [port]`; `npm run qa:prepare` (`qa_prepare.py`); `npm run qa:test` (`qa_test.py`: batas waktu per uji, log `/tmp/<uji>.log`, sidik jari QA sebelum/sesudah, pembersih residu otomatis). |
+| 2. Guard produksi | **LULUS** — `create_auth_users.py` (bawaan prod) **DITOLAK**; `run_sql.py seed` ke prod **DITOLAK**; `env_db.guard_qa` cek host/ref QA ≠ produksi; label `LINGKUNGAN: QA` tanpa rahasia. |
+| 3. Dependen urutan migrasi `000042` | **LULUS** — `docs/DEPLOY.md` baru (urutan seed→migrasi, peringatan ketergantungan `app_settings` pada `month_domain_settings`, set ulang `set_bulan_berjalan`, daftar periksa T10). |
+| 4. Aturan AGENTS.md | **LULUS** — bagian "Disiplin lingkungan QA (T7g)": migrasi QA dulu → suite QA hijau → baru produksi; uji penulis tak pernah ke produksi; tak ada pembersihan berbasis jendela waktu di produksi; sidik jari QA wajib SAMA; berkas kata sandi per lingkungan. |
+| 5. Suite penuh di QA | **LULUS sebagian** — **16/21 LULUS**, sidik jari QA **SAMA** (16.505 baris/20 tabel) sebelum-sesudah; sidik jari **PRODUKSI SAMA**. 4 kegagalan diperbaiki (lihat bawah); 1 DITUNDA. |
+| 6. Dokumen + keamanan | **LULUS** — STATUS/HANDOVER/CHANGELOG/FILE-MAP diperbarui; `check_repo_safety.py` lolos. |
+
+### Migrasi perbaikan lingkungan QA (di-commit sebelum diterapkan)
+
+- `20261201000043_qa_grant_samakan_bawaan_supabase.sql` (commit `3256d18`): seed QA tidak menjalankan GRANT
+  bawaan Supabase, jadi `anon`/`authenticated` hanya punya REFERENCES/TRIGGER/TRUNCATE → uji lewat koneksi
+  `authenticated` gagal "permission denied for table books". Migrasi memberi `GRANT ALL` (RLS tetap penjaga).
+- `20261201000044_qa_grant_pulihkan_pengecualian.sql` (commit `c30352b`): `GRANT ALL` menghidupkan kembali hak
+  tulis pada **3 tabel yang sengaja SELECT-only**, jadi dipulihkan ke keadaan produksi: `change_log`,
+  `app_settings`, `targets` (SELECT untuk `authenticated`, anon tanpa hak). Keduanya **idempoten & no-op di
+  produksi**. QA kini **44 migrasi** tercatat.
+
+### Kegagalan suite yang DIPERBAIKI (perbedaan kebersihan data / hak lingkungan)
+
+| Uji | Penyebab | Perbaikan |
+|---|---|---|
+| `test_t7d_paket_alquran` kasus 11 (targets harus 363) | QA = 365 (2 baris sisa uji dari putaran yang dibatasi waktu) | skrip `fixes/2026-12-01_t7gb_qa_hapus_2_target_sisa_uji.sql` + `..._kembalikan_1_target_wasilah.sql` (idempoten, kunci eksplisit) → targets QA **363** (Al Qur'an 327 / Wasilah 25 / Ghayah 11) |
+| `test_t6a_tabel` kasus 7 (capaian Wasilah/Ghayah harus 0 baris) | QA punya **15 baris residu** (produksi 0) | `scripts/qa/bersihkan_residu_qa.py` (idempoten, menolak produksi) → 0 baris; kini dijalankan otomatis `qa_test.py` sebelum tiap suite |
+| `test_t6e_hapus_capaian` (hak `change_log`) | GRANT `change_log` kebuka ulang oleh 000043 | migrasi **000044** memulihkan pengecualian → **35/35 LULUS** |
+| `test_t6d2_e2e_masul` (17/18) & `DuplicatePreparedStatement` | pgbouncer QA mode transaksi + prepared statement psycopg | monkeypatch `psycopg.connect` di bootstrap QA (matikan prepare hanya port 6543) + baseline dibersihkan → **18/18 LULUS** |
+
+### Yang DITUNDA (bukan lingkungan): `test_t7_target_tulis.py`
+
+- **Akar**: uji ini (38 kasus, dari T7 2/2) menggerakkan **formulir target per mapel** Al Qur'an
+  (`FormTarget`, `judul-form-target`, `target-santri`/`target-mapel`/`target-nilai`, tombol `"Ajukan target"`).
+- T7d (commit `49c8a46`) mengganti `/target/alquran` menjadi **halaman paket** (`AlquranPaketPage` →
+  `FormTargetPaket`, tombol `"Ajukan target santri"`, dialog `judul-form-paket`). Formulir per mapel Al Qur'an
+  **tidak ada lagi**; alur itu kini hanya tersisa di Wasilah/Ghayah (`TargetDomainPage`).
+- Jadi uji timeout di klik pertama `"Ajukan target"` — **bukan galat lingkungan** dan **bukan regresi kerjaan
+  T7g-B**. Ini **ketidakcocokan uji-vs-aplikasi pra-ada** sejak T7d. Uji UI paket Al Qur'an sendiri sudah
+  tercakup `test_t7d_paket_ui_e2e.py` **13/13** + `test_t7d_paket_alquran.py` **18/18** (keduanya hijau).
+- **Tidak diperbaiki di sesi ini** karena butuh **menulis ulang 38 kasus** ke alur paket (bukan sekadar
+  selektor) — risiko melonggarkan/mengubah makna uji. Per AGENTS.md ("jangan berasumsi, tanya bila tidak
+  sinkron") ini perlu keputusan Mudir: (a) tulis ulang `test_t7_target_tulis.py` ke alur paket Al Qur'an, atau
+  (b) arahkan alur per-mapelnya ke Wasilah/Ghayah, atau (c) pensiunkan dan andalkan uji paket. **DITUNDA.**
+
+### Keputusan / catatan
+
+- Kata sandi QA saat ini **identik** dengan produksi (berkas sumber = kata sandi produksi). Format kolom
+  `users.prod.csv`: `email,full_name,role,password` (7 baris, satu per role: Mudir, Admin, Masul Al Quran,
+  Masul Wasilah, Masul Ghayah, musyrif, mudarris). Bila nanti kata sandi QA mau dibedakan, isi
+  `users.qa.csv` terpisah — `create_auth_users.py --env qa` otomatis memakainya.
+- Produksi **hanya** disentuh smoke baca + sidik jari; **tidak ada** uji penulis, **tidak ada** reset kata
+  sandi, **tidak ada** perubahan data produksi. Sidik jari produksi **SAMA** sebelum-sesudah.

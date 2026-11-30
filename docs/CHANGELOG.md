@@ -5,6 +5,34 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 1 Desember 2026 - T7g-B: pelari uji QA, guard produksi, suite penuh di QA
+
+- **Berkas kata sandi per lingkungan (butir 0).** Isi berkas `users.csv` lama = kata sandi **produksi**
+  (login 7/7 di PRODUKSI **dan** QA — identik, **tidak ada kata sandi direset**). Dipisah jadi
+  `scripts/seed/output/users.prod.csv` (produksi, TIDAK pernah direset) dan `users.qa.csv`, keduanya
+  gitignored. `env_db.users_csv()` / `users_csv_untuk_target()`; `create_auth_users.py` menulis ke berkas
+  sesuai `--env` + menolak sasaran salah (`cocok_target`); skrip uji/smoke baca berkas sesuai target.
+  `smoke_login.py --env prod` dan `--env qa` masing-masing **7/7**.
+- **Pelari uji QA (butir 1).** `vite build --mode qa` → `dist-qa` (gitignored); `serve_dist.py qa [port]`;
+  `npm run qa:prepare` (`qa_prepare.py`); `npm run qa:test` (`qa_test.py`: batas waktu per uji, log ke
+  `/tmp/<uji>.log`, sidik jari QA sebelum/sesudah, pembersih residu otomatis). Semua skrip uji kini
+  membaca `.env.qa.local` saat `QA_TARGET=qa` (`env_db.env_path_override`/`ambil_env`/`kunci_env`).
+- **Guard produksi (butir 2).** `env_db.tolak_prod`/`guard_qa`/`cocok_target` — `create_auth_users.py` dan
+  `run_sql.py seed` ke produksi **DITOLAK**; label `LINGKUNGAN: QA` tanpa rahasia.
+- **Dokumen (butir 3-4).** `docs/DEPLOY.md` baru (urutan migrasi/seed + peringatan dependensi `000042` +
+  daftar periksa T10); bagian baru AGENTS.md "Disiplin lingkungan QA (T7g)".
+- **Migrasi perbaikan lingkungan QA (di-commit SEBELUM diterapkan, idempoten, no-op di produksi).**
+  `20261201000043` samakan GRANT bawaan Supabase (seed QA tidak menjalankan GRANT, jadi `authenticated`
+  kekurangan SELECT); `20261201000044` pulihkan pengecualian 3 tabel SELECT-only (`change_log`,
+  `app_settings`, `targets`). QA kini **44 migrasi** tercatat.
+- **Suite penuh di QA (butir 5): 16/21 LULUS**, sidik jari QA **SAMA**, sidik jari **PRODUKSI SAMA**
+  sebelum-sesudah. Diperbaiki: `t7d_paket_alquran` (targets QA dikembalikan 363), `t6a_tabel` (15 residu
+  capaian Wasilah/Ghayah dibersihkan), `t6e_hapus_capaian` (hak `change_log` via 000044),
+  `t6d2_e2e_masul` (prepared statement pgbouncer + residu). **1 DITUNDA**: `test_t7_target_tulis.py`
+  (ketidakcocokan uji-vs-aplikasi pra-ada sejak T7d — lihat STATUS bagian 2ab).
+
+---
+
 ## 30 November 2026 - T7g [LANGKAH 1-3]: pelari DB per lingkungan, seed QA, verifikasi QA=produksi
 
 - **LANGKAH 1 — pelari DB per lingkungan (`--env qa|prod`).** Modul baru `scripts/db/env_db.py` menjadi

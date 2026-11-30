@@ -143,11 +143,18 @@ def main():
     if a.lewati_server:
         suite = [s for s in suite if not s[1]]
 
+    # Bersihkan residu uji sebelumnya (putaran yang dibatasi waktu bisa menyisakan
+    # baris capaian Wasilah/Ghayah karena blok finally tak sempat jalan), lalu
+    # sidik jari QA sebelum. Bersihkan HANYA QA (skrip menolak produksi).
+    ling = dict(os.environ)
+    ling["QA_TARGET"] = "qa"
+    print("Membersihkan residu uji QA ...")
+    subprocess.run([PY, str(ROOT / "scripts/qa/bersihkan_residu_qa.py")],
+                   cwd=ROOT, env=ling)
+
     # sidik jari QA sebelum
     fp_sebelum = pathlib.Path("/tmp/qa_fp_sebelum.json")
     fp_sesudah = pathlib.Path("/tmp/qa_fp_sesudah.json")
-    ling = dict(os.environ)
-    ling["QA_TARGET"] = "qa"
     subprocess.run([PY, str(ROOT / "scripts/qa/db_fingerprint.py"), "--simpan", str(fp_sebelum)],
                    cwd=ROOT, env=ling)
 
