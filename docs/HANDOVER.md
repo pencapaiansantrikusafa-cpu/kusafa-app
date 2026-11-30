@@ -1,6 +1,6 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 30 November 2026, **KOREKSI PRA-T8a SELESAI** (dua target Wasilah Sirah Level 1A bulan 2–3 ternyata MASIH ADA dan cocok persis dengan laporan STATUS 2w butir 1c; klaim "tidak ada" pada PRA-T8a adalah keliru dan sudah dikoreksi; skrip `scripts/db/fixes/2026-11-30_pra_t8a_hapus_2_target_sirah.sql` dua ID eksplisit, commit `e33259c` + push SEBELUM dijalankan, idempoten, 2 delete tercatat di `change_log`; targets **365→363** = Al Qur'an 327, Wasilah 25 DUMMY, Ghayah 11; baseline T8a baru **16.504 baris, 19 tabel** `/tmp/t8a_awal.json`; rincian STATUS 2y). Sebelumnya PRA-T8a menghapus 8 dari 10 baris `targets` percobaan, laporan Santriwan fulan 7 bulan 7 kembali ke Data Awal, DUMMY Hisab Syawwal Level 1A aktif kembali, sidik jari awal 16.514 → 16.506. Sebelumnya T7f SELESAI (selidiki 6 kegagalan uji pra-ada: 24 baris wasilah sisa terpulihkan tercatat di `change_log`, 10 target sisa ditunggu persetujuan Mudir; HTTP 400 simpan gabungan Masul = **penolakan SAH**, bukan bug, tanpa migrasi; E2E dibuat tahan DB tidak bersih — `test_t6b_e2e.py` 16/16, `test_t6d2_e2e_masul.py` 18/18, `test_t7c3_e2e.py` 33/33, sidik jari SAMA). Sebelumnya T7e SELESAI (penyempurnaan tampilan kecil: tab di atas judul, judul Input dinamis per domain, kotak "data belum lengkap" jadi accordion tertutup + lencana berwarna amber/hijau; E2E `test_t7e_ui.py` 35/35, sidik jari SAMA). Sebelumnya T7d [2/2] UI SELESAI (halaman `/target/alquran` SATU baris per santri: `AlquranPaketPage` + `TabelTargetPaket`/`FormTargetPaket`/`DialogAksiPaket`/`DialogRiwayatSantri`; notifikasi dihitung per paket; E2E `test_t7d_paket_ui_e2e.py` 11/11; sidik jari SAMA). Sebelumnya T7d [1/2] BACKEND SELESAI (kolom `pengajuan_id` + RPC paket + matriks baca; `test_t7d_paket_alquran.py` 18/18). Sebelumnya T7c **[3c] SELESAI**.
+**Terakhir diperbarui**: 30 November 2026, **T8a [1/2] BACKEND SELESAI** (migrasi `20261130000042_t8a_kalender_bulan_berjalan`, commit `d30fb61` + push SEBELUM diterapkan, tercatat → **42 migrasi**). Penanda "bulan berjalan" kini **eksplisit**: tabel baru `app_settings` (1 baris, `bulan_berjalan_month_id` = bulan 7) + RPC `set_bulan_berjalan` (Mudir/Admin, diaudit). `target_bulan_berjalan`/`target_info_konfirmasi` membaca penanda itu (hasil identik dengan semula: Rabiul Akhir = bulan 7). Kolom **`keterangan`** ditambah ke `month_domain_settings`; `simpan_hari_efektif` menerima keterangan; `kunci_bulan`/`buka_kunci_bulan` (Masul boleh kunci domain sendiri, hanya Mudir/Admin buka, semua diaudit) + hitungan "data belum lengkap"; `kalender_matriks` satu panggilan 39 baris. Trigger `catat_perubahan_setelan` mengaudit `app_settings`/`month_domain_settings` (check `change_log.aksi` diperluas ke `insert`). Keputusan kalender Mudir dicatat di HANDOVER 3.6 + SPEC. Uji baru `test_t8a_kalender.py` **49/49**; E2E `test_t7c3_e2e.py` **33/33**; seluruh uji lama tetap hijau; sidik jari **SAMA** (20 tabel, 16.505 baris). UI T8a [2/2] menyusul. Sebelumnya KOREKSI PRA-T8a SELESAI (dua target Wasilah Sirah Level 1A bulan 2–3 ternyata MASIH ADA dan cocok persis dengan laporan STATUS 2w butir 1c; klaim "tidak ada" pada PRA-T8a adalah keliru dan sudah dikoreksi; skrip `scripts/db/fixes/2026-11-30_pra_t8a_hapus_2_target_sirah.sql` dua ID eksplisit, commit `e33259c` + push SEBELUM dijalankan, idempoten, 2 delete tercatat di `change_log`; targets **365→363** = Al Qur'an 327, Wasilah 25 DUMMY, Ghayah 11; rincian STATUS 2y).
 Dokumen ini serah terima tetap. Sumber kebenaran status dan angka: `docs/STATUS.md`. Aturan bisnis: `docs/SPEC.md`.
 Jangan menulis rahasia (kata sandi, token, `DATABASE_URL` lengkap) atau data santri asli di sini.
 
@@ -44,7 +44,20 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ---
 
-## 2. Tahap yang sedang dikerjakan: PRA-T8a + KOREKSI SELESAI (hapus 10/10 target percobaan); berikutnya T8 (menunggu perintah Mudir)
+## 2. Tahap yang sedang dikerjakan: T8a [1/2] BACKEND SELESAI; berikutnya T8a [2/2] UI (kalender, Hari Efektif, kunci bulan)
+
+### T8a [1/2] BACKEND SELESAI (30 November 2026)
+
+- Migrasi `supabase/migrations/20261130000042_t8a_kalender_bulan_berjalan.sql`, **commit `d30fb61` + push SEBELUM diterapkan ke database**, tercatat di `schema_migrations` → **42 migrasi**. Tabel **20**, fungsi **75**, policy **57**.
+- **"Bulan berjalan" kini eksplisit** (keputusan Mudir): tabel baru `app_settings` (1 baris, `bulan_berjalan_month_id`, `updated_by`, `updated_at`) + RPC `set_bulan_berjalan(month_id)` (hanya Mudir/Admin, mengembalikan bulan berjalan + sebelumnya). Bukan lagi turunan `month_domain_settings`.
+- `target_bulan_berjalan` dan `target_info_konfirmasi` kini membaca penanda `app_settings` (bukan bulan terbesar yang punya HE). Hasil **identik dengan semula** (Rabiul Akhir = bulan 7) sehingga tidak ada perubahan perilaku gating.
+- **Kolom `keterangan`** ditambah ke `month_domain_settings` (HE kecil sah + alasan, mis. libur panjang). `simpan_hari_efektif` menerima `keterangan`.
+- **`kunci_bulan` / `buka_kunci_bulan`**: Masul boleh **mengunci** domainnya sendiri; **hanya Mudir/Admin bisa membuka** (diaudit). Keduanya mengembalikan `jumlah_belum_lengkap` = jumlah halaqah aktif di domain yang masih punya ≥1 anggota aktif tanpa baris kehadiran bulan+domain itu.
+- **`kalender_matriks`**: satu panggilan, 39 baris (bulan 0–12 × 3 domain), berisi HE, keterangan, status kunci, penanda `bulan_berjalan`, dan label tahun Hijriyah (bulan 1–3 = TA, 4–12 = TA+1, bulan 0 = "Data Awal (TA)"; diverifikasi cocok `hijri_months`: bulan 7 = Rabiul Akhir 1448 H).
+- **Audit**: trigger baru `catat_perubahan_setelan` mencatat `app_settings` + `month_domain_settings` ke `change_log`; check `change_log.aksi` diperluas ke `('insert','update','delete')` (INSERT setelan tercatat `aksi='insert'`, `nilai_lama='{}'`). Semua fungsi baru **tanpa EXECUTE untuk `anon`/`PUBLIC`**, hanya `authenticated` (diverifikasi + uji positif).
+- Keputusan kalender Mudir (bulan berjalan manual global, kunci per bulan/domain, bulan 0 tanpa HE, HE kecil sah + keterangan, label tahun, Wali ditunda) dicatat di **HANDOVER 3.6** dan **SPEC**.
+- Uji baru `scripts/qa/test_t8a_kalender.py` **49/49**. E2E `test_t7c3_e2e.py` **33/33**. Uji lama tetap hijau: `regression_execute` 8/8, `rls_matrix` 94/97+3 SKIP, `test_targets_t7` 34/34, `test_t7c_target_tujuan` 48/48, `test_t7c_simpan_gabungan` 19/19, `test_t7d_paket_alquran` 18/18. `typecheck` + `build` hijau. Sidik jari **SAMA** (baseline T8a pasca-migrasi: **16.505 baris, 20 tabel**).
+- **Catatan pemulihan:** satu uji E2E sempat dipaksa berhenti di tengah (`test_t7c3_e2e`), menyisakan 20 `progress_entries` + 6 `targets` pada halaqah uji "Level Dasar A" (wasilah). Dibersihkan, dan **3 target DUMMY seed** yang ikut tercecer oleh skrip pemulihan (bukan buatan E2E) **dikembalikan persis** dari catatan `change_log`; sidik jari kembali **SAMA**. Skrip pemulihan kasar itu tidak di-commit. E2E diulang bersih **33/33** + sidik jari SAMA.
 
 ### KOREKSI PRA-T8a selesai (30 November 2026)
 
@@ -135,13 +148,14 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ### Langkah berikutnya (berurutan)
 
+0. **T8a [1/2] BACKEND SELESAI** (30 November 2026): migrasi `000042` tercatat (42 total), uji `test_t8a_kalender.py` 49/49, E2E `test_t7c3_e2e.py` 33/33, seluruh uji lama hijau, sidik jari SAMA (20 tabel, 16.505 baris). **Langkah berikutnya: T8a [2/2] UI** — layar Admin/Mudir untuk kalender/Hari Efektif/keterangan/kunci bulan/penanda bulan berjalan.
 1. **T7d [1/2] BACKEND SELESAI** (29 November 2026): migrasi `000038` + `000039` tercatat (39 total), uji 18/18, sidik jari SAMA, `v_monthly_report` Al Qur'an identik. Tidak ada pertanyaan terbuka.
 2. **T7d [2/2] UI SELESAI** (29 November 2026): halaman `/target/alquran` satu baris per santri + notifikasi per paket; migrasi `000041` (kembalikan GRANT/REVOKE `target_paket_matriks`, tercatat → **41 total**); E2E `test_t7d_paket_ui_e2e.py` 11/11, `test_t7_target_ui.py` 37/37; seluruh rangkaian uji lama tetap hijau (t7d 18/18, targets_t7 34/34, t7c3_e2e 33/33, t7c3_form 4/4, t7c_simpan 19/19, t7c_kewajiban 13/13, t7c_target_tujuan 48/48, regression 8/8, rls 94/97+3 SKIP); sidik jari **SAMA**.
 3. **T8 LANGKAH 0 SELESAI (29 November 2026, perencanaan saja: tanpa kode, migrasi, atau perubahan data). Menunggu jawaban Mudir.** Rencana, temuan, dan pertanyaan di bawah.
 
 #### Rencana T8 (maks 25 baris; ukuran K=kecil, S=sedang, B=besar)
 
-1. **T8a Kalender + Hari Efektif + kunci bulan + "bulan berjalan" (S)**. Layar Admin/Mudir: isi HE per bulan per domain + **keterangan** (kolom baru), centang **kunci**, dan **tandai bulan berjalan eksplisit**. Alasan duluan: semua gating input/notifikasi/target bergantung pada "bulan berjalan" dan "lewat/terkunci". DB sudah ada: `month_domain_settings(effective_days, is_locked)`. Belum: kolom keterangan, penanda bulan berjalan, HE bulan 8-12 dan bulan 0.
+1. **T8a Kalender + Hari Efektif + kunci bulan + "bulan berjalan" (S) — [1/2] BACKEND SELESAI, [2/2] UI berikutnya**. Layar Admin/Mudir: isi HE per bulan per domain + **keterangan** (kolom baru), centang **kunci**, dan **tandai bulan berjalan eksplisit**. Backend selesai (migrasi `000042`): `app_settings` + `set_bulan_berjalan`, kolom `keterangan`, `kunci_bulan`/`buka_kunci_bulan`, `kalender_matriks`, audit `catat_perubahan_setelan`. Belum: **layar** (T8a [2/2]) dan pengisian HE bulan 8-12 + bulan 0 oleh Mudir lewat layar itu (bukan data dummy).
 2. **T8b Halaqah (B)**. Anggota + **pindah santri** (tanggal efektif), pengampu per mapel (hari/sesi), **masa berlaku mapel** + alur **usulan pengampu lalu penetapan Masul** ("berlaku mulai bulan X", riwayat tetap, satu halaqah pindah serentak), status **Tuntas**. Alasan: `halaqah_mapel_aktif` sumber tunggal input/target/laporan. DB sudah ada: `halaqah_members(joined_on, left_on)`, `halaqah_subjects(halaqah_id, subject_id)`, `halaqah_mapel_aktif(p_bulan)` (parameter sudah ada, masih diabaikan). Belum: kolom masa berlaku, tempat usulan/penetapan, layar.
 3. **T8c Santri + tahun ajaran (S)**. Kelola santri, pindah kelompok, tambah tahun ajaran `create_academic_year` (posisi lanjut), HE khusus santri (`attendance.effective_days_override`). DB sudah ada: RPC `create_academic_year`, kolom override (dipakai 24 santri baru). Belum: layar.
 4. **T8d Kurikulum (B)**. Bidang/buku/item (tambah/ubah/urut/nonaktif), `resequence_subject` (Wasilah/Ghayah) dan `reorder_items`, kolom `value` Al Qur'an, peringatan selisih lama + catat `change_log`. DB sudah ada: tabel + fungsi. Belum: layar.
@@ -253,15 +267,31 @@ Berlaku di atas 3.2.
 - Semantik hak akses **tidak berubah**: `can_manage(d)` hanya benar untuk role yang juga lolos `is_staff()`
   (mudir/admin/masul domain), dan SELECT tetap diatur policy `*_read`.
 
+### 3.6 Kalender, Hari Efektif, dan "bulan berjalan" (keputusan Mudir, 30 November 2026, migrasi `000042`)
+
+- **"Bulan berjalan" = penanda global eksplisit.** Satu untuk semua domain, ditetapkan **manual oleh Mudir/Admin**
+  lewat `set_bulan_berjalan`, **bukan** diturunkan dari `month_domain_settings`. Disimpan di tabel baru
+  `app_settings` (1 baris, `bulan_berjalan_month_id`). Nilai awal = **bulan 7 (Rabiul Akhir)**.
+- **Kunci bulan per bulan/domain.** Masul Al Qur'an/Wasilah/Ghayah boleh **mengunci** domainnya sendiri;
+  **hanya Mudir/Admin bisa membuka** (setiap buka kunci diaudit ke `change_log`). `kunci_bulan`/
+  `buka_kunci_bulan` mengembalikan hitungan **"data belum lengkap"** (halaqah aktif di domain yang masih punya
+  ≥1 anggota aktif tanpa baris kehadiran bulan+domain itu).
+- **Bulan 0 (Data Awal) tidak punya Hari Efektif.** HE hanya untuk bulan 1–12.
+- **HE kecil adalah SAH** + kolom **`keterangan`** untuk menjelaskan (mis. libur panjang). HE bulan 8–12
+  diisi **oleh Mudir lewat layar baru** (T8a [2/2]), **bukan data dummy**.
+- **Label tahun Hijriyah** di `kalender_matriks`: bulan 1–3 = TA, bulan 4–12 = TA+1, bulan 0 = "Data Awal (TA)".
+  Diverifikasi cocok `hijri_months` (bulan 7 = Rabiul Akhir 1448 H).
+- **Wali** (role) ditunda setelah T10. Repo tetap publik.
+
 ---
 
 ## 4. Status Supabase
 
 - Project `kusafa`, ref `vcmamapzkhzgikpsvcdo`, region `ap-southeast-1` (Singapore).
 - **`DATABASE_URL` = pooler Supabase** (host `*.pooler.supabase.com`, port `5432`, user berawalan `postgres`), bukan koneksi langsung. Kata sandi hanya di `.env.local`.
-- **37 migrasi** tercatat di `supabase_migrations.schema_migrations`; terakhir **`20261129000037_rls_select_performa`**. Berikutnya wajib nomor `20261130000038_...` (atau lebih baru) dan tidak boleh mengubah berkas lama.
-  - Inti: `000001`-`000009`. Hardening/T5c/T6: `000010`-`000020`. Target T7: `000021`-`000031`. T7c: `000032`-`000037`. Daftar lengkap: `docs/STATUS.md` bagian 3.
-- **19 tabel**, semuanya RLS aktif; **56 kebijakan** (7 policy tulis `for all` dipecah menjadi 21 policy `insert/update/delete` oleh `000037`: 42 − 7 + 21 = 56); **59 fungsi** public; **4 view**. (8 fungsi baru T7c [2/3]: `halaqah_mapel_aktif`, `bulan_berikutnya`, `mapel_butir_terakhir`, `mapel_tuntas`, `halaqah_tanpa_mapel`, `halaqah_status_tuntas`, `wasilah_target_bulan_depan`, `wasilah_simpan_gabungan`. Tambah `target_belum_domain` di `000036` untuk notifikasi [3c].)
+- **42 migrasi** tercatat di `supabase_migrations.schema_migrations`; terakhir **`20261130000042_t8a_kalender_bulan_berjalan`**. Berikutnya wajib nomor `20261201000043_...` (atau lebih baru) dan tidak boleh mengubah berkas lama.
+  - Inti: `000001`-`000009`. Hardening/T5c/T6: `000010`-`000020`. Target T7: `000021`-`000031`. T7c: `000032`-`000037`. T7d: `000038`-`000041`. T8a: `000042`. Daftar lengkap: `docs/STATUS.md` bagian 3.
+- **20 tabel**, semuanya RLS aktif; **57 kebijakan**; **75 fungsi** public; **4 view**. (T8a `000042` menambah tabel `app_settings` + fungsi `set_bulan_berjalan`/`kunci_bulan`/`buka_kunci_bulan`/`kalender_matriks` + trigger `catat_perubahan_setelan`.)
 - `targets` hanya punya policy SELECT (staf); tulis lewat RPC. Seluruh fungsi target & `wasilah_*` **tanpa `EXECUTE` untuk `anon` maupun `PUBLIC`** (diverifikasi 27 Nov 2026: 23 fungsi target/wasilah semuanya `anon=False`, `public=False`); RPC target & simpan gabungan hanya `authenticated` (dijaga `regression_execute.py`). Jalur simpan lama `wasilah_input_save` kini **melempar galat** (ditutup `000036`).
 - `change_log` hanya SELECT untuk Mudir/Admin, append-only.
 - **Seed dummy 1447 sudah dimuat** dan **destruktif (TRUNCATE)**. Jangan jalankan ulang tanpa perintah Mudir.
@@ -289,6 +319,7 @@ Berlaku di atas 3.2.
 12. **Smoke produksi** — **DITUTUP 27 Nov 2026**, terakhir setelah deploy form T7c [3/3] (commit `8275103`): smoke baca-saja **42/42 PASS**.
 13. **ASUMSI kewajiban target [2/3] — SELESAI DIKONFIRMASI (keputusan Mudir 27 November 2026 = keputusan ⓐ).** Target bulan depan **wajib hanya untuk mapel yang capaiannya sedang disimpan**; tidak wajib bila untuk mapel itu di bulan berikutnya **sudah ada target hidup** (`diajukan`/`disetujui`) atau mapel sudah **tuntas**; koreksi capaian tidak memaksa mengisi ulang target. Diimplementasikan di `wasilah_simpan_gabungan` (migrasi `000036`) dan diuji `test_t7c_form_e2e.py`. Mapel lain yang belum punya target dilaporkan lewat notifikasi "belum punya target" ([3c]).
 14. **Temuan 25-vs-24 — DITUTUP 29 November 2026.** Bukan kejanggalan data: (a) uji melewatkan pemilihan bulan karena `count()` dicek sebelum React me-mount (kotak memakai bulan default 7 → menghitung bulan 8 = 25, cermin bulan 6 → 24); (b) RPC bulan 6 kena `57014 statement timeout` (policy RLS lambat). Keduanya diperbaiki; E2E **33/33**, sidik jari SAMA, smoke produksi **42/42**. Semantik `target_belum_domain` sudah sesuai keputusan Mudir (target hidup bulan depan tidak dihitung "belum").
+15. **KONFLIK SPEC bagian 3 vs keputusan kalender T8a (menunggu konfirmasi Mudir).** Tabel hak akses di `SPEC.md` bagian 3 menulis baris *"Hari Efektif, kunci bulan, pengguna: Ya (Mudir/Admin) | Tidak (Masul)"* — artinya **Masul tidak boleh** mengisi Hari Efektif maupun mengunci bulan. Keputusan kalender T8a (HANDOVER 3.6) sebaliknya: **Masul boleh mengisi HE dan mengunci domainnya sendiri**; hanya **membuka kunci** yang eksklusif Mudir/Admin. Implementasi mengikuti keputusan T8a (yang lebih baru). **SPEC bagian 3 sengaja TIDAK diubah** karena aturan AGENTS.md melarang mengubah keputusan final tanpa persetujuan. **Pertanyaan:** konfirmasi bahwa baris tabel SPEC bagian 3 itu boleh diperbarui mengikuti keputusan T8a (Masul boleh HE + kunci domain sendiri), atau keputusan T8a perlu ditinjau.
 
 ---
 

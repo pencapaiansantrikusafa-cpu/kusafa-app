@@ -284,6 +284,33 @@ Memperbaiki §5d untuk domain Wasilah/Ghayah. Al Qur'an **tidak berubah** (jumla
   - **Kewajiban target (keputusan Mudir 27 Nov = keputusan ⓐ, sebelumnya asumsi §5.13):** wajib hanya untuk mapel yang **capaiannya sedang disimpan**; tidak wajib bila mapel sudah **tuntas** atau sudah punya **target hidup** bulan berikutnya; koreksi capaian tidak memaksa mengisi ulang target. Mapel lain yang belum punya target dilaporkan lewat notifikasi "belum punya target" (`target_belum_domain`, [3c]).
   - **Tampilan (T7c [3b]):** tab `/target` Wasilah/Ghayah = **satu baris per halaqah** (kolom = mapel aktif bulan itu, berisi label butir target) + tombol "Setujui semua target halaqah ini" (`setujui_target_halaqah`, Masul domain/Mudir/Admin); tolak beralasan wajib; **bulan terkunci/lewat hanya Mudir/Admin + dialog konfirmasi eksplisit**; Ubah = baris baru berlaku mulai bulan X. Tabel Capaian menampilkan `target_label` + "Tercapai"/"Kurang N butir"/"–" (angka dari `v_monthly_report`, tidak dihitung React).
 
+## 5f. Kalender, "bulan berjalan", Hari Efektif, dan kunci bulan (T8a, keputusan Mudir 30 November 2026)
+
+Implementasi: migrasi `20261130000042`. Bagian ini adalah **keputusan kalender terbaru** dan menerangkan
+hak akses kalender secara rinci. Bila ada perbedaan redaksi dengan baris ringkas di **bagian 3**
+("Hari Efektif, kunci bulan, pengguna"), **bagian 5f ini yang berlaku**; pembaharuan baris bagian 3
+menunggu konfirmasi Mudir (lihat HANDOVER 5 butir 15).
+
+- **"Bulan berjalan" = penanda global eksplisit**, satu untuk semua domain, ditetapkan **manual oleh
+  Mudir/Admin** lewat `set_bulan_berjalan(month_id)`, **bukan** diturunkan dari `month_domain_settings`.
+  Disimpan di tabel `app_settings` (1 baris). Nilai awal = bulan 7 (Rabiul Akhir).
+- **Hari Efektif (HE) per bulan per domain** di `month_domain_settings(effective_days)` + kolom
+  **`keterangan`** untuk menjelaskan HE kecil yang sah (mis. libur panjang). **Bulan 0 (Data Awal) tidak
+  punya HE.** HE bulan 8–12 diisi Mudir **lewat layar baru** (T8a [2/2]), bukan data dummy.
+- **Kunci bulan per bulan/domain** (`is_locked`):
+  - Masul Al Quran / Masul Wasilah / Masul Ghayah boleh **mengunci domainnya sendiri** (`kunci_bulan`).
+  - **Hanya Mudir/Admin yang bisa membuka kunci** (`buka_kunci_bulan`); setiap buka kunci **diaudit** ke
+    `change_log`.
+  - `kunci_bulan`/`buka_kunci_bulan` mengembalikan **jumlah "data belum lengkap"** = halaqah aktif di domain
+    yang masih punya ≥1 anggota aktif tanpa baris kehadiran untuk bulan+domain itu.
+- **`kalender_matriks()`** = satu panggilan, 39 baris (bulan 0–12 × 3 domain): HE, keterangan, status kunci,
+  penanda `bulan_berjalan`, dan **label tahun Hijriyah**: bulan 1–3 = TA, bulan 4–12 = TA+1, bulan 0 =
+  "Data Awal (TA)" (diverifikasi cocok `hijri_months`: bulan 7 = Rabiul Akhir 1448 H).
+- **Audit:** trigger `catat_perubahan_setelan` mencatat perubahan `app_settings` dan `month_domain_settings`
+  ke `change_log` (`aksi` = `insert`/`update`/`delete`). Semua fungsi kalender baru hanya untuk
+  `authenticated` (tanpa EXECUTE `anon`/`PUBLIC`).
+- **Wali** (role) ditunda setelah T10.
+
 ## 6. Alur kerja
 - Input bulanan: Admin isi Hari Efektif > pengampu isi capaian, kehadiran, catatan > sistem menghitung > Admin/Mudir mengunci bulan.
 - Target: pengampu mengajukan > Masul Al Quran / Masul Wasilah / Masul Ghayah (sesuai domain), Mudir, atau Admin menyetujui.

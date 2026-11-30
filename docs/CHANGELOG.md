@@ -5,6 +5,38 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 30 November 2026 - T8a [1/2] BACKEND: kalender, "bulan berjalan" eksplisit, Hari Efektif + keterangan, kunci bulan
+
+- **Migrasi `20261130000042_t8a_kalender_bulan_berjalan`** (commit `d30fb61` + push **sebelum** diterapkan).
+- **"Bulan berjalan" jadi penanda eksplisit** (keputusan Mudir): tabel baru `app_settings` (1 baris,
+  `bulan_berjalan_month_id` = bulan 7) + RPC `set_bulan_berjalan` (Mudir/Admin). `target_bulan_berjalan` dan
+  `target_info_konfirmasi` kini membaca penanda ini, bukan "bulan terbesar yang punya HE"; hasil identik.
+- **Kolom `keterangan`** di `month_domain_settings`; `simpan_hari_efektif` menerimanya (HE kecil sah + alasan).
+- **`kunci_bulan` / `buka_kunci_bulan`**: Masul boleh kunci domain sendiri, hanya Mudir/Admin buka (diaudit);
+  mengembalikan hitungan "data belum lengkap".
+- **`kalender_matriks`**: satu panggilan 39 baris (bulan 0–12 × 3 domain) = HE, keterangan, status kunci,
+  penanda bulan berjalan, label tahun (1–3 = TA, 4–12 = TA+1, bulan 0 = "Data Awal (TA)").
+- **Audit**: trigger `catat_perubahan_setelan` mencatat `app_settings` + `month_domain_settings`; check
+  `change_log.aksi` diperluas ke `insert`. Semua fungsi baru hanya `authenticated`.
+- **Uji**: baru `test_t8a_kalender.py` **49/49**; E2E `test_t7c3_e2e.py` **33/33**; uji lama hijau
+  (regression 8/8, rls 94/97+3 SKIP, targets_t7 34/34, t7c_target_tujuan 48/48, t7c_simpan 19/19, t7d 18/18);
+  sidik jari **SAMA**. UI **T8a [2/2]** menyusul.
+
+## 30 November 2026 - PRA-T8a + koreksi: bersihkan 10 target percobaan (izin Mudir)
+
+- Skrip `scripts/db/fixes/2026-11-30_pra_t8a_hapus_8_target_percobaan.sql` (8 baris) + koreksi
+  `2026-11-30_pra_t8a_hapus_2_target_sirah.sql` (2 target Sirah Level 1A bulan 2–3 yang ternyata masih ada,
+  cocok STATUS 2w butir 1c). Keduanya di-commit + push **sebelum** dijalankan, idempoten; 10 delete tercatat.
+- `targets` 373→**363** (Al Qur'an 327, Wasilah 25 DUMMY, Ghayah 11).
+
+## 30 November 2026 - T7f: selidiki 6 kegagalan uji pra-ada
+
+- **24 baris wasilah sisa** terpulihkan (tercatat `change_log`). **HTTP 400 simpan gabungan Masul = penolakan
+  SAH**, bukan bug (tanpa migrasi). Uji E2E dibuat **tahan DB tidak bersih**: `test_t6b_e2e.py` **16/16**,
+  `test_t6d2_e2e_masul.py` **18/18**, `test_t7c3_e2e.py` **33/33**; sidik jari **SAMA**.
+
+---
+
 ## 30 November 2026 - T7e: penyempurnaan tampilan kecil (urutan header, judul Input dinamis, kotak "data belum lengkap" accordion)
 
 - **Urutan header** setiap halaman bertab: **tab domain → judul → teks pengantar → kotak "data belum lengkap"**.

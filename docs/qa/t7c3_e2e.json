@@ -1,19 +1,19 @@
 {
-  "marker": "UJI-T7C3-20261130-125040",
+  "marker": "UJI-T7C3-20261130-162336",
   "lulus": 33,
   "gagal": [],
   "rincian": [
     {
       "uji": "1. Halaman Input siap: median 5 putaran < 1,5 detik",
       "ok": true,
-      "median": 0.873,
-      "maks": 0.874,
+      "median": 0.865,
+      "maks": 0.872,
       "sampel": [
-        0.874,
-        0.869,
-        0.869,
-        0.874,
-        0.873
+        0.872,
+        0.864,
+        0.865,
+        0.867,
+        0.863
       ]
     },
     {
@@ -129,7 +129,7 @@
     {
       "uji": "9. Masul Ghayah dialihkan dari /target/wasilah",
       "ok": true,
-      "url": "http://localhost:4173/target/ghayah"
+      "url": "http://127.0.0.1:5199/target/ghayah"
     },
     {
       "uji": "10a. Level 6 di Input: 'Tuntas, belum ada pelajaran lanjutan'",
@@ -146,26 +146,26 @@
     {
       "uji": "11. 1280 px: tab aktif Ilmu Wasilah + URL + tanpa geser samping",
       "ok": true,
-      "url": "http://localhost:4173/target/wasilah",
+      "url": "http://127.0.0.1:5199/target/wasilah",
       "tab": "Ilmu Wasilah",
       "tanpa_geser": true
     },
     {
       "uji": "12. 1280 px: Capaian Wasilah tanpa geser samping",
       "ok": true,
-      "url": "http://localhost:4173/capaian/wasilah"
+      "url": "http://127.0.0.1:5199/capaian/wasilah"
     },
     {
       "uji": "11. 360 px: tab aktif Ilmu Wasilah + URL + tanpa geser samping",
       "ok": true,
-      "url": "http://localhost:4173/target/wasilah",
+      "url": "http://127.0.0.1:5199/target/wasilah",
       "tab": "Ilmu Wasilah",
       "tanpa_geser": true
     },
     {
       "uji": "12. 360 px: Capaian Wasilah tanpa geser samping",
       "ok": true,
-      "url": "http://localhost:4173/capaian/wasilah"
+      "url": "http://127.0.0.1:5199/capaian/wasilah"
     },
     {
       "uji": "13a. Kondisi uji notifikasi: 1 target diajukan terbaca dari database",
@@ -237,19 +237,19 @@
       "uji": "13e. Mudarris/ah tidak melihat notifikasi target Wasilah",
       "ok": true,
       "ada_kotak": false,
-      "url": "http://localhost:4173/input/wasilah"
+      "url": "http://127.0.0.1:5199/input/wasilah"
     },
     {
       "uji": "13f. Masul Al Quran tidak melihat notifikasi target Wasilah",
       "ok": true,
       "ada_kotak": false,
-      "url": "http://localhost:4173/input/alquran"
+      "url": "http://127.0.0.1:5199/input/alquran"
     },
     {
       "uji": "13g. Musyrif/ah tidak melihat notifikasi target Wasilah",
       "ok": true,
       "ada_kotak": false,
-      "url": "http://localhost:4173/input/alquran"
+      "url": "http://127.0.0.1:5199/input/alquran"
     },
     {
       "uji": "13h. Masul Wasilah: 'Tuntas, menunggu keputusan Masul' tampil untuk mapel tuntas",
@@ -283,16 +283,16 @@
         {
           "tabel": "change_log",
           "sebelum": {
-            "baris": 3679,
-            "maks_id": 5078,
-            "checksum_sampai_maks": "f131cef2cde377666a1b5bba2b4909c1"
+            "baris": 3881,
+            "maks_id": 5414,
+            "checksum_sampai_maks": "6f2137189564a58abdc2c086de8d4142"
           },
           "sesudah": {
-            "baris": 3739,
-            "maks_id": 5141,
-            "checksum_sampai_maks": "e4bc58666a0c102a9fd24b6d72baada8"
+            "baris": 3943,
+            "maks_id": 5480,
+            "checksum_sampai_maks": "7d759127d3124c81ba4739ab6753b1fb"
           },
-          "selisih_baris": 60,
+          "selisih_baris": 62,
           "baris_lama_utuh": false
         }
       ]

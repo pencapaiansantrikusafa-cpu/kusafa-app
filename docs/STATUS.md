@@ -1,6 +1,6 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **30 November 2026** (KOREKSI PRA-T8a **SELESAI**: dua target Wasilah Sirah Level 1A bulan 2–3 ternyata masih ada dan cocok persis dengan laporan STATUS 2w butir 1c, akun dummy `Ust. Masul Wasilah`, 29 Nov; dihapus lewat skrip idempoten khusus dua ID, di-commit + push sebelum dijalankan, tercatat 2 delete di `change_log`. Total `targets` kini **363**: Al Qur'an **327**, Wasilah **25 DUMMY**, Ghayah **11**; baseline baru `t8a_awal` **16.504 baris, 19 tabel**. Rincian bagian 2y. Sebelumnya PRA-T8a menghapus 8 dari 10 target dan keliru menyatakan 2 Sirah tidak ditemukan, kini dikoreksi.) Sebelumnya: T7f **SELESAI**: selidiki 6 kegagalan uji pra-ada — 24 baris wasilah sisa + 10 target sisa dipulihkan/dicatat, HTTP 400 simpan gabungan Masul = penolakan SAH bukan bug, uji E2E dibuat tahan DB tidak bersih; `test_t6b_e2e.py` **16/16**, `test_t6d2_e2e_masul.py` **18/18**, `test_t7c3_e2e.py` **33/33**, sidik jari **SAMA** — rincian bagian 2w). Sebelumnya: T7e **SELESAI**: penyempurnaan tampilan kecil — tab di atas judul, judul Input dinamis per domain, teks UI usang diperbaiki, kotak "data belum lengkap" jadi accordion tertutup dengan lencana berwarna; E2E `test_t7e_ui.py` **35/35**, rangkaian lama hijau, sidik jari **SAMA** — rincian bagian 2v. Sebelumnya: 29 November 2026 (T7d **[2/2] UI selesai**: halaman `/target/alquran` SATU baris per santri + notifikasi per paket; E2E `test_t7d_paket_ui_e2e.py` **11/11**, `test_t7_target_ui.py` **37/37**, sidik jari **SAMA**. Sebelumnya T7d **[1/2] BACKEND selesai**: kolom `targets.pengajuan_id` + RPC paket + matriks baca; uji `test_t7d_paket_alquran.py` **18/18 LULUS**). Sebelumnya: T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP. Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
+**Sumber kebenaran status.** Diperbarui: **30 November 2026** (T8a **[1/2] BACKEND SELESAI**: migrasi `20261130000042_t8a_kalender_bulan_berjalan`, commit `d30fb61` + push sebelum diterapkan, tercatat **42 migrasi**; penanda "bulan berjalan" kini **eksplisit** lewat tabel baru `app_settings` + `set_bulan_berjalan`; `target_bulan_berjalan`/`target_info_konfirmasi` membaca penanda itu dengan hasil identik; kolom **`keterangan`** + `kunci_bulan`/`buka_kunci_bulan` + `kalender_matriks` + audit `catat_perubahan_setelan`; uji baru `test_t8a_kalender.py` **49/49**, E2E `test_t7c3_e2e.py` **33/33**, uji lama hijau, sidik jari **SAMA**, 20 tabel; rincian bagian 2z. Sebelumnya KOREKSI PRA-T8a **SELESAI**: dua target Wasilah Sirah Level 1A bulan 2–3 ternyata masih ada dan cocok persis dengan laporan STATUS 2w butir 1c, akun dummy `Ust. Masul Wasilah`, 29 Nov; dihapus lewat skrip idempoten khusus dua ID, di-commit + push sebelum dijalankan, tercatat 2 delete di `change_log`. Total `targets` kini **363**: Al Qur'an **327**, Wasilah **25 DUMMY**, Ghayah **11**. Rincian bagian 2y.) Sebelumnya: T7f **SELESAI**: selidiki 6 kegagalan uji pra-ada — 24 baris wasilah sisa + 10 target sisa dipulihkan/dicatat, HTTP 400 simpan gabungan Masul = penolakan SAH bukan bug, uji E2E dibuat tahan DB tidak bersih; `test_t6b_e2e.py` **16/16**, `test_t6d2_e2e_masul.py` **18/18**, `test_t7c3_e2e.py` **33/33**, sidik jari **SAMA** — rincian bagian 2w). Sebelumnya: T7e **SELESAI**: penyempurnaan tampilan kecil — tab di atas judul, judul Input dinamis per domain, teks UI usang diperbaiki, kotak "data belum lengkap" jadi accordion tertutup dengan lencana berwarna; E2E `test_t7e_ui.py` **35/35**, rangkaian lama hijau, sidik jari **SAMA** — rincian bagian 2v. Sebelumnya: 29 November 2026 (T7d **[2/2] UI selesai**: halaman `/target/alquran` SATU baris per santri + notifikasi per paket; E2E `test_t7d_paket_ui_e2e.py` **11/11**, `test_t7_target_ui.py` **37/37**, sidik jari **SAMA**. Sebelumnya T7d **[1/2] BACKEND selesai**: kolom `targets.pengajuan_id` + RPC paket + matriks baca; uji `test_t7d_paket_alquran.py` **18/18 LULUS**). Sebelumnya: T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP. Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
 Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`.
 
 | | |
@@ -10,7 +10,7 @@ Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`
 | Commit terakhir | lihat `git log -1` (dokumen ini ikut di-commit) |
 | Keadaan Git saat pembaruan | bersih, sinkron `origin/main` setelah commit dokumentasi |
 | Situs produksi | `https://kusafa-app.vercel.app` |
-| Migrasi terakhir | `20261129000039_targets_paket_matriks_baca.sql` (tercatat di `schema_migrations`; berikutnya `20261130000040_...` atau tanggal berjalan) |
+| Migrasi terakhir | `20261130000042_t8a_kalender_bulan_berjalan.sql` (tercatat di `schema_migrations` → **42 migrasi**; berikutnya `20261201000043_...` atau tanggal berjalan) |
 
 ### Hasil uji terakhir (T7f, 30 November 2026)
 
@@ -124,7 +124,7 @@ Urutan tugas mengikuti `prompts/OPENCODE.md` dan **tidak boleh diubah**.
 | **T7c [3b]** | **UI tab `/target` + tabel Capaian**: satu baris per halaqah, kolom = mapel aktif bulan itu (label butir target), tombol **"Setujui semua target halaqah ini"** (`setujui_target_halaqah`, Masul domain/Mudir/Admin), tolak beralasan wajib, bulan terkunci/lewat hanya Mudir/Admin + dialog konfirmasi, `FormTarget` Ubah memakai `DropdownCari`; tabel Capaian menampilkan `target_label` + "Tercapai"/"Kurang N butir"/"–"; HP 360 px kartu per halaqah tanpa geser samping | **SELESAI** | `TabelTargetHalaqah.tsx` (baru), `TargetDomainPage.tsx`, `TabelWasilah.tsx`, `TabelCapaian.tsx`, `laporan.ts`, `target.ts`, `FormTarget.tsx`, `test_t7c3_e2e.py` 24/24 (sidik jari SAMA) | **[3c] belum** (notifikasi `target_belum_domain`, tangkapan layar tambahan). Ambang halaman Input: median 5 putaran **1,382 s** (maks 2,394 s) → tidak perlu optimasi |
 | **T7c [3c]** | **Notifikasi "belum punya target" per role** + E2E penuh + tangkapan layar | **SELESAI** | `KotakBelumLengkap.tsx` (`target_belum_domain`), migrasi `000036` + `000037` (performa RLS); `test_t7c3_e2e.py` 13a-13i + perbaikan `buka_target_wasilah` (`wait_for_selector`) + `serve_dist.py` (threaded); tangkapan `docs/qa/t7c3/*notif*.png` (desktop+HP) | **Dua penyebab temuan 25-vs-24 DIPERBAIKI** (lihat 2s): (1) uji — `buka_target_wasilah` melewatkan pemilihan bulan karena `count()` dicek sebelum React me-mount (kini `wait_for_selector`); (2) database — RPC bulan 6 kena `57014 statement timeout` (policy RLS `for all` + `is_staff()` per baris) → migrasi `000037` (RPC 3,56 s → 0,11 s). E2E penuh **33/33 LULUS**, sidik jari SAMA, smoke produksi **42/42**. **Tidak ada pertanyaan terbuka**: semantik `target_belum_domain` sudah benar (mapel yang untuk bulan depan SUDAH punya target hidup `diajukan`/`disetujui` TIDAK dihitung "belum") |
 | **PRA-T8a** | **Bersihkan targets percobaan sisa uji (izin khusus Mudir)** | **SELESAI 10/10 ditemukan & dihapus** (lihat 2x + 2y) | Skrip `scripts/db/fixes/2026-11-30_pra_t8a_hapus_8_target_percobaan.sql` (8 baris) + koreksi `2026-11-30_pra_t8a_hapus_2_target_sirah.sql` (2 baris Sirah), keduanya di-commit lebih dulu; 10 delete tercatat di `change_log`; `targets` 373→**363** (Al Qur'an 333→327, Wasilah 29→25, Ghayah 11) | Dua baris Wasilah Sirah Level 1A bulan 2–3 sebelumnya dilaporkan "tidak ditemukan" (keliru); dikoreksi. Baseline T8a **16.504 baris, 19 tabel** (`/tmp/t8a_awal.json`). Tidak ada uji tambahan |
-| **T8** | Kurikulum, halaqah, santri, kalender, Hari Efektif & kunci bulan | **BELUM** | Rute `/kurikulum`, `/halaqah`, `/pengaturan` memakai `PlaceholderPage` | Hari Efektif saat ini hanya bisa diisi lewat SQL/dashboard || **T9** | Pengujian & QA | **SEBAGIAN** | Panggung otomatis luas: `tests/` 14 uji, `scripts/qa/` ± 20 rangkaian (DB, E2E, RLS, banding Excel, sidik jari) | Masih ada 8 sel RLS SKIP dan belum ada proyek QA terpisah |
+| **T8** | Kurikulum, halaqah, santri, kalender, Hari Efektif & kunci bulan | **SEBAGIAN — T8a [1/2] BACKEND SELESAI** | Migrasi `000042` (bulan berjalan eksplisit `app_settings`, kolom `keterangan`, `kunci_bulan`/`buka_kunci_bulan`, `kalender_matriks`, audit); uji `test_t8a_kalender.py` 49/49. Rute `/kurikulum`, `/halaqah`, `/pengaturan` masih `PlaceholderPage` | Berikutnya T8a [2/2] UI (layar kalender/HE/kunci/bulan berjalan + isi HE bulan 8–12). Konflik SPEC bagian 3 soal hak Masul menunggu konfirmasi Mudir || **T9** | Pengujian & QA | **SEBAGIAN** | Panggung otomatis luas: `tests/` 14 uji, `scripts/qa/` ± 20 rangkaian (DB, E2E, RLS, banding Excel, sidik jari) | Masih ada 8 sel RLS SKIP dan belum ada proyek QA terpisah |
 | **T10** | Deploy akhir (hapus data dummy, repo privat) | **BELUM** | - | Repo masih publik, data dummy masih ada |
 
 Catatan kejujuran status:
@@ -784,7 +784,7 @@ mulai target ("berlaku dari Data Awal") dan tidak menghasilkan `target_monthly` 
 Project `kusafa`, ref `vcmamapzkhzgikpsvcdo`, region `ap-southeast-1` (Singapore).
 
 ### Migrasi
-32 berkas migrasi, **ketigapuluh duanya tercatat sudah dijalankan** di `supabase_migrations.schema_migrations`:
+42 berkas migrasi, **keempatpuluh duanya tercatat sudah dijalankan** di `supabase_migrations.schema_migrations`:
 
 | Versi | Nama |
 |---|---|
@@ -820,6 +820,16 @@ Project `kusafa`, ref `vcmamapzkhzgikpsvcdo`, region `ap-southeast-1` (Singapore
 | 20261126000030 | targets_massal_xor_fix (T7a - massal per santri) |
 | 20261126000031 | targets_audit_semantics (T7a - jejak pengubah) |
 | 20261126000032 | targets_tujuan_akhir (T7c - butir tujuan akhir Wasilah/Ghayah, constraint, unique index, REVOKE PUBLIC/anon) |
+| 20261127000033 | halaqah_mapel_aktif (T7c [2/3] - mapel aktif halaqah per bulan) |
+| 20261127000034 | wasilah_simpan_gabungan (T7c [2/3] - simpan capaian + target bulan depan) |
+| 20261127000035 | v_monthly_report_tujuan_akhir (T7c [2/3] - laporan Wasilah/Ghayah = butir/posisi target) |
+| 20261128000036 | kewajiban_target_gabungan (T7c [2/3] - keputusan ⓐ + tutup jalur simpan lama) |
+| 20261129000037 | rls_select_performa (pecah policy tulis jadi insert/update/delete + subselect baca) |
+| 20261129000038 | targets_paket_alquran (T7d [1/2] - pengajuan_id + RPC paket) |
+| 20261129000039 | targets_paket_matriks_baca (T7d [1/2] - matriks baca per santri) |
+| 20261129000040 | targets_paket_ui_baca (T7d [2/2] - data UI paket) |
+| 20261129000041 | targets_paket_matriks_grants (T7d [2/2] - kembalikan GRANT/REVOKE target_paket_matriks) |
+| 20261130000042 | t8a_kalender_bulan_berjalan (T8a [1/2] - app_settings + set_bulan_berjalan, kolom keterangan, kunci_bulan/buka_kunci_bulan, kalender_matriks, audit catat_perubahan_setelan) |
 
 Migrasi berikutnya wajib memakai nomor `20261126000033_...` dan **tidak boleh** mengubah berkas lama.
 
@@ -1533,3 +1543,45 @@ jendela waktu 30 Nov 05:00-06:00 UTC), di-commit lebih dulu, lalu sidik jari kem
   `docs/qa/t7c3_e2e.json` (33/33); sidik jari `SAMA` sebelum/sesudah setiap rangkaian.
 - **Langkah berikutnya**: T7f selesai. PRA-T8a **sudah dilakukan terpisah**: 8/10 target ditemukan, dengan 8 dihapus atas izin Mudir (lihat STATUS 2x); dua target Sirah bulan 2–3 tidak ditemukan dan menjadi temuan terbuka. Jangan mulai T8 sampai ada perintah Mudir; langkah pertama setelah izin T8 ialah keputusan atas temuan Sirah dan rencana T8a.
 - **DB QA terpisah**: keputusan Mudir masih terbuka (usulan 3).
+
+## 2z. T8a [1/2] BACKEND - kalender, "bulan berjalan" eksplisit, Hari Efektif + keterangan, kunci bulan (30 November 2026)
+
+### Apa yang berubah (migrasi `20261130000042`, commit `d30fb61`)
+
+- **"Bulan berjalan" jadi penanda eksplisit.** Tabel baru `app_settings` (1 baris: `bulan_berjalan_month_id`,
+  `updated_by`, `updated_at`) + RPC `set_bulan_berjalan(month_id)` (hanya Mudir/Admin). Nilai awal = bulan 7
+  (Rabiul Akhir). `target_bulan_berjalan` dan `target_info_konfirmasi` kini membaca penanda ini, bukan
+  "bulan terbesar yang punya HE". Hasil identik dengan semula, jadi gating input/notifikasi/target tidak berubah.
+- **Kolom `keterangan`** di `month_domain_settings`; `simpan_hari_efektif` menerimanya. HE kecil sah + alasan.
+- **`kunci_bulan(month, domain)` / `buka_kunci_bulan(month, domain)`**: Masul boleh kunci domain sendiri;
+  hanya Mudir/Admin boleh buka (diaudit); keduanya mengembalikan `jumlah_belum_lengkap`.
+- **`kalender_matriks()`**: satu panggilan 39 baris (bulan 0–12 × 3 domain) = HE, keterangan, status kunci,
+  penanda `bulan_berjalan`, label tahun (1–3 = TA, 4–12 = TA+1, bulan 0 = "Data Awal (TA)").
+- **Audit**: trigger `catat_perubahan_setelan` mencatat `app_settings` + `month_domain_settings`; check
+  `change_log.aksi` diperluas ke `('insert','update','delete')`. Semua fungsi baru hanya `authenticated`.
+
+### Uji dan verifikasi
+
+- Uji baru `scripts/qa/test_t8a_kalender.py`: **49/49 LULUS** (transaksi ROLLBACK; termasuk uji positif
+  `authenticated` punya EXECUTE, dan `anon`/`PUBLIC` tidak).
+- Uji lama tetap hijau: `regression_execute` 8/8, `rls_matrix` 94 OK / 3 SKIP / 0 GAGAL, `test_targets_t7`
+  34/34, `test_t7c_target_tujuan` 48/48, `test_t7c_simpan_gabungan` 19/19, `test_t7d_paket_alquran` 18/18,
+  E2E `test_t7c3_e2e` **33/33**. `typecheck` + `build` hijau.
+- Audit logging diverifikasi terisolasi (ROLLBACK): `set_bulan_berjalan` mencatat `app_settings/update`;
+  `kunci_bulan`/`buka_kunci_bulan` mencatat `month_domain_settings/update`.
+- Sidik jari **SAMA**; baseline T8a pasca-migrasi **16.505 baris, 20 tabel**.
+- **Pemulihan:** satu E2E dipaksa berhenti di tengah menyisakan 20 `progress_entries` + 6 `targets` pada
+  halaqah uji; dibersihkan, dan **3 target DUMMY seed** yang ikut tercecer dikembalikan persis dari
+  `change_log`. E2E diulang bersih **33/33**, sidik jari SAMA.
+
+### Keputusan Mudir yang diikuti (rincian HANDOVER 3.6)
+
+Bulan berjalan manual global eksplisit; kunci per bulan/domain (Masul kunci domain sendiri, hanya Mudir/Admin
+buka); bulan 0 tanpa HE; HE kecil sah + keterangan; HE bulan 8–12 diisi Mudir lewat layar baru (bukan dummy);
+label tahun 1–3 = TA, 4–12 = TA+1, bulan 0 = "Data Awal (TA)"; Wali ditunda setelah T10.
+
+### Yang belum (T8a [2/2] UI)
+
+- Layar Admin/Mudir untuk kalender: isi HE + keterangan per bulan per domain, centang kunci, tandai bulan
+  berjalan, dan pengisian HE bulan 8–12. Frontend **belum disentuh** di sub-tugas ini.
+- **Konflik SPEC bagian 3** soal hak Masul atas HE/kunci bulan — menunggu konfirmasi Mudir (HANDOVER 5 butir 15).
