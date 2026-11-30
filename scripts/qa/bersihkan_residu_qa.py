@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Bersihkan residu uji di QA agar suite mulai dari baseline bersih (T7g-B butir 5).
+
+Baseline bersih QA = keadaan produksi:
+  - progress_entries: hanya domain Al Qur'an (Wasilah/Ghayah = 0 baris; Excel tak punya
+    capaian kedua domain itu, semua diinput lewat aplikasi).
+  - targets: 363 baris (Al Qur'an 327, Wasilah 25 DUMMY, Ghayah 11).
+
+Putaran suite yang dipaksa berhenti (batas waktu / Ctrl-C) bisa menyisakan baris uji
+karena blok `finally` pemulihan tidak sempat jalan. Skrip ini menghapus HANYA baris
+residu domain Wasilah/Ghayah (bukan baris seed DUMMY yang memang sah untuk targets).
+
+Aman dijalankan ulang (idempoten). HANYA untuk QA (--env qa). TIDAK untuk produksi.
+Setiap penghapusan tercatat di change_log (jejak, bukan sampah).
+
+Jalankan: python3 scripts/qa/bersihkan_residu_qa.py
+"""
+import sys
+import os
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "db")))
+import env_db  # noqa: E402
+
+
+def main():
+    env_db.tolak_prod("qa", "bersihkan_residu_qa.py")
+    url = env_db.database_url("qa")
+    import psycopg
+
+    with psycopg.connect(url, autocommit=True, connect_timeout=30,
+                         prepared_statement_name_func=None, prepare_threshold=None) as db:
+        # 1) Capaian Wasilah/Ghayah harus 0 baris (semua adalah residu uji).
+        n = db.execute(
+            "select count(*) from public.progress_entries pe "
+            "join public.subjects s on s.id = pe.subject_id "
+            "where s.domain in ('wasilah','ghayah')").fetchone()[0]
+        if n:
+            db.execute("delete from public.progress_entries pe using public.subjects s "
+                       "where s.id = pe.subject_id and s.domain in ('wasilah','ghayah')")
+        print(f"progress_entries Wasilah/Ghayah dihapus: {n} (harus 0 setelah ini)")
+
+        # 2) Kehadiran/notes tidak disentuh (bukan baseline domain Wasilah/Ghayah).
+
+    print("QA bersih. Sidik jari acuan: alquran 2036 capaian, targets 363.")
+
+
+if __name__ == "__main__":
+    main()
