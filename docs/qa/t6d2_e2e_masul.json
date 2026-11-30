@@ -1,8 +1,8 @@
 {
   "base": "http://localhost:4173",
-  "lulus": 14,
+  "lulus": 18,
   "gagal": [],
-  "ringkasan": "14 LULUS, 0 gagal",
+  "ringkasan": "18 LULUS, 0 gagal",
   "rincian": [
     {
       "uji": "Masul Al Quran: hanya Al Qur'an (domain lain dialihkan)",
@@ -48,10 +48,20 @@
       "total": 13
     },
     {
+      "uji": "masul_wasilah: butir target bulan depan terpilih",
+      "ok": true,
+      "target": "Sirah · Sirah Nabawiyah 1 - Pelajaran 1 : Nabiku Nabi Muhammad"
+    },
+    {
       "uji": "masul_wasilah: Simpan menulis capaian untuk semua anggota",
       "ok": true,
       "sebelum": 0,
       "sesudah": 6
+    },
+    {
+      "uji": "masul_wasilah: simpan ulang tanpa target (koreksi capaian) berhasil",
+      "ok": true,
+      "galat_alert": 0
     },
     {
       "uji": "masul_ghayah: domain lain dialihkan ke domainnya",
@@ -65,10 +75,20 @@
       "total": 11
     },
     {
+      "uji": "masul_ghayah: butir target bulan depan terpilih",
+      "ok": true,
+      "target": "Aqidah dan Fiqih · Matan Safinatun Najah - Bab 1 : Rukun Islam"
+    },
+    {
       "uji": "masul_ghayah: Simpan menulis capaian untuk semua anggota",
       "ok": true,
       "sebelum": 0,
       "sesudah": 13
+    },
+    {
+      "uji": "masul_ghayah: simpan ulang tanpa target (koreksi capaian) berhasil",
+      "ok": true,
+      "galat_alert": 0
     },
     {
       "uji": "Musyrif tetap hanya ditawari halaqahnya sendiri",
@@ -89,17 +109,20 @@
       "sebelum": {
         "progress_entries": 2036,
         "attendance": 2104,
-        "monthly_notes": 0
+        "monthly_notes": 0,
+        "targets": 373
       },
       "sesudah": {
         "progress_entries": 2036,
         "attendance": 2104,
-        "monthly_notes": 0
+        "monthly_notes": 0,
+        "targets": 373
       },
       "baris_beda": {
         "progress_entries": 0,
         "attendance": 0,
-        "monthly_notes": 0
+        "monthly_notes": 0,
+        "targets": 0
       }
     }
   ]

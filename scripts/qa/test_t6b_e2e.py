@@ -110,7 +110,7 @@ def kombinasi_kosong(db, domain: str) -> dict | None:
     ).fetchone()
     if not bulan:
         return None
-    depan = db.execute("select id from public.bulan_berikutnya(%s)", (bulan[0],)).fetchone()
+    depan = db.execute("select * from public.bulan_berikutnya(%s)", (bulan[0],)).fetchone()
     baris = db.execute(
         """select h.id, h.code from public.halaqahs h
            where h.domain = %s and h.is_active

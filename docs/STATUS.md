@@ -1,6 +1,6 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **30 November 2026** (T7e **SELESAI**: penyempurnaan tampilan kecil — tab di atas judul, judul Input dinamis per domain, teks UI usang diperbaiki, kotak "data belum lengkap" jadi accordion tertutup dengan lencana berwarna; E2E `test_t7e_ui.py` **35/35**, rangkaian lama hijau, sidik jari **SAMA** — rincian bagian 2v). Sebelumnya: 29 November 2026 (T7d **[2/2] UI selesai**: halaman `/target/alquran` SATU baris per santri + notifikasi per paket; E2E `test_t7d_paket_ui_e2e.py` **11/11**, `test_t7_target_ui.py` **37/37**, sidik jari **SAMA**. Sebelumnya T7d **[1/2] BACKEND selesai**: kolom `targets.pengajuan_id` + RPC paket + matriks baca; uji `test_t7d_paket_alquran.py` **18/18 LULUS**). Sebelumnya: T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP. Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
+**Sumber kebenaran status.** Diperbarui: **30 November 2026** (T7f **SELESAI**: selidiki 6 kegagalan uji pra-ada — 24 baris wasilah sisa + 10 target sisa dipulihkan/dicatat, HTTP 400 simpan gabungan Masul = penolakan SAH bukan bug, uji E2E dibuat tahan DB tidak bersih; `test_t6b_e2e.py` **16/16**, `test_t6d2_e2e_masul.py` **18/18**, `test_t7c3_e2e.py` **33/33**, sidik jari **SAMA** — rincian bagian 2w). Sebelumnya: T7e **SELESAI**: penyempurnaan tampilan kecil — tab di atas judul, judul Input dinamis per domain, teks UI usang diperbaiki, kotak "data belum lengkap" jadi accordion tertutup dengan lencana berwarna; E2E `test_t7e_ui.py` **35/35**, rangkaian lama hijau, sidik jari **SAMA** — rincian bagian 2v. Sebelumnya: 29 November 2026 (T7d **[2/2] UI selesai**: halaman `/target/alquran` SATU baris per santri + notifikasi per paket; E2E `test_t7d_paket_ui_e2e.py` **11/11**, `test_t7_target_ui.py` **37/37**, sidik jari **SAMA**. Sebelumnya T7d **[1/2] BACKEND selesai**: kolom `targets.pengajuan_id` + RPC paket + matriks baca; uji `test_t7d_paket_alquran.py` **18/18 LULUS**). Sebelumnya: T7c **[3c] SELESAI**: notifikasi "belum punya target" per role, **E2E penuh 33/33 LULUS**, tangkapan layar desktop+HP. Temuan 25-vs-24 **terpecah menjadi dua penyebab nyata**: (1) **sisi uji** — `buka_target_wasilah` memeriksa `#input-wasilah-bulan` segera setelah `load`; React belum me-mount → pemilihan bulan 6 dilewati diam-diam → kotak memakai bulan default 7 (menghitung "belum" untuk bulan 8 = 25) sedangkan cermin uji memakai bulan 6 (24); (2) **sisi database** — setelah pemilihan bulan benar, RPC `target_belum_domain` kena `57014 canceling statement due to statement timeout` (batas `authenticated` 8 dtk) karena policy RLS: policy tulis `for all` ikut dievaluasi untuk SELECT (`can_manage(domain_of_book(...))` per baris) dan `is_staff()` dipanggil per baris. Migrasi `20261129000037` memecah policy tulis menjadi insert/update/delete dan membungkus syarat baca dengan subselect → RPC **3,56 s → 0,11-0,14 s**. Semantik bisnis & hak akses **tidak berubah**. Rincian: bagian 2s.
 Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`.
 
 | | |
@@ -11,6 +11,17 @@ Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`
 | Keadaan Git saat pembaruan | bersih, sinkron `origin/main` setelah commit dokumentasi |
 | Situs produksi | `https://kusafa-app.vercel.app` |
 | Migrasi terakhir | `20261129000039_targets_paket_matriks_baca.sql` (tercatat di `schema_migrations`; berikutnya `20261130000040_...` atau tanggal berjalan) |
+
+### Hasil uji terakhir (T7f, 30 November 2026)
+
+| Rangkaian | Hasil |
+|---|---|
+| `test_t6b_e2e.py` (**dibuat tahan DB tidak bersih**: pilih halaqah x bulan yang KOSONG lewat UI, hitung baris per halaqah+bulan, pilih ulang halaqah setelah muat ulang) | **16/16 LULUS**; sidik jari **SAMA** |
+| `test_t6d2_e2e_masul.py` (**isi butir target saat simpan pertama** + **simpan ulang tanpa target = koreksi capaian**; `targets` ikut dipulihkan) | **18/18 LULUS**; sidik jari **SAMA** |
+| `test_t7c3_e2e.py` (33 uji, termasuk 13b-13i notifikasi per role) | **33/33 LULUS** (berbasis cermin database, bukan data bersih) |
+| `npm run typecheck` | hijau |
+| Sidik jari DB vs `/tmp/fp_pra.json` (awal sesi) | **SAMA** (16.514 baris, 19 tabel; `change_log` bertambah 8 baris karena penghapusan sisa uji) |
+| `python scripts/check_repo_safety.py` | lolos |
 
 ### Hasil uji terakhir (T7e, 30 November 2026)
 
@@ -1363,3 +1374,105 @@ sebelum mencari teks "belum punya halaqah" (kotak tertutup default tidak merende
 `main button[aria-controls="kotak-belum-lengkap-isi"]`, hanya diklik bila `aria-expanded=false`.
 Hasil terhadap `https://kusafa-app.vercel.app` (baca saja, `DATA_UJI=0`, 7 role): **42/42 PASS**
 (`docs/qa/smoke_e2e_2026-11-30_prod.json`). Bundle produksi memuat build T7e (teks "T8" tidak ada lagi).
+
+## 2w. T7f - Selidiki 6 kegagalan uji "pra-ada" (30 November 2026)
+
+**Perintah kerja.** (0) baca HANDOVER + STATUS 2v, cek git bersih, sidik jari; (1) kenali data
+pra-ada & "30 baris wasilah sisa", rekonsiliasi 24 vs 30, JANGAN hapus tanpa izin; (2) tangkap
+kode + pesan galat HTTP 400 `wasilah_simpan_gabungan`, putuskan (a) penolakan sah atau (b) bug;
+uji skenario realistis yang wajib berhasil; (3) buat E2E tak bergantung DB bersih; (4) semua hijau
++ sidik jari SAMA + dokumen + commit/push.
+
+**LANGKAH 0.** Git bersih & sinkron `origin/main` (`269f0a3`). Sidik jari awal sesi **16.514 baris,
+19 tabel** (`progress_entries` **2.036**, `attendance` **2.104**, `targets` **373**). Catatan: berkas
+`/tmp/t7e_batch_awal.json` (16.538) memuat **2.060** `progress_entries`, jadi 24 baris sudah terhapus
+SEBELUM sesi ini (lihat butir 1) — sidik jari sekarang lebih kecil 24 dari berkas itu, dan itu benar.
+
+### 1. Data "pra-ada" dan rekonsiliasi 24 vs 30 (TIDAK ada yang dihapus sesi ini)
+
+**a) 24 baris `progress_entries` wasilah sisa** — sudah terhapus **30 Nov 05:30 UTC** oleh aktor
+`mudir` (tercatat `change_log`, 24 aksi `delete`). Asal baris (dari `change_log.nilai_lama`):
+
+| domain | halaqah | mapel | bulan | pengisi (akun) | diisi (UTC) | n |
+|---|---|---|---|---|---|---|
+| wasilah | Level 1A | Hisab | 1 | Ust. Masul Wasilah | 29 Nov 07:50 | 6 |
+| wasilah | Level 1A | Hisab | 2 | Ust. Masul Wasilah | 29 Nov 07:52 | 6 |
+| wasilah | Level 1A | Sirah | 1 | Ust. Masul Wasilah | 29 Nov 07:50 | 6 |
+| wasilah | Level 1A | Sirah | 2 | Ust. Masul Wasilah | 29 Nov 07:52 | 6 |
+
+Semua 24 baris = 2 mapel x 2 bulan x 6 anggota, akun **dummy uji** `Ust. Masul Wasilah`, status
+capaian (bukan target). Ini sisa uji E2E T7c/T6d2 yang blok `finally`-nya tak sempat jalan (sesi
+28 Nov menggantung, lihat `HANDOVER` §2 "Bug yang diketahui" butir 9).
+
+**b) Rekonsiliasi "30 baris" vs 24.** `test_t6b_e2e.py` lama membandingkan **jumlah baris wasilah di
+SELURUH domain** dengan **jumlah anggota halaqah Level 1A** (6). Saat uji lama jalan: 24 baris
+pra-ada + 6 baris yang BARU ditulis uji itu sendiri (Level 1A, bulan 1) = **30**; 30 ≠ 6 → 3 uji
+GAGAL ("4 butir berbeda" = butir Sirah/Hisab bulan 1 & 2 milik pra-ada + 1 butir pilihan uji).
+Jadi **24 = pra-ada, 30 = 24 pra-ada + 6 buatan uji saat itu**. Bukan dua masalah berbeda.
+
+**c) 10 baris `targets` sisa (363 → 373)** — masih ada (tidak disentuh):
+
+| domain | halaqah | mapel | bulan | status | pengaju (akun) | dibuat (UTC) | n |
+|---|---|---|---|---|---|---|---|
+| alquran | – | Tilawah/Tahfidz/Kitabah | 7 | 3 ditolak + 3 disetujui | Ust. Fulan 1 | 29 Nov 07:57-07:58 | 6 |
+| wasilah | Level 1A | Sirah & Hisab | 2 & 3 | disetujui | Ust. Masul Wasilah | 29 Nov 07:50-07:52 | 4 |
+
+Sisa uji paket Al Qur'an (T7d) + uji simpan gabungan Wasilah. Tidak terpulihkan karena sesi yang
+membuatnya terputus. **Menunggu persetujuan Mudir** untuk dihapus (usulan: perluas
+`scripts/db/fixes/` dengan skrip idempoten seperti butir 2e di bawah).
+
+**d) Sisa 8 baris uji milik sesi ini** — satu kali menjalankan `test_t6d2_e2e_masul.py` dipaksa
+berhenti oleh batas waktu shell, blok `finally` tak sempat jalan → sisa **1 `progress_entries`
+(Tilawah, HLQ-PA-1, Ramadhan, putaran 1)** + **7 `attendance` (alquran)** oleh akun dummy
+`Ust. Masul Al Quran 1` (30 Nov 05:39 UTC). Sesi ini **menghapusnya** lewat skrip idempoten
+`scripts/db/fixes/2026-11-30_t7f_bersihkan_sisa_uji_masul.sql` (hanya baris akun dummy itu,
+jendela waktu 30 Nov 05:00-06:00 UTC), di-commit lebih dulu, lalu sidik jari kembali **SAMA**.
+
+### 2. HTTP 400 simpan gabungan Masul Wasilah/Ghayah = PENOLAKAN SAH, BUKAN BUG
+
+- **Pesan server** (direproduksi langsung, tanpa UI): `Target bulan depan belum diisi untuk mata
+  pelajaran: Sirah (kecuali yang sudah tuntas atau sudah punya target).` — dilempar
+  `wasilah_simpan_gabungan` migrasi `000036`, pemeriksaan kewajiban target keputusan ⓐ.
+- **Penyebab:** uji lama mengisi **capaian saja** dan menekan "Simpan capaian & target" tanpa
+  memilih butir target bulan depan, pada halaqah x mapel x bulan yang **belum punya target hidup
+  bulan depan**. Menurut keputusan ⓐ itu memang wajib → ditolak. Bukan cacat.
+- **Skenario realistis yang wajib berhasil** (Level 1A, bulan 7, mapel Hisab, masuk sebagai Masul
+  Wasilah; semua di dalam savepoint lalu di-rollback, tidak menulis apa pun):
+  | Skenario | Hasil |
+  |---|---|
+  | A. simpan pertama capaian + target bulan depan | **OK** (`target: 1`) |
+  | B. simpan ulang di bulan yang sama TANPA mengisi ulang target (koreksi capaian) | **OK** (`target: 0`) |
+  | C. simpan ulang dengan butir target BERBEDA saat sudah ada target disetujui (Masul) | **OK** (mengganti) |
+- **Kesimpulan: (a) penolakan sah.** Tidak ada bug, **tidak ada migrasi baru**. Perbaikannya di sisi
+  uji: `test_t6d2_e2e_masul.py` kini memilih butir target pada simpan pertama, lalu menguji simpan
+  ulang tanpa target (koreksi capaian) yang wajib berhasil — keduanya hijau (18/18).
+- Pesan penolakan untuk pengampu yang mengganti target yang sudah disetujui ("Target bulan depan
+  sudah disetujui. Untuk mengusulkan butir lain, gunakan halaman Target (tombol Ubah).") tetap
+  ditampilkan apa adanya di kartu galat merah form — pesan jelas, bukan 400 tak terjelaskan.
+
+### 3. Ketahanan uji (tidak lagi bergantung DB bersih)
+
+- **`test_t6b_e2e.py`**: fungsi baru `kombinasi_kosong(db, domain)` memilih **halaqah x bulan yang
+  KOSONG** (aktif, punya anggota & mapel aktif, tanpa capaian bulan itu dan tanpa target hidup bulan
+  depan); `pilih_halaqah()` memilihnya lewat UI; hitungan baris & butir kini **per halaqah + bulan**
+  (bukan per domain), dan halaqah dipilih ulang setelah muat ulang. 14 → **16 uji**.
+- **`test_t6d2_e2e_masul.py`**: `TABEL_UJI` ditambah **`targets`** (penyebab drift 363 → 373: target
+  buatan uji tidak pernah dipulihkan); fungsi `pilih_target_mapel()`; uji baru "simpan ulang tanpa
+  target (koreksi capaian) berhasil". 14 → **18 uji**.
+- **`test_t7c3_e2e.py`**: tidak diubah — notifikasi 13b-13i dibandingkan dengan **cermin database**
+  (`target_belum_domain` tanpa RLS), jadi tidak tergantung data bersih. 33/33 hijau setelah sisa
+  24 baris pra-ada terhapus.
+- **Usulan pemisahan DB QA (menunggu Mudir).** Semua uji menulis masih memakai SATU database yang
+  sama dengan produksi. Usulan: siapkan **proyek Supabase kedua khusus QA** (skema + seed dummy),
+  lalu jalankan `scripts/qa/*` dengan `DATABASE_URL` menunjuk proyek QA. Dampak: uji boleh menulis
+  bebas tanpa sidik jari ketat, dan risiko meninggalkan sisa di produksi hilang. Estimasi kerja:
+  duplikat skema (dump/restore), seed dummy, variabel lingkungan `DATABASE_URL_QA`.
+
+### 4. Bukti dan langkah berikutnya
+
+- **Bukti**: `docs/qa/t6b_e2e.json` (16/16), `docs/qa/t6d2_e2e_masul.json` (18/18),
+  `docs/qa/t7c3_e2e.json` (33/33); sidik jari `SAMA` sebelum/sesudah setiap rangkaian.
+- **Langkah berikutnya**: (i) menunggu **pembersihan data percobaan oleh Mudir** — 10 baris `targets`
+  sisa pada tabel (1c) di atas (sesi ini tidak menghapusnya); (ii) keputusan soal **DB QA terpisah**
+  (usulan 3); (iii) setelah itu lanjut **T8a [1/2]** (Kalender + Hari Efektif + kunci bulan +
+  "bulan berjalan" eksplisit). **Tidak ada T8 sebelum pembersihan data disetujui.**

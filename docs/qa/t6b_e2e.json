@@ -1,13 +1,19 @@
 {
   "base": "http://localhost:4173",
-  "lulus": 14,
+  "lulus": 16,
   "gagal": [],
-  "ringkasan": "14 LULUS, 0 gagal",
+  "ringkasan": "16 LULUS, 0 gagal",
   "rincian": [
     {
       "uji": "wasilah: halaman siap < 1,5 s",
       "ok": true,
-      "detik": 1.42
+      "detik": 0.91
+    },
+    {
+      "uji": "wasilah: halaqah x bulan kosong tersedia & terpilih",
+      "ok": true,
+      "kode": "Level 1A",
+      "bulan": 7
     },
     {
       "uji": "wasilah: belum ada capaian -> placeholder wajar",
@@ -44,6 +50,12 @@
       "uji": "ghayah: halaman siap < 1,5 s",
       "ok": true,
       "detik": 0.88
+    },
+    {
+      "uji": "ghayah: halaqah x bulan kosong tersedia & terpilih",
+      "ok": true,
+      "kode": "Kelompok 1",
+      "bulan": 7
     },
     {
       "uji": "ghayah: belum ada capaian -> placeholder wajar",
