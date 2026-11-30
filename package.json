@@ -11,7 +11,8 @@
     "test": "node --test tests/",
     "seed:build": "python scripts/seed/build_seed.py",
     "seed:users": "python scripts/seed/create_auth_users.py",
-    "db:sql": "python scripts/db/run_sql.py"
+    "db:sql": "python scripts/db/run_sql.py",
+    "qa:db:apply": "python scripts/db/apply_migrations.py --env qa"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.46.0",

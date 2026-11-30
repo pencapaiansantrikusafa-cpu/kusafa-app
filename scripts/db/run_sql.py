@@ -1,39 +1,39 @@
 #!/usr/bin/env python3
 """
 Menjalankan file SQL (atau satu query) ke database Supabase tanpa perlu psql. Berjalan di Windows, macOS, dan Linux.
-Membaca DATABASE_URL dari .env.local (atau dari variabel lingkungan). Nilainya tidak pernah dicetak.
+Membaca URL database per lingkungan (--env qa|prod; bawaan prod) dari .env.local / .env.qa.local.
+Nilainya tidak pernah dicetak (hanya host/ref tanpa kata sandi).
 
 Contoh:
-    python scripts/db/run_sql.py supabase/seed/01_curriculum.sql
-    python scripts/db/run_sql.py --query "select count(*) from public.students"
+    python scripts/db/run_sql.py supabase/seed/01_curriculum.sql --env qa
+    python scripts/db/run_sql.py --env qa --query "select count(*) from public.students"
 (Di Windows, jika 'python' tidak dikenali, coba 'py'.)
 """
 import argparse, os, sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__))))
+import env_db   # noqa: E402
 
-def load_env():
-    path = os.path.join(ROOT, ".env.local")
-    if not os.path.exists(path):
-        return
-    for line in open(path, encoding="utf-8"):
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        k, v = line.split("=", 1)
-        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="*", help="file .sql yang dijalankan berurutan")
     ap.add_argument("--query", help="satu query; hasilnya ditampilkan")
+    env_db.add_arg(ap)   # --env qa|prod (bawaan prod)
+    ap.add_argument("--ya-saya-yakin-prod", action="store_true",
+                    help="paksa menulis ke produksi (hanya untuk perbaikan produksi disetujui Mudir)")
     a = ap.parse_args()
     if not a.files and not a.query:
         ap.error("beri minimal satu file .sql atau --query")
-    load_env()
-    url = os.environ.get("DATABASE_URL", "")
-    if not url:
-        sys.exit("DATABASE_URL belum diisi di .env.local.")
+    # Seed / berkas yang menulis massal hanya boleh ke QA.
+    joined = " ".join(a.files).lower()
+    menyentuh_seed = any(s in joined for s in ("seed/", "truncate", "/fixes/"))
+    if menyentuh_seed and a.env == "prod" and not a.ya_saya_yakin_prod:
+        sys.exit("Menjalankan berkas seed/fixes ke PRODUKSI ditolak. Pakai --env qa "
+                 "(atau --env prod --ya-saya-yakin-prod bila memang perbaikan produksi).")
+    env = a.env
+    url = env_db.database_url(env)
+    print(f"[{env}] {env_db.describe(env)}")
     try:
         import psycopg
     except ImportError:

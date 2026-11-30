@@ -33,22 +33,15 @@ import sys
 
 import psycopg
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "db"))
+import env_db   # noqa: E402
+
 TABEL = [
     "academic_years", "hijri_months", "subjects", "books", "curriculum_items",
     "students", "guardians", "student_levels", "halaqahs", "halaqah_members",
     "halaqah_teachers", "halaqah_subjects", "targets", "progress_entries",
     "attendance", "monthly_notes", "month_domain_settings", "app_settings", "profiles",
 ]
-
-
-def env_local() -> dict[str, str]:
-    env: dict[str, str] = {}
-    for line in pathlib.Path(".env.local").read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, v = line.split("=", 1)
-            env[k.strip()] = v.strip().strip('"').strip("'")
-    return env
 
 
 def kolom(c, tabel: str) -> list[str]:
@@ -96,8 +89,8 @@ def sidik(c, tabel: str) -> dict:
     return {"baris": n, "checksum": cek}
 
 
-def rekam() -> dict:
-    conn = psycopg.connect(env_local()["DATABASE_URL"], autocommit=True, connect_timeout=30)
+def rekam(lingkungan: str = "prod") -> dict:
+    conn = psycopg.connect(env_db.database_url(lingkungan), autocommit=True, connect_timeout=30)
     c = conn.cursor()
     hasil = {t: sidik(c, t) for t in TABEL}
     hasil["_log_change_log"] = sidik_log(c)
@@ -105,9 +98,9 @@ def rekam() -> dict:
     return hasil
 
 
-def cek_log_sampai(maks_id: int) -> str:
+def cek_log_sampai(maks_id: int, lingkungan: str = "prod") -> str:
     """Checksum baris log yang SUDAH ADA saat perekaman (id <= maks_id) pada keadaan sekarang."""
-    conn = psycopg.connect(env_local()["DATABASE_URL"], autocommit=True, connect_timeout=30)
+    conn = psycopg.connect(env_db.database_url(lingkungan), autocommit=True, connect_timeout=30)
     c = conn.cursor()
     cek = c.execute(
         "select coalesce(md5(string_agg(t::text, '' order by id)), '') "
@@ -144,9 +137,10 @@ def main() -> int:
     p.add_argument("--simpan", help="simpan sidik jari ke berkas JSON")
     p.add_argument("--banding", help="bandingkan sidik jari sekarang dengan berkas JSON")
     p.add_argument("--ringkas", action="store_true", help="cetak satu baris ringkas")
+    env_db.add_arg(p)
     a = p.parse_args()
 
-    sekarang = rekam()
+    sekarang = rekam(a.env)
     total = sum(v["baris"] for k, v in sekarang.items() if k != "_log_change_log")
 
     if a.simpan:
@@ -163,7 +157,7 @@ def main() -> int:
         # wajib sama dengan checksum yang tersimpan di berkas.
         log_utuh = None
         if log_lama and log_lama.get("maks_id"):
-            log_utuh = cek_log_sampai(log_lama["maks_id"]) == log_lama["checksum_sampai_maks"]
+            log_utuh = cek_log_sampai(log_lama["maks_id"], a.env) == log_lama["checksum_sampai_maks"]
         beda = banding(lama, sekarang, log_utuh)
         if not beda:
             print(f"SAMA: {total} baris, {len(sekarang)} tabel (sidik jari identik)")
