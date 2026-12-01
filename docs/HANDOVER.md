@@ -1,6 +1,10 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 1 Desember 2026, **T8a [2a-1] SELESAI** (commit + push): keputusan Mudir butir A
+**Terakhir diperbarui**: 1 Desember 2026, **T8a [2a-2] SELESAI di QA** (commit `cb40009` + push): helper
+`src/lib/bulan.ts` + 9 berkas UI memakai label seragam `"Rabiul Akhir 1448 H (TA 1447)"` / `"Data Awal (TA 1447)"`;
+migrasi `20261201000045` **diterapkan ke QA** (QA **45 migrasi**); `target_paket_matriks.berlaku_mulai` memakai
+format yang sama; `typecheck`/`build` hijau; `test_t7d_paket_alquran` **18/18**, `test_t8a_kalender` **49/49**;
+**produksi belum** (menunggu suite penuh QA). Sebelumnya: **T8a [2a-1] SELESAI** (commit + push): keputusan Mudir butir A
 **(a) TERIMA** → migrasi `000043`+`000044` **diterapkan ke PRODUKSI** lewat jalur resmi (berkas sudah
 di-commit), `schema_migrations` **44**; produksi kini **selaras QA**: anon **tanpa hak SELECT** pada
 `targets` (REST anon → **401/42501**, sebelumnya 200 + 0 baris). Bukti ROLLBACK sebelum terapkan: selisih
@@ -62,7 +66,7 @@ Jangan menulis rahasia (kata sandi, token, `DATABASE_URL` lengkap) atau data san
 | **T7e** | **Penyempurnaan tampilan kecil: urutan tab→judul, judul Input dinamis per domain, teks usang, kotak "data belum lengkap" accordion + lencana amber/hijau** | **SELESAI** | `CapaianPage.tsx`, `TargetPage.tsx` (tab di atas judul), `InputPage.tsx` (judul per domain), `InputAlQuranPage.tsx`/`InputWasilahPage.tsx` (judul lama dihapus, kotak di atas), `TabelCapaian.tsx`/`TargetDomainPage.tsx`/`AlquranPaketPage.tsx` (kotak di atas), `KotakBelumLengkap.tsx` (accordion tertutup, lencana ikon+teks+angka, `bulanId` opsional, perbaikan bug `bulanEfektif`); E2E baru `test_t7e_ui.py` **35/35**, `test_t7_target_ui.py` **38/38**, `test_t7c3_e2e.py` **33/33**, sidik jari SAMA |
 | **T7f** | **Selidiki 6 kegagalan uji pra-ada (HTTP 400 simpan gabungan Masul + `test_t6b_e2e`)** | **SELESAI** | `scripts/db/fixes/2026-11-30_t7f_bersihkan_sisa_uji_masul.sql` (sisa 8 baris uji Milik sesi ini), `test_t6b_e2e.py` (pilih halaqah x bulan kosong; 16/16), `test_t6d2_e2e_masul.py` (isi target simpan pertama + pulihkan `targets`; 18/18); `test_t7c3_e2e.py` 33/33; **tanpa migrasi** — HTTP 400 = penolakan sah; sidik jari SAMA |
 | **PRA-T8a** | **Bersihkan targets percobaan yang disetujui Mudir (sebelum T8)** | **SELESAI, 10/10 ditemukan & dihapus** | Skrip awal hapus 8 target + koreksi `scripts/db/fixes/2026-11-30_pra_t8a_hapus_2_target_sirah.sql` (2 ID Sirah, commit+push sebelum eksekusi); total 10 delete di `change_log`; targets **373→363** (Al Qur'an 333→327, Wasilah 29→25 DUMMY, Ghayah 11). Baseline baru `/tmp/t8a_awal.json`: **16.504 baris, 19 tabel** | Klaim sebelumnya "dua Sirah tidak ditemukan" keliru; pemeriksaan ulang menunjukkan keduanya cocok dengan STATUS 2w butir 1c. Koreksi rinci di STATUS 2y |
-| **T8** | Kelola kurikulum, halaqah, santri, kalender, **Hari Efektif & kunci bulan**, pergantian mapel halaqah | **BELUM** | rute `/kurikulum`, `/halaqah`, `/pengaturan` masih `PlaceholderPage` | Jangan mulai sebelum perintah Mudir; PRA-T8a selesai, baseline T8a 16.504 baris |
+| **T8** | Kelola kurikulum, halaqah, santri, kalender, **Hari Efektif & kunci bulan**, pergantian mapel halaqah | **SEBAGIAN — T8a [2a-2] label bulan SELESAI di QA** | `src/lib/bulan.ts`, 9 berkas UI, migrasi `000045`; rute `/kurikulum`, `/halaqah`, `/pengaturan` masih `PlaceholderPage` | Produksi belum; suite penuh QA lalu terapkan `000045` ke produksi. T8a [2/2] layar kalender menyusul. |
 | T9 | Pengujian & QA penuh | **SEBAGIAN** | ± 27 skrip `scripts/qa/`; belum ada proyek Supabase QA terpisah; 3 sel RLS SKIP |
 | T10 | Deploy akhir, hapus dummy, repo privat | **BELUM** | belum ada |
 
@@ -70,7 +74,16 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ---
 
-## 2. Tahap yang sedang dikerjakan: T8a [2a-1] SELESAI; berikutnya T8a [2a-2] (label bulan)
+## 2. Tahap yang sedang dikerjakan: T8a [2a-2] SELESAI di QA; berikutnya suite penuh QA + produksi
+
+### T8a [2a-2] SELESAI di QA (1 Desember 2026)
+
+- `src/lib/bulan.ts`: helper `hijriEfektif()` (bulan 1-3 = TA, 4-12 = TA+1) dan `labelBulan()`; bulan 0 = `Data Awal (TA <TA>)`; format `"Rabiul Akhir 1448 H (TA 1447)"`.
+- 9 berkas UI memakai helper: `PemilihTahunBulan`, `DialogRiwayatTarget`, `DialogRiwayatSantri`, `AlquranPaketPage`, `TargetDomainPage`, `FormInputWasilah`, `InputAlQuranPage`, `InputWasilahPage`, `KotakBelumLengkap`.
+- Migrasi `20261201000045_t8a2_label_bulan_ta.sql` (commit `cb40009`, push sebelum diterapkan) membuat ulang `target_paket_matriks` agar `berlaku_mulai` memakai format baru; GRANT/REVOKE dipertahankan.
+- Diterapkan ke QA lewat `apply_migrations.py --env qa`: `dijalankan=1, dilewati=44, gagal=0`; QA kini **45 migrasi**. Verifikasi QA: `Data Awal (TA 1447)`, `Rabiul Akhir 1448 H (TA 1447)`, `Muharram 1448 H (TA 1447)` dan `target_paket_matriks.berlaku_mulai` mengembalikan label yang sama.
+- Uji: `npm run typecheck` hijau, `npm run build` berhasil (127 modul), `test_t7d_paket_alquran.py` **18/18**, `test_t8a_kalender.py` **49/49**, `check_repo_safety.py` lolos.
+- **Produksi belum diterapkan** (masih **44** migrasi). Langkah berikutnya: `npm run qa:test` sampai hijau + sidik jari QA SAMA, lalu `apply_migrations.py --env prod`.
 
 ### T8a [1/2] BACKEND SELESAI (30 November 2026)
 

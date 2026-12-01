@@ -1,6 +1,6 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **1 Desember 2026** (T8a **[2a-1] SELESAI**: migrasi `000043`+`000044`
+**Sumber kebenaran status.** Diperbarui: **1 Desember 2026** (T8a **[2a-2] SELESAI di QA**: migrasi `20261201000045_t8a2_label_bulan_ta` **diterapkan ke QA** (QA kini **45 migrasi**); helper `src/lib/bulan.ts` + 9 berkas UI memakai label seragam `"Rabiul Akhir 1448 H (TA 1447)"` / `"Data Awal (TA 1447)"`; `target_paket_matriks.berlaku_mulai` memakai format yang sama; `npm run typecheck` + `npm run build` hijau; `test_t7d_paket_alquran.py` **18/18**, `test_t8a_kalender.py` **49/49**; **produksi belum** — menunggu suite penuh QA. Sebelumnya: T8a **[2a-1] SELESAI**: migrasi `000043`+`000044`
 **diterapkan ke PRODUKSI** lewat jalur resmi (selaras QA; anon tanpa hak SELECT `targets`), **44 migrasi**;
 anon REST `targets` kini **401/42501**; hak tabel/kolom `anon`+`authenticated` QA vs produksi **SAMA**;
 sidik jari produksi **SAMA**; `rls_matrix` 94/97, smoke produksi **42/42**; guard regresi **A3** ditambah;
@@ -28,7 +28,7 @@ Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`
 | Commit terakhir | lihat `git log -1` (dokumen ini ikut di-commit) |
 | Keadaan Git saat pembaruan | bersih, sinkron `origin/main` setelah commit dokumentasi |
 | Situs produksi | `https://kusafa-app.vercel.app` |
-| Migrasi terakhir | `20261201000044_qa_grant_pulihkan_pengecualian.sql` (tercatat di `schema_migrations` **PRODUKSI dan QA** → **44 migrasi**; berikutnya wajib nomor `202612…`/lebih baru) |
+| Migrasi terakhir | QA: `20261201000045_t8a2_label_bulan_ta.sql` (**45 migrasi** QA). PRODUKSI masih **44** (`000044`) sampai suite penuh QA hijau; berkas `000045` sudah di-commit `cb40009` + push. |
 
 ### Hasil uji terakhir (T8a [2a-1], 1 Desember 2026)
 
