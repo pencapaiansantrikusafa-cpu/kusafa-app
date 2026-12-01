@@ -143,22 +143,71 @@ try:
 except Exception as e:  # noqa: BLE001
     rec("A2_tidak_ada_fungsi_public_ber_execute_public", False, f"Error: {type(e).__name__}: {e}")
 
-# ------------------------------------------------------------------ A3. anon TANPA hak SELECT pada tabel terproteksi
-# Sejak migrasi 000044 anon tidak punya hak apa pun pada `change_log`, `app_settings`,
-# `targets` (bukan sekadar disembunyikan RLS). Regresi anon = anon TIDAK mendapat DATA:
-# `has_table_privilege('anon', …, 'SELECT')` harus false, sehingga REST/anon mengembalikan
-# 401/42501 (tanpa data), bukan 200 + 0 baris.
-for _t in ("change_log", "app_settings", "targets"):
-    try:
-        _ya = satu(f"select has_table_privilege('anon', 'public.{_t}', 'SELECT')")
-        rec(
-            f"A3_anon_tanpa_select_{_t}",
-            _ya is False,
-            f"anon SELECT { _t }={_ya} (harus False; anon tanpa hak sejak 000044).",
-            {"anon_select": bool(_ya)},
-        )
-    except Exception as e:  # noqa: BLE001
-        rec(f"A3_anon_tanpa_select_{_t}", False, f"Error: {type(e).__name__}: {e}")
+# ------------------------------------------------------------------ A3. anon TANPA hak pada SEMUA objek public
+# Sejak migrasi 000044/000046 anon tidak punya hak apa pun pada tabel/view/sequence
+# di schema public. Regresi anon = anon TIDAK mendapat DATA: `has_table_privilege`
+# harus false untuk SEMUA hak level-tabel, sehingga REST/anon mengembalikan
+# 401/42501 (tanpa data), bukan 200 + 0 baris. Uji juga memastikan default privilege
+# role postgres tidak memberi anon. (Catatan: default privilege bawaan Supabase untuk
+# role supabase_admin masih memberi anon; role postgres tidak punya izin mengubahnya.
+# Objek aplikasi di schema public dibuat oleh postgres, jadi yang berlaku adalah default
+# privilege postgres yang sudah dicabut.)
+_priv_tabel = ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER")
+_priv_sequence = ("USAGE", "SELECT", "UPDATE")
+
+try:
+    objek = conn.execute(
+        """select c.oid, c.relname, c.relkind
+           from pg_class c join pg_namespace n on n.oid = c.relnamespace
+           where n.nspname = 'public' and c.relkind in ('r','p','v','m','S')
+           order by c.relname"""
+    ).fetchall()
+    _bocor: list[str] = []
+    _diperiksa = 0
+    for _oid, _nama, _kind in objek:
+        _diperiksa += 1
+        _privs = _priv_sequence if _kind == "S" else _priv_tabel
+        for _p in _privs:
+            try:
+                if _kind == "S":
+                    _ya = satu("select has_sequence_privilege('anon', %s, %s)", (_oid, _p))
+                else:
+                    _ya = satu("select has_table_privilege('anon', %s, %s)", (_oid, _p))
+                if _ya:
+                    _bocor.append(f"public.{_nama} {_p}")
+            except psycopg.errors.UndefinedObject:
+                continue
+    rec(
+        "A3_anon_tanpa_hak_semua_objek_public",
+        _bocor == [],
+        f"{_diperiksa} objek public diperiksa; {len(_bocor)} hak anon tersisa.",
+        {"bocor": _bocor},
+    )
+except Exception as e:  # noqa: BLE001
+    rec("A3_anon_tanpa_hak_semua_objek_public", False, f"Error: {type(e).__name__}: {e}")
+
+# A3b. Default privilege role postgres di schema public tidak memberi anon.
+try:
+    _defacl = conn.execute(
+        """select d.defaclobjtype,
+                  exists (
+                    select 1 from aclexplode(d.defaclacl) x
+                    where x.grantee = (select oid from pg_roles where rolname='anon')
+                  ) as anon_punya
+           from pg_default_acl d
+           where d.defaclrole = (select oid from pg_roles where rolname='postgres')
+             and d.defaclnamespace = (select oid from pg_namespace where nspname='public')
+           order by d.defaclobjtype"""
+    ).fetchall()
+    _bocor_def = [k for k, anon in _defacl if anon]
+    rec(
+        "A3b_default_privilege_postgres_tanpa_anon",
+        _bocor_def == [],
+        f"default privilege postgres public: {len(_bocor_def)} jenis objek masih memberi anon.",
+        {"bocor": _bocor_def},
+    )
+except Exception as e:  # noqa: BLE001
+    rec("A3b_default_privilege_postgres_tanpa_anon", False, f"Error: {type(e).__name__}: {e}")
 
 
 # Pastikan beberapa fungsi inti tetap punya EXECUTE untuk authenticated (sanity, bukan regresi):
