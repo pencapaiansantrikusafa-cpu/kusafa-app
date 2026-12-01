@@ -214,18 +214,25 @@ def main() -> int:
     )
 
     # ---------- 6. Hak lihat ----------
-    # View memakai security_invoker, jadi RLS tabel di bawahnya berlaku. Anon punya
-    # hak tabel (bawaan Supabase untuk semua view) tetapi RLS harus mengembalikan 0 baris.
-    c.execute("begin")
-    try:
-        c.execute("set local role anon")
-        c.execute("select count(*) from public.v_monthly_report")
-        anon_report = c.fetchone()[0]
-        c.execute("select count(*) from public.v_attendance")
-        anon_att = c.fetchone()[0]
-    finally:
-        c.execute("rollback")
-    catat("13. anon mendapat 0 baris dari view laporan (RLS)", anon_report == 0 and anon_att == 0,
+    # Sejak migrasi 000046 (T8a [2a-4]) hak anon DICABUT di schema public, jadi anon
+    # ditolak di tingkat GRANT (lebih kuat daripada RLS 0 baris). Uji ini MENEGASKAN
+    # penolakan itu; bila suatu saat GRANT anon dipulihkan, uji ini GAGAL (penjaga).
+    def anon_baca(view: str):
+        c.execute("begin")
+        try:
+            c.execute("set local role anon")
+            try:
+                c.execute(f"select count(*) from public.{view}")
+                return c.fetchone()[0]
+            except psycopg.errors.InsufficientPrivilege:
+                return "ditolak"
+        finally:
+            c.execute("rollback")
+
+    anon_report = anon_baca("v_monthly_report")
+    anon_att = anon_baca("v_attendance")
+    catat("13. anon DITOLAK membaca view laporan (hak cabut 000046)",
+          anon_report == "ditolak" and anon_att == "ditolak",
           anon_v_monthly_report=anon_report, anon_v_attendance=anon_att)
     c.execute("select has_table_privilege('authenticated', 'public.halaqah_subjects', 'select')")
     catat("14. authenticated boleh membaca penetapan mata pelajaran", c.fetchone()[0] is True)
