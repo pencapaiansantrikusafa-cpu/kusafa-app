@@ -1,6 +1,17 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 1 Desember 2026, **T7g-B SELESAI** (commit + push): pelari uji QA + guard produksi +
+**Terakhir diperbarui**: 1 Desember 2026, **T8a [2a-1] SELESAI** (commit + push): keputusan Mudir butir A
+**(a) TERIMA** → migrasi `000043`+`000044` **diterapkan ke PRODUKSI** lewat jalur resmi (berkas sudah
+di-commit), `schema_migrations` **44**; produksi kini **selaras QA**: anon **tanpa hak SELECT** pada
+`targets` (REST anon → **401/42501**, sebelumnya 200 + 0 baris). Bukti ROLLBACK sebelum terapkan: selisih
+**tepat 24** (1 table + 23 column grant, semuanya anon SELECT `targets`). Guard regresi **A3** ditambah di
+`regression_execute.py`; `rls_matrix` produksi **94/97 OK/3 SKIP**, smoke produksi baca saja **42/42**;
+hak tabel/kolom `anon`+`authenticated` QA vs produksi **SAMA**; sidik jari produksi **SAMA** (16.505/20).
+**Butir B**: keluaran uji pindah ke `qa-output/` (gitignored), 50 berkas keluaran lama **dilepas dari
+pelacakan**, 8 tangkapan layar bukti **dipertahankan**, suite tidak lagi mengotori Git. **A2 = hanya mendata**
+(21 objek `public` masih memberi anon GRANT ALL; usulan cabut semua + `ALTER DEFAULT PRIVILEGES`, uji di
+QA dulu) ditulis sebagai keputusan untuk Mudir (STATUS 2ac). **Berikutnya: T8a [2a-2] label bulan**
+(bukan layar Pengaturan kalender, bukan T8a [2/2] UI). **Sebelumnya: T7g-B SELESAI** (commit + push): pelari uji QA + guard produksi +
 suite penuh di QA. **Berkas kata sandi dipisah per lingkungan** — `users.prod.csv` (kata sandi produksi,
 **TIDAK direset**) / `users.qa.csv`, keduanya gitignored; isi berkas lama = kata sandi **produksi**, login
 **7/7** di PRODUKSI **dan** QA (identik). **Pelari QA**: `vite build --mode qa` → `dist-qa` (gitignored),
@@ -59,7 +70,7 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ---
 
-## 2. Tahap yang sedang dikerjakan: T8a [1/2] BACKEND SELESAI; berikutnya T8a [2/2] UI (kalender, Hari Efektif, kunci bulan)
+## 2. Tahap yang sedang dikerjakan: T8a [2a-1] SELESAI; berikutnya T8a [2a-2] (label bulan)
 
 ### T8a [1/2] BACKEND SELESAI (30 November 2026)
 
@@ -163,28 +174,24 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ### Langkah berikutnya (berurutan)
 
-0a. **T8a [2a] — BERHENTI di butir A (1 Desember 2026). Menunggu keputusan Mudir soal paritas ACL produksi.**
-   - **LANGKAH 0 selesai:** sidik jari awal produksi **16.505 baris/20 tabel**, QA **16.512/20**; `qa:test`
-     awal **19/21 LULUS** (2 GAGAL). Kegagalan `test_t7c_target_tujuan` **G1** (DUMMY Wasilah 24 vs 25) adalah
-     residu uji QA: satu baris `targets` Wasilah (id `dfc518b3…`) kehilangan note DUMMY. Dibersihkan lalu
-     dipulihkan (skrip `2026-12-01_t8a_qa_hapus_1_target_wasilah_sisa_uji.sql` +
-     `2026-12-01_t8a_qa_kembalikan_1_target_wasilah_dummy.sql`, keduanya commit sebelum eksekusi) → QA kembali
-     **327/25/11 = produksi**. Uji ulang **48/48**. Kegagalan `test_t7_target_tulis` = **DITUNDA** (butir 16 →
-     keputusan 3.8). Jadi suite QA sah = **20/21 LULUS, 1 DITUNDA**.
-   - **Butir A — BERHENTI:** bukti ACL di PRODUKSI (transaksi ROLLBACK, skrip baru
-     `scripts/qa/acl_diff_rollback.py`) menunjukkan 000043+000044 **TIDAK no-op** di produksi: selisih **24**
-     (1 table grant + 23 column grant). Rinciannya: **produksi kini memberi `anon` SELECT pada `targets`**,
-     sedangkan QA (sesudah 000044) **tidak**. Menjalankan 000044 di produksi akan **mencabut** SELECT `anon`
-     pada `targets` = perubahan ACL nyata (bukan no-op), walau **tanpa dampak fungsional** karena policy
-     `targets_read` hanya untuk `authenticated` (RLS tetap menolak `anon`). STATUS 2ab baris "no-op di produksi /
-     anon tanpa hak" karena itu **keliru** dan sudah ditandai. **Mudir harus memutuskan:** (a) terima migrasi
-     (produksi selaras QA + niat desain "anon tanpa hak", nol dampak fungsional), atau (b) produksi dibiarkan dan
-     000044 ditulis ulang agar tidak mencabut SELECT anon. **Migrasi BELUM diterapkan ke produksi** (tetap 42).
-   - **Butir B dan C belum dikerjakan** sesi ini (A adalah gerbang henti + disiplin 2 sub-tugas/sesi). Repo masih
-     membawa 58 berkas keluaran uji lama di `docs/qa/` (kotor) — akan dibereskan di butir B sesi berikutnya.
-   - **Sidik jari akhir:** produksi **SAMA** (16.505/20, tidak tersentuh). QA 16.512/20; checksum `targets`
-     berubah hanya karena `change_log` (append-only) bertambah 2 baris (delete + insert pemulihan); jumlah baris
-     `targets` tetap 363 dan isi kembali identik produksi.
+0a. **T8a [2a-1] SELESAI (1 Desember 2026): terapkan 000043-000044 ke produksi + kebersihan keluaran uji.**
+    - **Keputusan Mudir butir A = (a) TERIMA.** Bukti ROLLBACK dulu: selisih ACL produksi **tepat 24** = 1 table
+      grant + 23 column grant, **semuanya `anon` SELECT `targets`** (`scripts/qa/acl_diff_rollback.py`).
+    - Diterapkan `apply_migrations.py --env prod` (berkas sudah di-commit `3256d18`+`c30352b`): **44** migrasi.
+    - Verifikasi: anon REST `targets` -> **401/42501** (dulu 200 + `[]`); guard **A3** baru (`regression_execute.py`)
+      menegaskan `has_table_privilege('anon', ...)=false` untuk `change_log`/`app_settings`/`targets` -> **11/11**;
+      `rls_matrix` **94/97 OK/3 SKIP/0 GAGAL**; smoke produksi **42/42**; hak tabel/kolom `anon`+`authenticated`
+      QA vs produksi **SAMA**; sidik jari produksi **SAMA** (16.505/20). Bukti: `docs/qa/t8a/BUKTI.md`.
+    - **Butir B:** keluaran uji -> `qa-output/` (gitignored); 50 berkas keluaran lama di `docs/qa/` **dilepas dari
+      pelacakan**; **8 tangkapan layar bukti dipertahankan** (`docs/qa/t7/desktop_08_notifikasi_target.png`,
+      `docs/qa/t7c3/desktop_notif_{admin,masul_wasilah,mudir,tuntas_1280}.png`, `.../mobile_notif_{admin,
+      masul_wasilah,mudir}.png`); 3 JSON `*_2026-12-01.json` untracked dihapus; suite tidak lagi mengotori Git
+      (subset uji ulang: status tidak berubah). Pembersih residu hanya QA (`tolak_prod`).
+    - **A2 (hanya mendata):** 21 objek `public` masih memberi `anon` GRANT ALL; sequence `change_log_id_seq`
+      USAGE; default privilege tabel baru memberi `anon` ALL. Usulan (cabut semua hak anon + `ALTER DEFAULT
+      PRIVILEGES`, uji di QA dulu) ditulis sebagai keputusan untuk Mudir - STATUS bagian 2ac. **Belum dikerjakan.**
+    - Sidik jari akhir: produksi **SAMA** (16.505/20). QA **16.505/20** (SAMA, setara produksi).
+0a2. **BERIKUTNYA: T8a [2a-2] - label bulan.** Bukan layar Pengaturan kalender, bukan T8a [2/2] UI.
 0. **T7g SELESAI (LANGKAH 0-7): 1 Desember 2026.** LANGKAH 0b/1/2/4 = pelari uji QA + guard produksi +
    aturan AGENTS.md + `docs/DEPLOY.md` (rincian STATUS bagian 2ab). LANGKAH 5 = **suite penuh di QA: 16/21
    LULUS**, sidik jari QA SAMA, sidik jari PRODUKSI SAMA; 4 kegagalan diperbaiki (kebersihan data + hak GRANT
@@ -354,7 +361,13 @@ Berlaku di atas 3.2.
 
 - Project `kusafa`, ref `vcmamapzkhzgikpsvcdo`, region `ap-southeast-1` (Singapore).
 - **`DATABASE_URL` = pooler Supabase** (host `*.pooler.supabase.com`, port `5432`, user berawalan `postgres`), bukan koneksi langsung. Kata sandi hanya di `.env.local`.
-- **42 migrasi** tercatat di `supabase_migrations.schema_migrations`; terakhir **`20261130000042_t8a_kalender_bulan_berjalan`**. Berikutnya wajib nomor `20261201000043_...` (atau lebih baru) dan tidak boleh mengubah berkas lama.
+- **44 migrasi** tercatat di `supabase_migrations.schema_migrations` **di PRODUKSI dan QA** (setara sejak T8a
+  [2a-1]); terakhir **`20261201000044_qa_grant_pulihkan_pengecualian`** (`000043`+`000044` diterapkan ke
+  produksi 1 Des 2026). Berikutnya wajib nomor `20261201000045_...` (atau lebih baru) dan tidak boleh mengubah
+  berkas lama.
+- **Hak `anon` setelah 000044 (produksi = QA):** `targets`/`change_log`/`app_settings` **tanpa hak anon**
+  (REST anon → 401/42501). Masih **21 objek `public`** (16 tabel + 4 view) memberi `anon` GRANT ALL; RLS-lah
+  penjaga. Usulan mencabut semuanya + `ALTER DEFAULT PRIVILEGES` menunggu keputusan Mudir (STATUS 2ac).
   - Inti: `000001`-`000009`. Hardening/T5c/T6: `000010`-`000020`. Target T7: `000021`-`000031`. T7c: `000032`-`000037`. T7d: `000038`-`000041`. T8a: `000042`. Daftar lengkap: `docs/STATUS.md` bagian 3.
 - **20 tabel**, semuanya RLS aktif; **57 kebijakan**; **75 fungsi** public; **4 view**. (T8a `000042` menambah tabel `app_settings` + fungsi `set_bulan_berjalan`/`kunci_bulan`/`buka_kunci_bulan`/`kalender_matriks` + trigger `catat_perubahan_setelan`.)
 - `targets` hanya punya policy SELECT (staf); tulis lewat RPC. Seluruh fungsi target & `wasilah_*` **tanpa `EXECUTE` untuk `anon` maupun `PUBLIC`** (diverifikasi 27 Nov 2026: 23 fungsi target/wasilah semuanya `anon=False`, `public=False`); RPC target & simpan gabungan hanya `authenticated` (dijaga `regression_execute.py`). Jalur simpan lama `wasilah_input_save` kini **melempar galat** (ditutup `000036`).

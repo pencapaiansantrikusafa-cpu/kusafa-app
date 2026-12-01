@@ -5,6 +5,27 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 1 Desember 2026 - T8a [2a-1]: migrasi 000043-000044 ke produksi + kebersihan keluaran uji
+
+- **Keputusan Mudir butir A = TERIMA.** Bukti paritas ACL di produksi (transaksi ROLLBACK,
+  `scripts/qa/acl_diff_rollback.py`): selisih **tepat 24** = 1 table grant + 23 column grant, semuanya
+  `anon` SELECT `targets`; tidak ada perubahan lain. Bukti: `docs/qa/t8a/BUKTI.md`.
+- **`000043`+`000044` diterapkan ke PRODUKSI** (`apply_migrations.py --env prod`, berkas sudah di-commit) →
+  **44 migrasi**. Produksi selaras QA: anon **tanpa hak SELECT** `targets` (REST anon → **401/42501**).
+- **Guard regresi baru `A3`** di `regression_execute.py`: `has_table_privilege('anon', …)` = false untuk
+  `change_log`/`app_settings`/`targets` (menegaskan "tanpa data", tidak melonggarkan) → **11/11**.
+- **Verifikasi produksi:** `rls_matrix` **94/97 OK / 3 SKIP / 0 GAGAL**; smoke baca saja **42/42**; hak
+  tabel/kolom `anon`+`authenticated` QA vs produksi **SAMA**; sidik jari produksi **SAMA** (16.505/20).
+- **Kebersihan keluaran (butir B):** semua skrip uji menulis ke `qa-output/` (gitignored); **50** berkas
+  keluaran lama `docs/qa/` dilepas dari pelacakan; **8 tangkapan layar bukti dipertahankan**; suite tidak
+  lagi mengotori Git; pembersih residu hanya QA.
+- **A2 (hanya mendata):** 21 objek `public` masih memberi `anon` GRANT ALL + default privilege tabel baru
+  memberi `anon` ALL. Usulan (cabut semua hak anon + `ALTER DEFAULT PRIVILEGES`, uji di QA dulu) ditulis
+  sebagai keputusan untuk Mudir (STATUS 2ac). **Belum dikerjakan.**
+- **Berikutnya:** T8a **[2a-2] label bulan** (bukan layar Pengaturan kalender, bukan T8a [2/2] UI).
+
+---
+
 ## 1 Desember 2026 - T7g-B: pelari uji QA, guard produksi, suite penuh di QA
 
 - **Berkas kata sandi per lingkungan (butir 0).** Isi berkas `users.csv` lama = kata sandi **produksi**

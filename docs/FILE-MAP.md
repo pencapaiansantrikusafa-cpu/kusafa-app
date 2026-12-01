@@ -27,6 +27,8 @@ Dibaca bersama `docs/STATUS.md` (kondisi nyata) dan `docs/HANDOVER.md` (serah te
 | `docs/FILE-MAP.md` | Berkas ini. |
 | `docs/DATA-NOTES.md` | Pemetaan Excel dan temuan data terbuka. |
 | `docs/CHANGELOG.md` | Ringkasan perubahan per tahap. |
+| `qa-output/` | **T8a [2a-1]**: tujuan keluaran uji (JSON + tangkapan layar), **gitignored**. Semua `OUT`/`HASIL`/`FOTO` skrip `scripts/qa/` menulis ke sini. |
+| `docs/qa/` | **T8a [2a-1]**: hanya **bukti sengaja** — 8 tangkapan layar notifikasi (`t7/`, `t7c3/`) + laporan bertanggal historis + `t8a/BUKTI.md`. Keluaran hidup tidak lagi ditulis ke sini. |
 | `docs/CATATAN-TAHAPAN.md` | Catatan khusus T6-T10 (tidak mengubah urutan tugas). |
 | `prompts/OPENCODE.md` | Urutan tugas T0-T10. |
 | `prompts/00-SETUP-OTOMATIS.md` | Prompt setup awal (arsip). |
@@ -214,7 +216,8 @@ Migrasi **tidak boleh diubah** setelah dijalankan. Perubahan skema = berkas baru
 | `scripts/qa/repro_input_dropdown.py` | Reproduksi bug label dropdown per langkah + sapuan dropdown tiap role (Playwright). |
 | `scripts/qa/serve_dist.py` | Server statis `dist/` (SPA) untuk mengukur hasil build tanpa `serve`. **29 Nov 2026**: kini `ThreadingMixIn` (thread per koneksi) + timeout soket 30 dtk — sebelumnya `TCPServer` satu-koneksi yang kelaparan saat Chrome preconnect diam (penyebab E2E menggantung). **T7g-B**: argumen `qa` melayani `dist-qa` (bawaan `dist`). |
 | `scripts/qa/qa_prepare.py` | **T7g-B**: `npm run qa:prepare` — pastikan `.env.qa.local` lengkap, bangun `dist-qa` (`vite build --mode qa` memakai variabel frontend QA), cetak label `LINGKUNGAN: QA`. |
-| `scripts/qa/qa_test.py` | **T7g-B**: `npm run qa:test` — pelari suite QA: batas waktu per uji, log ke `/tmp/<uji>.log`, jalankan pembersih residu + sidik jari QA sebelum/sesudah (wajib SAMA), subset via `--hanya`. |
+| `scripts/qa/qa_test.py` | **T7g-B**: `npm run qa:test` — pelari suite QA: batas waktu per uji, log ke `/tmp/<uji>.log`, jalankan pembersih residu + sidik jari QA sebelum/sesudah (wajib SAMA), subset via `--hanya`. **T8a [2a-1]**: keluaran uji ditulis ke `qa-output/` (gitignored). |
+| `scripts/qa/acl_diff_rollback.py` | **T8a [2a-1]**: bukti paritas ACL — snapshot hak tabel/kolom/sequence/fungsi + default privilege + jumlah objek, jalankan berkas migrasi GRANT, lalu **ROLLBACK**; laporkan selisih. Dipakai membuktikan 000043+000044 hanya mencabut 24 hak `anon` pada `targets` di produksi. |
 | `scripts/qa/bersihkan_residu_qa.py` | **T7g-B**: hapus residu capaian Wasilah/Ghayah QA (sisa putaran yang dibatasi waktu), idempoten, menolak produksi. Dijalankan otomatis `qa_test.py` sebelum tiap suite. |
 | `docs/DEPLOY.md` | **T7g-B**: urutan migrasi/seed/deploy per lingkungan; peringatan dependensi urutan migrasi `000042` (`app_settings` membaca `month_domain_settings`); set ulang `set_bulan_berjalan`; daftar periksa T10. |
 | `scripts/qa/compare_rabiul_awwal_excel.py` | Bandingkan HE/Hadir/izin-sakit-alpha/label+posisi capaian Rabiul Awwal DB vs Excel (109 santri, sampel 15); hanya baca. |

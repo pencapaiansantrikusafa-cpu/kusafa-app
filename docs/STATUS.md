@@ -1,6 +1,11 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **1 Desember 2026** (T7g-B **SELESAI**: pelari uji QA + guard
+**Sumber kebenaran status.** Diperbarui: **1 Desember 2026** (T8a **[2a-1] SELESAI**: migrasi `000043`+`000044`
+**diterapkan ke PRODUKSI** lewat jalur resmi (selaras QA; anon tanpa hak SELECT `targets`), **44 migrasi**;
+anon REST `targets` kini **401/42501**; hak tabel/kolom `anon`+`authenticated` QA vs produksi **SAMA**;
+sidik jari produksi **SAMA**; `rls_matrix` 94/97, smoke produksi **42/42**; guard regresi **A3** ditambah;
+keluaran uji pindah ke `qa-output/` (gitignored), 50 berkas keluaran lama dilepas dari pelacakan, 8
+tangkapan layar bukti dipertahankan — rincian bagian 2ac.) Sebelumnya: (T7g-B **SELESAI**: pelari uji QA + guard
 produksi + suite penuh di QA. Berkas kata sandi dipisah per lingkungan (`users.prod.csv` / `users.qa.csv`,
 gitignored), kata sandi produksi **TIDAK direset** — smoke login prod & QA masing-masing **7/7**. Pelari QA
 `npm run qa:test` / `qa:prepare` + build `dist-qa` (gitignored); guard `env_db.tolak_prod`/`guard_qa`/
@@ -23,9 +28,9 @@ Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`
 | Commit terakhir | lihat `git log -1` (dokumen ini ikut di-commit) |
 | Keadaan Git saat pembaruan | bersih, sinkron `origin/main` setelah commit dokumentasi |
 | Situs produksi | `https://kusafa-app.vercel.app` |
-| Migrasi terakhir | `20261130000042_t8a_kalender_bulan_berjalan.sql` (tercatat di `schema_migrations` → **42 migrasi**; berikutnya `20261201000043_...` atau tanggal berjalan) |
+| Migrasi terakhir | `20261201000044_qa_grant_pulihkan_pengecualian.sql` (tercatat di `schema_migrations` **PRODUKSI dan QA** → **44 migrasi**; berikutnya wajib nomor `202612…`/lebih baru) |
 
-### Hasil uji terakhir (T7f, 30 November 2026)
+### Hasil uji terakhir (T8a [2a-1], 1 Desember 2026)
 
 | Rangkaian | Hasil |
 |---|---|
@@ -1703,3 +1708,60 @@ label tahun 1–3 = TA, 4–12 = TA+1, bulan 0 = "Data Awal (TA)"; Wali ditunda 
   `users.qa.csv` terpisah — `create_auth_users.py --env qa` otomatis memakainya.
 - Produksi **hanya** disentuh smoke baca + sidik jari; **tidak ada** uji penulis, **tidak ada** reset kata
   sandi, **tidak ada** perubahan data produksi. Sidik jari produksi **SAMA** sebelum-sesudah.
+
+## 2ac. T8a [2a-1] - terapkan 000043-000044 ke produksi + kebersihan keluaran uji (1 Desember 2026)
+
+Keputusan Mudir butir A = **(a) TERIMA**: produksi diselaraskan dengan QA ("anon tanpa hak SELECT" pada
+`targets`). **000043-000044 DITERAPKAN ke PRODUKSI** lewat jalur resmi `apply_migrations.py --env prod`
+(berkas sudah di-commit `3256d18` + `c30352b`), idempoten, tercatat di `schema_migrations` → **44**.
+
+### Hasil per butir
+
+| Butir | Hasil |
+|---|---|
+| LANGKAH 0. Dokumen + Git + sidik jari + `qa:test` | **LULUS dengan catatan** - dokumen terbaca; Git **sinkron** `origin/main` (`176ef34`) tetapi **tidak bersih** (55 M + 3 untracked keluaran lama di `docs/qa/`) - ini yang dibereskan di butir B. Sidik jari awal: PRODUKSI **16.505/20**, QA **16.505/20**. `qa:test`: **20/21 LULUS**, sidik jari QA **SAMA**; satu-satunya GAGAL `test_t7_target_tulis.py` = uji yang **sudah diputuskan pensiun di T7h** (HANDOVER 3.8) → laporan sah "20/21, 1 DITUNDA". |
+| A0(1). `rg` dependensi anon SELECT `targets` | **LULUS** - tidak ada. Satu-satunya baca langsung `targets` di `src/` = `KotakBelumLengkap.tsx` (hanya role staf); teks "Tersambung ke Supabase." tidak ada di repo. |
+| A0(2). Selisih ACL di PRODUKSI (transaksi ROLLBACK) | **LULUS** - **tepat 24**: 1 table grant + 23 column grant, **semuanya `anon` SELECT pada `targets`**; tidak ada perubahan lain (`/tmp/acl_diff_prod_t8a2a1.json`). 000044 **mencabut** hak itu (bukan no-op). |
+| A0(3). QA hijau dengan kedua migrasi | **LULUS** - QA **44** migrasi; `qa:test` **20/21** (1 DITUNDA), sidik jari QA SAMA. |
+| A1. Terapkan ke produksi + verifikasi | **LULUS** - `di jalankan=2, dilewati=42`; `schema_migrations` **44**. Anon REST `targets` kini **401 / 42501** (sebelum 200 + `[]`); `change_log` juga 42501. Guard regresi baru `regression_execute.py` **A3**: `has_table_privilege('anon', …)` = false untuk `change_log`/`app_settings`/`targets` (menegaskan "tanpa data", bukan melonggarkan) → **11/11**. `rls_matrix` produksi **94/97 OK, 3 SKIP, 0 GAGAL**. Smoke produksi baca saja **42/42**. Hak tabel/kolom `anon`+`authenticated` QA vs produksi **SAMA** (297 table / 1541 column). Sidik jari produksi **SAMA** (16.505/20). |
+| A2. Data hak anon (HANYA MENDATA, tanpa mengubah) | **LULUS** - lihat tabel di bawah. Usulan ditulis sebagai keputusan untuk Mudir. |
+| B. Kebersihan keluaran uji | **LULUS** - semua skrip uji menulis ke `qa-output/` (gitignored); 50 berkas keluaran lama di `docs/qa/` **dilepas dari pelacakan**; 8 tangkapan layar bukti **dipertahankan**; suite tidak lagi mengotori Git (subset uji ulang: status tidak berubah); pembersih residu hanya QA (`tolak_prod`). |
+
+### A2 - hak `anon` di schema `public` PRODUKSI (sesudah 000044)
+
+Sumber: `information_schema.role_table_grants` + `role_column_grants`, grantee `anon`. **21 objek** masih
+memberi anon **GRANT level-tabel ALL** (DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE).
+`change_log`, `app_settings`, `targets` **sudah tanpa hak anon** (000044). RLS-lah satu-satunya penjaga.
+
+| Tabel/view | Hak anon (level tabel) | Kolom ber-hak |
+|---|---|---|
+| academic_years, attendance, books, curriculum_items, guardians, halaqah_members, halaqah_subjects, halaqah_teachers, halaqahs, hijri_months, month_domain_settings, monthly_notes, profiles, progress_entries, student_levels, students, subjects | ALL (7) | seluruh kolom: INSERT/REFERENCES/SELECT/UPDATE |
+| v_attendance, v_monthly_report, v_monthly_report_base, v_months_ordered | ALL (7) | seluruh kolom: INSERT/REFERENCES/SELECT/UPDATE |
+| targets, change_log, app_settings | **tidak ada** (dicabut 000044) | tidak ada |
+
+Sequence `change_log_id_seq` masih memberi `USAGE` ke anon. **Default privilege** untuk tabel baru di
+`public` (owner `postgres`, hasil 000043) masih **memberi `anon` ALL** - jadi tabel baru otomatis terbuka
+sampai dicabut. RLS menahan akses baris, tetapi hak GRANT-nya ada.
+
+**Usulan (untuk keputusan Mudir; urutan wajib: uji di QA dulu, baru produksi):**
+1. Cabut seluruh hak `anon` pada **SEMUA** tabel/view `public` (bukan hanya mengandalkan RLS), lalu beri
+   SELECT hanya bila memang dibutuhkan. `authenticated` tidak berubah (RLS tetap penjaga).
+2. `ALTER DEFAULT PRIVILEGES` agar tabel/sequence baru **tidak** otomatis memberi hak ke `anon`
+   (batalkan efek 000043 untuk `anon`; pertahankan untuk `authenticated` bila perlu).
+3. Uji di QA: `rls_matrix` + `regression_execute` (guard A3 diperluas ke semua tabel) + `qa:test`;
+   sidik jari QA SAMA; baru terapkan ke produksi dan ulangi smoke baca + matriks.
+   **BELUM dikerjakan** - menunggu keputusan Mudir.
+
+### B - kebersihan keluaran uji
+
+- `.gitignore` + `qa-output/` (gitignored). Semua `OUT`/`HASIL`/`FOTO` skrip `scripts/qa/` dialihkan ke
+  `qa-output/` (bukan `docs/qa/`). Bukti sengaja: `docs/qa/t8a/BUKTI.md` + 8 tangkapan layar notifikasi
+  di `docs/qa/t7/` dan `docs/qa/t7c3/` (dipertahankan karena dirujuk dokumen).
+- **Dilepas dari pelacakan (50 berkas)**: keluaran "hidup" yang ditimpa tiap suite (JSON + PNG di
+  `bug_dropdown/`, `t6b_e2e/`, `t6d/`, `t6d2/`, `t6e/`, `t7/` (kecuali 1 bukti), `t7c3/` (kecuali 4 bukti
+  desktop + 3 bukti HP), `t7d/`, `t7e/`, dan JSON di akar `docs/qa/`). **Dipertahankan**: 8 tangkapan
+  layar bukti + laporan bertanggal historis yang tidak lagi ditimpa suite.
+- 3 JSON untracked `*_2026-12-01.json` (sesi lalu) dihapus; versi barunya ditulis ke `qa-output/`.
+- Verifikasi: subset `qa:test` (`test_t6a_tabel`, `rls_matrix`, `regression_execute`) LULUS dan
+  `git status` **tidak berubah** sesudahnya (keluaran masuk `qa-output/`).
+
