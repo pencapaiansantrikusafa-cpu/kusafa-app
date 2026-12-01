@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase";
 import FormInputAlQuran, { type BarisInput, type BidangInput, type InfoLalu } from "./FormInputAlQuran";
 import KotakBelumLengkap from "../components/KotakBelumLengkap";
 import PemilihTahunBulan from "../components/PemilihTahunBulan";
+import { labelBulan } from "../lib/bulan";
 import PemilihHalaqah, {
   halaqahDiampu,
   petaPengampu,
@@ -302,7 +303,7 @@ export default function InputAlQuranPage() {
   );
   const namaBulan = useMemo(() => {
     const b = bulanList.find((x) => x.id === bulanId);
-    return b ? `${b.name} ${b.hijri_year} H` : "";
+    return b ? labelBulan(b) : "";
   }, [bulanList, bulanId]);
 
   /**

@@ -8,6 +8,7 @@ import {
 } from "../lib/target";
 import { angka } from "../lib/laporan";
 import { supabase } from "../lib/supabase";
+import { labelBulan } from "../lib/bulan";
 
 interface Props {
   baris: MatriksPaket;
@@ -123,7 +124,13 @@ export default function DialogRiwayatSantri({ baris, onTutup }: Props) {
               <li key={p.kunci} className="rounded-lg bg-gray-50 p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-medium text-gray-900">
-                    Paket · berlaku {p.bulan} {p.hijri} H
+                    Paket · berlaku{" "}
+                    {labelBulan({
+                      id: p.daftar[0]?.effective_month_id ?? "",
+                      name: p.bulan,
+                      month_no: p.daftar[0]?.month_no ?? 0,
+                      hijri_year: p.hijri,
+                    })}
                   </p>
                   <span className={"rounded px-1.5 py-0.5 text-xs font-medium " + STATUS_GAYA[p.status]}>
                     {STATUS_LABEL[p.status]}

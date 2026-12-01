@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import PemilihTahunBulan, { type BulanData } from "../components/PemilihTahunBulan";
+import { labelBulan } from "../lib/bulan";
 import PemilihHalaqah, {
   ambilGuru,
   ambilPengampu,
@@ -73,7 +74,7 @@ export default function AlquranPaketPage() {
 
   const bulanPeta = useMemo(() => new Map(bulanList.map((b) => [b.id, b])), [bulanList]);
   const bulanTerpilih = bulanPeta.get(bulanId);
-  const labelBulan = bulanTerpilih ? `${bulanTerpilih.name} ${bulanTerpilih.hijri_year}` : "";
+  const labelBulanTerpilih = bulanTerpilih ? labelBulan(bulanTerpilih) : "";
 
   // ---- Muat daftar pilihan (halaqah, bulan, pengampu) ----
   useEffect(() => {
@@ -251,7 +252,7 @@ export default function AlquranPaketPage() {
       }
       setSedang(true);
       const h = await setujuiSemuaAlquranHalaqah({ halaqahId, bulanId: bulanId || null, konfirmasi: !!info?.perlu_konfirmasi });
-      setPesan(`${h.jumlah_paket ?? 0} paket target disetujui${labelBulan ? ` untuk ${labelBulan}` : ""}.`);
+      setPesan(`${h.jumlah_paket ?? 0} paket target disetujui${labelBulanTerpilih ? ` untuk ${labelBulanTerpilih}` : ""}.`);
       await muatUlang();
     } catch (e) {
       setPesan(`Gagal: ${e instanceof Error ? e.message : String(e)}`);
@@ -353,7 +354,7 @@ export default function AlquranPaketPage() {
               ? "memuat..."
               : `${barisTampil.length} santri`}
             {jumlahMenunggu > 0 ? ` · ${jumlahMenunggu} paket menunggu persetujuan` : ""}
-            {labelBulan ? ` · bulan berlaku ${labelBulan}` : ""}
+            {labelBulanTerpilih ? ` · bulan berlaku ${labelBulanTerpilih}` : ""}
           </p>
         </div>
         {memuatAwal ? (
@@ -426,7 +427,7 @@ export default function AlquranPaketPage() {
       {aksi && (
         <DialogAksiPaket
           aksi={aksi.jenis}
-          ringkasan={`${labelSantri(aksi.baris)} · paket Tilawah/Tahfidz/Kitabah${labelBulan ? ` · mulai ${labelBulan}` : ""}`}
+          ringkasan={`${labelSantri(aksi.baris)} · paket Tilawah/Tahfidz/Kitabah${labelBulanTerpilih ? ` · mulai ${labelBulanTerpilih}` : ""}`}
           perluKonfirmasi={aksi.perluKonfirmasi}
           lewat={aksi.lewat}
           aksesPenuh={aksesPenuh}

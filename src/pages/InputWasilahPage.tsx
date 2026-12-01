@@ -7,6 +7,7 @@ import PemilihTahunBulan from "../components/PemilihTahunBulan";
 import PemilihHalaqah, { halaqahDiampu, petaPengampu, type GuruBaris } from "../components/PemilihHalaqah";
 import type { CariDiServer } from "../components/DropdownCari";
 import FormInputWasilah, { type DataFormWasilah, type ItemWasilah } from "./FormInputWasilah";
+import { labelBulan } from "../lib/bulan";
 
 interface Halaqah {
   id: string;
@@ -189,7 +190,7 @@ export default function InputWasilahPage({ domain }: { domain: Domain }) {
   );
   const namaBulan = useMemo(() => {
     const b = bulan.find((x) => x.id === bulanId);
-    return b ? `${b.name} ${b.hijri_year} H` : "";
+    return b ? labelBulan(b) : "";
   }, [bulan, bulanId]);
 
   const labelHalaqah =

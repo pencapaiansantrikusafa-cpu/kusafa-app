@@ -3,6 +3,7 @@ import DropdownCari from "./DropdownCari";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth-context";
 import { isPeninjau, type Domain } from "../lib/roles";
+import { labelBulan } from "../lib/bulan";
 
 export interface BulanData {
   id: string;
@@ -74,7 +75,7 @@ export default function PemilihTahunBulan({
         <DropdownCari
           id={`${idAwalan}-bulan`}
           label="Bulan"
-          opsi={bulanTahunIni.map((b) => ({ nilai: b.id, label: b.name }))}
+          opsi={bulanTahunIni.map((b) => ({ nilai: b.id, label: labelBulan(b) }))}
           nilai={bulanId}
           onChange={onBulan}
           placeholderCari="Ketik bulan..."

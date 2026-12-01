@@ -34,6 +34,7 @@ import {
   type BarisTarget,
   type TargetStatus,
 } from "../lib/target";
+import { labelBulan } from "../lib/bulan";
 
 interface Bidang {
   id: string;
@@ -304,7 +305,7 @@ export default function TargetDomainPage({ domain }: { domain: Domain }) {
   }, [grup]);
   const namaBulanMatriks = useMemo(() => {
     const b = bulanPeta.get(bulanMatriks);
-    return b ? `${b.name} ${b.hijri_year}` : "";
+    return b ? labelBulan(b) : "";
   }, [bulanPeta, bulanMatriks]);
 
   // ---- Muat daftar target sesuai saringan ----
@@ -404,13 +405,11 @@ export default function TargetDomainPage({ domain }: { domain: Domain }) {
     if (!b) {
       const peta = bulanPeta.get(t.effective_month_id);
       if (!peta) return "—";
-      return peta.month_no === 0
-        ? `${peta.name} ${peta.hijri_year} (Data Awal)`
-        : `${peta.name} ${peta.hijri_year}`;
+      return labelBulan(peta);
     }
     const ay = Array.isArray(b.academic_years) ? b.academic_years[0] : b.academic_years;
-    const tahun = ay?.hijri_year ?? "";
-    return b.month_no === 0 ? `${b.name} ${tahun} (Data Awal)` : `${b.name} ${tahun}`;
+    const tahun = ay?.hijri_year ?? 0;
+    return labelBulan({ id: t.effective_month_id, name: b.name, month_no: b.month_no, hijri_year: Number(tahun) });
   }
 
   const jumlahMenunggu = useMemo(

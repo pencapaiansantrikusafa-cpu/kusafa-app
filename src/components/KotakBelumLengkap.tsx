@@ -6,6 +6,7 @@ import { ambilSemua } from "../lib/ambil-semua";
 import { hanyaHalaqahDiampu, isPeninjau, DOMAIN_LABEL, type Domain } from "../lib/roles";
 import { ambilGuru, halaqahDiampu, type GuruBaris } from "./PemilihHalaqah";
 import DropdownCari from "./DropdownCari";
+import { labelBulan } from "../lib/bulan";
 
 interface Baris {
   student_id: string;
@@ -509,7 +510,7 @@ export default function KotakBelumLengkap({
             const depan = semua.find(
               (m) => m.ord > batas.ord && m.month_no > 0,
             );
-            bulanDepanNama = depan ? `${depan.name} ${depan.hijri_year}` : "";
+            bulanDepanNama = depan ? labelBulan(depan) : "";
             const { data: statusRows, error: e8 } = await supabase.rpc("target_belum_domain", {
               p_domain: DOMAIN,
               p_bulan: bulanEfektif,

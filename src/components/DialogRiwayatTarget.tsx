@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ambilRiwayat, STATUS_GAYA, STATUS_LABEL, type RiwayatBaris } from "../lib/target";
 import { angka } from "../lib/laporan";
+import { labelBulan } from "../lib/bulan";
 
 interface Props {
   judul: string;
@@ -85,7 +86,14 @@ export default function DialogRiwayatTarget({ judul, subjectId, studentId, halaq
               <li key={r.id} className="rounded-lg bg-gray-50 p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-medium text-gray-900">
-                    Berlaku mulai {r.bulan_berlaku} {r.hijri_year} H · target {angka(r.amount)}{" "}
+                    Berlaku mulai{" "}
+                    {labelBulan({
+                      id: r.effective_month_id,
+                      name: r.bulan_berlaku,
+                      month_no: r.month_no,
+                      hijri_year: r.hijri_year,
+                    })}{" "}
+                    · target {angka(r.amount)}{" "}
                     {r.amount_period === "harian" ? "per hari" : "per bulan"}
                   </p>
                   <span

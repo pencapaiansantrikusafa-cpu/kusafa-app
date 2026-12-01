@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabase";
 import { angka } from "../lib/laporan";
 import DropdownCari, { type CariDiServer, type OpsiCari } from "../components/DropdownCari";
 import type { Domain } from "../lib/roles";
+import { labelBulan } from "../lib/bulan";
 
 /** Satu mata pelajaran yang ditetapkan untuk halaqah ini. */
 export interface MapelInput {
@@ -72,7 +73,7 @@ export interface DataFormWasilah {
   /** Target untuk bulan berikutnya (sudah ada; boleh diubah). */
   target_depan: TargetHidup[];
   /** Bulan berikutnya; null bila tidak ada (bulan terakhir). */
-  bulan_depan: { id: string; name: string; hijri_year: number } | null;
+  bulan_depan: { id: string; name: string; month_no: number; hijri_year: number } | null;
   /** Halaqah Level 6: tidak punya mata pelajaran. */
   tanpa_mapel: boolean;
 }
@@ -406,7 +407,7 @@ export default function FormInputWasilah({
                       tDepan
                         ? `Sudah ada: ${tDepan.item_label} (${tDepan.status === "disetujui" ? "disetujui" : "menunggu"}). Boleh diubah.`
                         : data.bulan_depan
-                          ? `Tujuan akhir ${data.bulan_depan.name} ${data.bulan_depan.hijri_year} H.`
+                          ? `Tujuan akhir ${labelBulan(data.bulan_depan)}.`
                           : "Bulan terakhir: target tidak diminta."
                     }
                   />
