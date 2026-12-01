@@ -5,6 +5,28 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 1 Desember 2026 - T8a [2a-5]: diagnosis test_t7c3_e2e + produksi 46 migrasi
+
+- **Diagnosis berbukti**: kegagalan `test_t7c3_e2e` di "2. Simpan gabungan…" dan "13h Tuntas…" disebabkan
+  **5 baris `targets` Wasilah sisa uji** (satu `disetujui`), bukan migrasi 000045/000046 dan bukan selektor
+  bulan. Respons jaringan: `POST /rest/v1/rpc/wasilah_simpan_gabungan` → **400 P0001** "Target bulan depan
+  sudah disetujui…"; capaian ikut batal. Bukti layar: `qa-output/diag_t7c3/`.
+- **Perbaikan**: pembersih QA `bersihkan_residu_qa.py` kini menghapus **target Wasilah/Ghayah non-DUMMY**
+  (idempoten, QA saja) + skrip bukti 5 ID eksplisit; pemilihan bulan di 5 berkas uji diperketat ke
+  **label penuh ber-anchor** (`^…$`); `test_t6a_tabel` menegaskan anon **ditolak GRANT** (000046).
+- **QA**: suite penuh **20/20 LULUS + 1 DITUNDA** (`test_t7_target_tulis`), sidik jari QA **SAMA**;
+  `typecheck` + `build` hijau.
+- **Produksi**: `000045` lalu `000046` diterapkan (`apply_migrations.py --env prod`) → **46 migrasi**
+  (QA = produksi). Bukti ROLLBACK sebelum penerapan: 000045 hanya definisi `target_paket_matriks`;
+  000046 mencabut **147 table + 752 column + 1 sequence** grant, **semuanya `anon`**, tanpa mengubah objek.
+- **Verifikasi produksi**: anon REST `targets` **401/42501**; hak `anon`+`authenticated` QA vs produksi
+  **SAMA**; smoke baca saja **42/42**; guard A3/A3b **10/10** (25 objek public, 0 hak anon); sidik jari
+  produksi **SAMA** (16.505/20).
+- **Risiko dicatat**: default privilege **`supabase_admin`** masih memberi anon (tidak bisa diubah oleh
+  `postgres`); guard A3 wajib setelah setiap migrasi. Rencana mundur 000046 disiapkan (STATUS 2ad).
+
+---
+
 ## 1 Desember 2026 - T8a [2a-1]: migrasi 000043-000044 ke produksi + kebersihan keluaran uji
 
 - **Keputusan Mudir butir A = TERIMA.** Bukti paritas ACL di produksi (transaksi ROLLBACK,

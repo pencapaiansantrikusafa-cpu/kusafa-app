@@ -1,6 +1,14 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 1 Desember 2026, **T8a [2a-2] SELESAI di QA** (commit `cb40009` + push): helper
+**Terakhir diperbarui**: 1 Desember 2026, **T8a [2a-5] SELESAI** (commit `a995704`, `c9bb5c1`, `9d405e7`,
+`f32a194` + push): diagnosis kegagalan `test_t7c3_e2e` = **residu 5 target uji Wasilah** (satu `disetujui`,
+HTTP 400 P0001), **bukan** 000045/000046/selektor bulan; pembersih QA kini menghapus target Wasilah/Ghayah
+non-DUMMY (skrip bukti 5 ID); pemilihan bulan di 5 berkas uji diperketat ke **label penuh ber-anchor**;
+suite penuh QA **20/20 LULUS + 1 DITUNDA**, sidik jari QA **SAMA**; `000045` lalu `000046` **diterapkan ke
+PRODUKSI** lewat `apply_migrations.py --env prod` → **46 = 46**; anon REST produksi **401/42501**; hak
+`anon`+`authenticated` QA vs produksi **SAMA**; smoke produksi baca saja **42/42**; guard A3 produksi
+**10/10**; sidik jari produksi **SAMA** (16.505/20). **Langkah berikutnya: T8a [2b]** (lihat bagian 4).
+Sebelumnya: **T8a [2a-2] SELESAI di QA** (commit `cb40009` + push): helper
 `src/lib/bulan.ts` + 9 berkas UI memakai label seragam `"Rabiul Akhir 1448 H (TA 1447)"` / `"Data Awal (TA 1447)"`;
 migrasi `20261201000045` **diterapkan ke QA** (QA **45 migrasi**); `target_paket_matriks.berlaku_mulai` memakai
 format yang sama; `typecheck`/`build` hijau; `test_t7d_paket_alquran` **18/18**, `test_t8a_kalender` **49/49**;
@@ -204,7 +212,23 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
       USAGE; default privilege tabel baru memberi `anon` ALL. Usulan (cabut semua hak anon + `ALTER DEFAULT
       PRIVILEGES`, uji di QA dulu) ditulis sebagai keputusan untuk Mudir - STATUS bagian 2ac. **Belum dikerjakan.**
     - Sidik jari akhir: produksi **SAMA** (16.505/20). QA **16.505/20** (SAMA, setara produksi).
-0a2. **BERIKUTNYA: T8a [2a-2] - label bulan.** Bukan layar Pengaturan kalender, bukan T8a [2/2] UI.
+0a2. **T8a [2a-2] SELESAI**: label bulan (migrasi `000045`), QA hijau, produksi menyusul di 0a3.
+0a3. **T8a [2a-5] SELESAI (1 Desember 2026): diagnosis `test_t7c3_e2e` + suite penuh QA + produksi 46 migrasi.**
+    - **Diagnosis berbukti**: penyebab = **residu 5 baris `targets` Wasilah** dari putaran E2E yang berhenti keras
+      (satu `disetujui`). Gejala: simpan gabungan ditolak **HTTP 400 P0001** "Target bulan depan sudah disetujui…";
+      langkah 2 `baris=0`, 13h gagal. **Bukan** 000045, **bukan** 000046 (diuji dengan GRANT anon dipulihkan
+      sementara: hasil tetap LULUS), **bukan** selektor bulan (log memilih label tepat).
+    - **Perbaikan**: `bersihkan_residu_qa.py` menghapus target Wasilah/Ghayah non-DUMMY (QA saja, idempoten);
+      skrip bukti `scripts/db/fixes/2026-12-02_t7c3_qa_hapus_sisa_target_uji.sql`; pemilihan bulan di 5 berkas uji
+      diperketat ke **label penuh ber-anchor**. `test_t6a_tabel` menegaskan anon **ditolak GRANT**.
+    - **QA**: suite penuh **20/20 LULUS + 1 DITUNDA**, sidik jari QA **SAMA**; `typecheck`/`build` hijau.
+    - **Produksi**: `000045` lalu `000046` lewat `apply_migrations.py --env prod` → **46 = 46**; bukti ROLLBACK
+      000045 = hanya definisi `target_paket_matriks`; 000046 = 147 table + 752 column + 1 sequence grant hilang,
+      **semuanya `anon`**, objek tetap. Verifikasi: anon REST **401/42501**, hak `anon`+`authenticated` QA=produksi,
+      smoke baca **42/42**, guard A3 **10/10**, sidik jari produksi **SAMA** (16.505/20).
+    - **Rencana mundur 000046** (belum dijalankan) ada di STATUS 2ad: GRANT ulang anon + default privilege,
+      lalu `rls_matrix` + smoke baca.
+0a4. **BERIKUTNYA: T8a [2b].** Jangan mulai di sesi ini (perintah Mudir).
 0. **T7g SELESAI (LANGKAH 0-7): 1 Desember 2026.** LANGKAH 0b/1/2/4 = pelari uji QA + guard produksi +
    aturan AGENTS.md + `docs/DEPLOY.md` (rincian STATUS bagian 2ab). LANGKAH 5 = **suite penuh di QA: 16/21
    LULUS**, sidik jari QA SAMA, sidik jari PRODUKSI SAMA; 4 kegagalan diperbaiki (kebersihan data + hak GRANT
@@ -374,13 +398,15 @@ Berlaku di atas 3.2.
 
 - Project `kusafa`, ref `vcmamapzkhzgikpsvcdo`, region `ap-southeast-1` (Singapore).
 - **`DATABASE_URL` = pooler Supabase** (host `*.pooler.supabase.com`, port `5432`, user berawalan `postgres`), bukan koneksi langsung. Kata sandi hanya di `.env.local`.
-- **44 migrasi** tercatat di `supabase_migrations.schema_migrations` **di PRODUKSI dan QA** (setara sejak T8a
-  [2a-1]); terakhir **`20261201000044_qa_grant_pulihkan_pengecualian`** (`000043`+`000044` diterapkan ke
-  produksi 1 Des 2026). Berikutnya wajib nomor `20261201000045_...` (atau lebih baru) dan tidak boleh mengubah
-  berkas lama.
-- **Hak `anon` setelah 000044 (produksi = QA):** `targets`/`change_log`/`app_settings` **tanpa hak anon**
-  (REST anon → 401/42501). Masih **21 objek `public`** (16 tabel + 4 view) memberi `anon` GRANT ALL; RLS-lah
-  penjaga. Usulan mencabut semuanya + `ALTER DEFAULT PRIVILEGES` menunggu keputusan Mudir (STATUS 2ac).
+- **46 migrasi** tercatat di `supabase_migrations.schema_migrations` **di PRODUKSI dan QA** (setara sejak T8a
+  [2a-5]); terakhir **`20261202000046_t8a4_anon_grants_revoke`** (`000045`+`000046` diterapkan ke produksi
+  1 Des 2026 lewat `apply_migrations.py --env prod`). Berikutnya wajib nomor `20261202000047_...` (atau lebih
+  baru) dan tidak boleh mengubah berkas lama.
+- **Hak `anon` setelah 000046 (produksi = QA):** **tidak ada** hak table/view/column/sequence di schema `public`
+  (REST anon → **401/42501** untuk semua objek, termasuk `targets`/`change_log`/`app_settings`); default
+  privilege role `postgres` tidak lagi memberi anon. **Risiko tersisa**: default privilege **`supabase_admin`**
+  masih memberi anon dan tidak bisa diubah oleh `postgres` (bukan pemilik) - STATUS 2ad; guard **A3** wajib
+  dijalankan setelah setiap migrasi.
   - Inti: `000001`-`000009`. Hardening/T5c/T6: `000010`-`000020`. Target T7: `000021`-`000031`. T7c: `000032`-`000037`. T7d: `000038`-`000041`. T8a: `000042`. Daftar lengkap: `docs/STATUS.md` bagian 3.
 - **20 tabel**, semuanya RLS aktif; **57 kebijakan**; **75 fungsi** public; **4 view**. (T8a `000042` menambah tabel `app_settings` + fungsi `set_bulan_berjalan`/`kunci_bulan`/`buka_kunci_bulan`/`kalender_matriks` + trigger `catat_perubahan_setelan`.)
 - `targets` hanya punya policy SELECT (staf); tulis lewat RPC. Seluruh fungsi target & `wasilah_*` **tanpa `EXECUTE` untuk `anon` maupun `PUBLIC`** (diverifikasi 27 Nov 2026: 23 fungsi target/wasilah semuanya `anon=False`, `public=False`); RPC target & simpan gabungan hanya `authenticated` (dijaga `regression_execute.py`). Jalur simpan lama `wasilah_input_save` kini **melempar galat** (ditutup `000036`).

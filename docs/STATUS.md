@@ -1,6 +1,11 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **1 Desember 2026** (T8a **[2a-2] SELESAI di QA**: migrasi `20261201000045_t8a2_label_bulan_ta` **diterapkan ke QA** (QA kini **45 migrasi**); helper `src/lib/bulan.ts` + 9 berkas UI memakai label seragam `"Rabiul Akhir 1448 H (TA 1447)"` / `"Data Awal (TA 1447)"`; `target_paket_matriks.berlaku_mulai` memakai format yang sama; `npm run typecheck` + `npm run build` hijau; `test_t7d_paket_alquran.py` **18/18**, `test_t8a_kalender.py` **49/49**; **produksi belum** — menunggu suite penuh QA. Sebelumnya: T8a **[2a-1] SELESAI**: migrasi `000043`+`000044`
+**Sumber kebenaran status.** Diperbarui: **1 Desember 2026** (T8a **[2a-5] SELESAI**: diagnosis kegagalan
+`test_t7c3_e2e` = **residu target uji** (bukan 000045/000046, bukan selektor bulan); QA **46 migrasi**,
+suite penuh **20/20 LULUS** + 1 DITUNDA, sidik jari QA **SAMA**; **produksi 46 migrasi** (000045+000046
+diterapkan lewat jalur resmi), anon REST produksi **401/42501**, hak `anon`+`authenticated` QA vs produksi
+**SAMA**, smoke produksi baca saja **42/42**, sidik jari produksi **SAMA**; rincian bagian 2ad.
+Sebelumnya: T8a **[2a-2] SELESAI di QA**: migrasi `20261201000045_t8a2_label_bulan_ta` **diterapkan ke QA** (QA kini **45 migrasi**); helper `src/lib/bulan.ts` + 9 berkas UI memakai label seragam `"Rabiul Akhir 1448 H (TA 1447)"` / `"Data Awal (TA 1447)"`; `target_paket_matriks.berlaku_mulai` memakai format yang sama; `npm run typecheck` + `npm run build` hijau; `test_t7d_paket_alquran.py` **18/18**, `test_t8a_kalender.py` **49/49**; **produksi belum** — menunggu suite penuh QA. Sebelumnya: T8a **[2a-1] SELESAI**: migrasi `000043`+`000044`
 **diterapkan ke PRODUKSI** lewat jalur resmi (selaras QA; anon tanpa hak SELECT `targets`), **44 migrasi**;
 anon REST `targets` kini **401/42501**; hak tabel/kolom `anon`+`authenticated` QA vs produksi **SAMA**;
 sidik jari produksi **SAMA**; `rls_matrix` 94/97, smoke produksi **42/42**; guard regresi **A3** ditambah;
@@ -28,7 +33,7 @@ Setiap sub-tugas selesai wajib memperbarui berkas ini bersama `docs/HANDOVER.md`
 | Commit terakhir | lihat `git log -1` (dokumen ini ikut di-commit) |
 | Keadaan Git saat pembaruan | bersih, sinkron `origin/main` setelah commit dokumentasi |
 | Situs produksi | `https://kusafa-app.vercel.app` |
-| Migrasi terakhir | QA: `20261201000045_t8a2_label_bulan_ta.sql` (**45 migrasi** QA). PRODUKSI masih **44** (`000044`) sampai suite penuh QA hijau; berkas `000045` sudah di-commit `cb40009` + push. |
+| Migrasi terakhir | QA **46** & PRODUKSI **46** (`20261202000046_t8a4_anon_grants_revoke.sql`). `000045`+`000046` di-commit (`cb40009`, `d205ca6`, `ea0d05d`) + push sebelum diterapkan; produksi diterapkan 1 Desember 2026 lewat `apply_migrations.py --env prod`. |
 
 ### Hasil uji terakhir (T8a [2a-1], 1 Desember 2026)
 
@@ -1727,7 +1732,12 @@ Keputusan Mudir butir A = **(a) TERIMA**: produksi diselaraskan dengan QA ("anon
 | A2. Data hak anon (HANYA MENDATA, tanpa mengubah) | **LULUS** - lihat tabel di bawah. Usulan ditulis sebagai keputusan untuk Mudir. |
 | B. Kebersihan keluaran uji | **LULUS** - semua skrip uji menulis ke `qa-output/` (gitignored); 50 berkas keluaran lama di `docs/qa/` **dilepas dari pelacakan**; 8 tangkapan layar bukti **dipertahankan**; suite tidak lagi mengotori Git (subset uji ulang: status tidak berubah); pembersih residu hanya QA (`tolak_prod`). |
 
-### A2 - hak `anon` di schema `public` PRODUKSI (sesudah 000044)
+### A2 - hak `anon` di schema `public` PRODUKSI (historis: sesudah 000044; **DISELESAIKAN 000046**)
+
+> **Status akhir (1 Desember 2026, T8a [2a-5]):** 000046 sudah diterapkan ke produksi: **seluruh** hak
+> table/column/sequence `anon` dicabut, default privilege `postgres` tidak lagi memberi anon. Tabel di bawah
+> adalah keadaan **sebelum** 000046 dan dipertahankan sebagai bukti. Risiko yang tersisa: default privilege
+> `supabase_admin` (lihat 2ad).
 
 Sumber: `information_schema.role_table_grants` + `role_column_grants`, grantee `anon`. **21 objek** masih
 memberi anon **GRANT level-tabel ALL** (DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE).
@@ -1764,4 +1774,56 @@ sampai dicabut. RLS menahan akses baris, tetapi hak GRANT-nya ada.
 - 3 JSON untracked `*_2026-12-01.json` (sesi lalu) dihapus; versi barunya ditulis ke `qa-output/`.
 - Verifikasi: subset `qa:test` (`test_t6a_tabel`, `rls_matrix`, `regression_execute`) LULUS dan
   `git status` **tidak berubah** sesudahnya (keluaran masuk `qa-output/`).
+
+---
+
+## 2ad. T8a [2a-5] - diagnosis test_t7c3_e2e, suite penuh QA, produksi 46 migrasi (1 Desember 2026)
+
+### Diagnosis: penyebab per faktor
+
+| Faktor | Diuji | Hasil |
+|---|---|---|
+| (d) **Residu data uji QA** | 5 baris `targets` Wasilah sisa putaran 13:29 (satu `disetujui`) + 0 capaian | **PENYEBAB**. Simpan gabungan ditolak **HTTP 400 P0001**: `"Target bulan depan sudah disetujui. Untuk mengusulkan butir lain, gunakan halaman Target (tombol Ubah)."`; capaian ikut batal (`baris=0`). Setelah residu dibersihkan: langkah 2 **LULUS** (`baris=10`, satu target `diajukan`) dan 13h **LULUS**. |
+| (a) **Selektor/label bulan** | Log pemilihan: `Rabiul Awwal 1448 H (TA 1447)` (bulan 6) dan label bulan 7 terpilih tepat | **BUKAN penyebab**, tetapi pencocokan longgar (`exact=False`/`re.compile` nama saja) **diperketat**: semua pemilihan bulan kini memakai **label penuh yang di-anchor** (`^…$`) di 5 berkas uji. |
+| (b) **000046 (hak anon)** | GRANT anon dipulihkan **sementara** di QA (`scripts/db/fixes/2026-12-02_qa_pulihkan_hak_anon_sementara.sql`; anon REST `targets` 401 → 200), `test_t7c3_e2e` diulang | **BUKAN penyebab**: hasil sama, **LULUS** (195 s). Hak anon dicabut lagi (000046 dijalankan ulang; anon REST 401). |
+| (c) **000045 (label `target_paket_matriks`)** | Suite penuh + `test_t8a2_label_konsisten`/`test_t7d_paket_alquran` | **BUKAN penyebab**: semua hijau; 000045 hanya mengubah format `berlaku_mulai`. |
+
+Bukti tersimpan: `qa-output/diag_t7c3/` (layar sebelum/sesudah + JSON respons), `/tmp/diag_t7c3.log`.
+
+### Akar masalah dan perbaikan
+- **Akar:** `bersihkan_residu_qa.py` hanya membersihkan `progress_entries`, tidak `targets`. Putaran E2E yang
+  dipaksa berhenti (SIGKILL) meninggalkan target non-DUMMY; baseline QA seharusnya = produksi (Wasilah/Ghayah
+  **hanya DUMMY**). Perbaikan: pembersih kini menghapus **target Wasilah/Ghayah non-DUMMY** (idempoten, QA saja),
+  plus skrip bukti 5 ID eksplisit `scripts/db/fixes/2026-12-02_t7c3_qa_hapus_sisa_target_uji.sql`.
+- Uji `test_t6a_tabel` butir 13 diperbarui: anon kini **ditolak GRANT** (000046), bukan "0 baris RLS".
+- **Tidak ada uji yang dilonggarkan**; satu-satunya perubahan ekspektasi adalah menegaskan penolakan.
+
+### Hasil suite penuh QA (46 migrasi)
+`npm run qa:test` → **20/20 LULUS**, **1 DITUNDA** (`test_t7_target_tulis.py`), sidik jari QA **SAMA**
+(16.505 baris, 20 tabel). Rincian waktu ada di `/tmp/qa_full2.log`; lulus termasuk `test_t8a_kalender`,
+`test_t7c3_e2e` (33/33), `test_t6a_tabel`, `rls_matrix`, `regression_execute`, `test_auth_signup_closed`.
+
+### Produksi (hanya setelah langkah 3 hijau)
+- **000045**: bukti ROLLBACK — hanya definisi `target_paket_matriks` berubah; ACL/objek tetap; 44→45 di
+  transaksi lalu kembali. **000046**: bukti ROLLBACK — **147** table grant + **752** column grant + **1**
+  sequence grant hilang, **semuanya `anon`**; `default_acl` role `postgres` tidak lagi memberi anon;
+  jumlah objek tetap; 0 grant `authenticated`/`service_role` berubah.
+- Diterapkan `apply_migrations.py --env prod`: **46 migrasi** = 46 (QA juga 46).
+- Verifikasi: anon REST produksi `targets` **401/42501**; hak `anon`+`authenticated` QA vs produksi
+  **SAMA** (table 150/150, column 789/789, sequence 1/1, routine 70/70); smoke baca saja **42/42**;
+  guard A3/A3b produksi **10/10 PASS** (25 objek public, 0 hak anon); sidik jari produksi **SAMA**
+  (16.505/20) sebelum–sesudah.
+- **Kode label di `main`** sudah ada sejak `cb40009` (sebelum 000045 di produksi). Keadaan sementara saat itu:
+  UI sudah memakai label `"… H (TA …)"` sedangkan `target_paket_matriks.berlaku_mulai` masih format lama;
+  sekarang **selaras** setelah 000045 diterapkan.
+
+### Risiko (dicatat, belum selesai)
+- **Default privilege `supabase_admin`** untuk schema `public` masih memberi `anon` (tabel + fungsi) dan
+  **tidak dapat diubah oleh role `postgres`** (bukan pemilik). Mitigasi: 000046 mencabut hak objek yang ada
+  + default privilege role `postgres`; objek baru buatan `supabase_admin` masih bisa terbuka. Guard **A3**
+  (`regression_execute.py`) memeriksa 25 objek public dan **wajib dijalankan setelah setiap migrasi**.
+- **Rencana mundur 000046** (belum dijalankan): jalankan `GRANT ALL ON ALL TABLES/SEQUENCES IN SCHEMA public
+  TO anon` + pulihkan default privilege anon (sama seperti `2026-12-02_qa_pulihkan_hak_anon_sementara.sql`),
+  lalu ulangi `rls_matrix` + smoke baca. Tidak ada perubahan data; hanya hak.
+
 
