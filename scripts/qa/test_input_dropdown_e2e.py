@@ -93,7 +93,7 @@ def buka_input_bulan(page) -> None:
     page.get_by_role("button", name="Simpan", exact=True).first.wait_for(timeout=60000)
     page.click("#input-bulan")
     page.wait_for_selector('[role="option"]', timeout=20000)
-    page.get_by_role("option", name=BULAN, exact=True).first.click()
+    page.get_by_role("option", name=BULAN, exact=False).first.click()
     page.wait_for_timeout(2500)
 
 
@@ -165,7 +165,7 @@ def main() -> int:
             #     (Rabiul Akhir) terisi, sehingga "Bulan lalu" harusnya berisi, bukan "belum diisi".
             page.click("#input-bulan")
             page.wait_for_selector('[role="option"]', timeout=20000)
-            page.get_by_role("option", name="Jumadal Ula", exact=True).first.click()
+            page.get_by_role("option", name="Jumadal Ula", exact=False).first.click()
             page.wait_for_timeout(3000)
             isi = page.inner_text("main")
             kosong = [
@@ -185,7 +185,7 @@ def main() -> int:
             # Kembali ke bulan uji semula untuk langkah berikutnya.
             page.click("#input-bulan")
             page.wait_for_selector('[role="option"]', timeout=20000)
-            page.get_by_role("option", name=BULAN, exact=True).first.click()
+            page.get_by_role("option", name=BULAN, exact=False).first.click()
             page.wait_for_timeout(2800)
 
             # b. pilih dari daftar
@@ -222,7 +222,7 @@ def main() -> int:
             page.get_by_role("button", name="Simpan", exact=True).first.wait_for(timeout=60000)
             page.click("#input-bulan")
             page.wait_for_selector('[role="option"]', timeout=20000)
-            page.get_by_role("option", name=BULAN, exact=True).first.click()
+            page.get_by_role("option", name=BULAN, exact=False).first.click()
             page.wait_for_timeout(2500)
 
             # c2. pilih Tilawah lewat pencarian, lalu simpan.
@@ -281,7 +281,7 @@ def main() -> int:
             page.get_by_role("button", name="Simpan", exact=True).first.wait_for(timeout=60000)
             page.click("#input-bulan")
             page.wait_for_selector('[role="option"]', timeout=20000)
-            page.get_by_role("option", name=BULAN, exact=True).first.click()
+            page.get_by_role("option", name=BULAN, exact=False).first.click()
             page.wait_for_timeout(2500)
             ulang = teks_item(page)
             catat("e2. setelah simpan + muat ulang label tetap tampil", ulang[0] == label_simpan and PLACEHOLDER not in ulang[0],

@@ -48,6 +48,16 @@ PY = os.environ.get("QA_PYTHON", str(ROOT / ".venv-qa" / "bin" / "python"))
 PORT = int(os.environ.get("QA_PORT", "4173"))
 BASE = f"http://127.0.0.1:{PORT}"
 
+# Uji yang DIPENSIUNKAN (HANDOVER 3.8, keputusan Mudir 1 Desember 2026):
+#   test_t7_target_tulis.py menggerakkan formulir target per-mapel Al Qur'an yang sudah
+#   diganti halaman paket sejak T7d. Bukan galat lingkungan/regresi; pelaksanaannya
+#   ditunda ke T7h (pemetaan 38 kasus). Dilaporkan DITUNDA, bukan GAGAL.
+DITUNDA = [
+    ("test_t7_target_tulis.py",
+     "pensiun (T7h): formulir target per-mapel Al Qur'an sudah tidak ada sejak T7d; "
+     "digantikan uji paket test_t7d_paket_*.py"),
+]
+
 # (nama_berkas, butuh_server_browser, batas_waktu_detik)
 SUITE = [
     ("test_t8a_kalender.py", False, 600),
@@ -55,7 +65,7 @@ SUITE = [
     ("test_t7c_simpan_gabungan.py", False, 600),
     ("test_t7c3_kewajiban_target.py", False, 600),
     ("test_t7d_paket_alquran.py", False, 600),
-    ("test_t7_target_tulis.py", False, 600),
+    # DITUNDA: test_t7_target_tulis.py (lihat DITUNDA di atas)
     ("test_t7c3_form_e2e.py", True, 900),
     ("test_t7_target_ui.py", True, 900),
     ("test_t7c3_e2e.py", True, 1200),
@@ -193,6 +203,11 @@ def main():
                                   "--banding", str(fp_sebelum)], cwd=ROOT, env=ling,
                                  capture_output=True, text=True)
         sidik = banding.stdout.strip().splitlines()[-1] if banding.stdout else "?"
+
+    # Uji dipensiunkan: dilaporkan, tidak dijalankan, tidak dihitung gagal.
+    for nama, alasan in DITUNDA:
+        hasil.append((nama, "DITUNDA", alasan))
+        print(f"[DITUNDA] {nama} - {alasan}")
 
     print("\n=== RINGKASAN QA ===")
     hitung: dict[str, int] = {}

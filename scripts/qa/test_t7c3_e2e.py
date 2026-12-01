@@ -275,7 +275,11 @@ def main() -> int:  # noqa: C901
             (domain,),
         )
         nama_depan = satu(
-            "select name || ' ' || hijri_year from public.v_months_ordered where id=%s", (depan,)
+            """select case when month_no = 0 then 'Data Awal (TA ' || hijri_year || ')'
+                    else name || ' ' || case when month_no between 1 and 3 then hijri_year
+                         when month_no >= 4 then hijri_year + 1 else hijri_year end
+                         || ' H (TA ' || hijri_year || ')' end
+               from public.v_months_ordered where id=%s""", (depan,)
         )
         return dict(menunggu=menunggu, dummy=dummy, total_tanpa=total_tanpa,
                     tuntas=tuntas, level6=level6, nama_depan=nama_depan)
@@ -343,7 +347,11 @@ def main() -> int:  # noqa: C901
         tunggu_notifikasi_selesai(p)
         _progres("  kotak dibuka, tunggu notifikasi selesai")
         depan_label = satu(
-            """select name || ' ' || hijri_year from public.v_months_ordered
+            """select case when month_no = 0 then 'Data Awal (TA ' || hijri_year || ')'
+                    else name || ' ' || case when month_no between 1 and 3 then hijri_year
+                         when month_no >= 4 then hijri_year + 1 else hijri_year end
+                         || ' H (TA ' || hijri_year || ')' end
+               from public.v_months_ordered
                where id = (select public.bulan_berikutnya(%s))""",
             (bulan6,),
         )

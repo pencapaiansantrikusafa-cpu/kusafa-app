@@ -125,7 +125,7 @@ def konfirmasi_dialog(page) -> None:
 def pilih(page, id_bulan: str, bulan: str) -> None:
     page.click(f"#{id_bulan}")
     page.wait_for_selector('[role="option"]', timeout=20000)
-    page.get_by_role("option", name=bulan, exact=True).first.click()
+    page.get_by_role("option", name=bulan, exact=False).first.click()
     page.wait_for_timeout(2500)
 
 
@@ -226,6 +226,12 @@ def main() -> int:  # noqa: C901
                 page.reload(wait_until="load")
                 page.wait_for_timeout(2500)
                 pilih(page, "tahun-bulan-alquran-bulan", "Rabiul Awwal")
+                # Re-select halaqah yang sama agar tabel punya data & tombol hapus muncul
+                page.click("#halaqah-alquran")
+                page.wait_for_selector('[role="option"]', timeout=20000)
+                opsi = [o.inner_text().strip() for o in page.query_selector_all('[role="option"]')]
+                target = next((o for o in opsi if o.startswith(hlq6)), opsi[0])
+                page.get_by_role("option", name=target, exact=True).first.click()
                 page.wait_for_timeout(2000)
                 tombol_hapus2 = page.locator('button[aria-label^="Hapus capaian"]').first
                 catat("bulan terkunci: tombol hapus tetap ada untuk Mudir", tombol_hapus2.count() > 0)
