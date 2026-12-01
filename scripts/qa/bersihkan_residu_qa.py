@@ -39,7 +39,24 @@ def main():
                        "where s.id = pe.subject_id and s.domain in ('wasilah','ghayah')")
         print(f"progress_entries Wasilah/Ghayah dihapus: {n} (harus 0 setelah ini)")
 
-        # 2) Kehadiran/notes tidak disentuh (bukan baseline domain Wasilah/Ghayah).
+        # 2) Target Wasilah/Ghayah non-DUMMY adalah residu uji.
+        #    Baseline QA = produksi: SEMUA target Wasilah/Ghayah sah berbentuk DUMMY
+        #    (25 Wasilah + 11 Ghayah). Uji yang dipaksa berhenti (batas waktu / SIGKILL)
+        #    bisa meninggalkan target non-DUMMY; target seperti itu memblokir uji
+        #    berikutnya dengan pesan "Target bulan depan sudah disetujui" dan membuat
+        #    simpan gabungan ditolak. Hapus HANYA yang non-DUMMY.
+        n2 = db.execute(
+            "select count(*) from public.targets "
+            "where domain in ('wasilah','ghayah') "
+            "and coalesce(note,'') not like 'DUMMY%'").fetchone()[0]
+        if n2:
+            db.execute(
+                "delete from public.targets "
+                "where domain in ('wasilah','ghayah') "
+                "and coalesce(note,'') not like 'DUMMY%'")
+        print(f"targets Wasilah/Ghayah non-DUMMY dihapus: {n2} (harus 0 setelah ini)")
+
+        # 3) Kehadiran/notes tidak disentuh (bukan baseline domain Wasilah/Ghayah).
 
     print("QA bersih. Sidik jari acuan: alquran 2036 capaian, targets 363.")
 
