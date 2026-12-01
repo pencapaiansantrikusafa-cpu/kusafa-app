@@ -178,6 +178,23 @@ def main() -> int:  # noqa: C901
     bulan7 = satu("select id from public.hijri_months where month_no=7")
     nama6 = satu("select name from public.hijri_months where id=%s", (bulan6,))
     nama7 = satu("select name from public.hijri_months where id=%s", (bulan7,))
+
+    def label_bulan(bid: str) -> str:
+        """Label penuh dropdown bulan (format sama dengan src/lib/bulan.ts / 000045)."""
+        return satu(
+            """select case when month_no = 0 then 'Data Awal (TA ' || hijri_year || ')'
+                    else name || ' ' || case when month_no between 1 and 3 then hijri_year
+                         when month_no >= 4 then hijri_year + 1 else hijri_year end
+                         || ' H (TA ' || hijri_year || ')' end
+               from public.v_months_ordered where id=%s""",
+            (bid,),
+        )
+
+    # T8a [2a-5]: label sekarang memuat tahun. Pilih opsi lewat LABEL PENUH yang
+    # di-anchor (^...$), bukan sub-string nama bulan, supaya pilihan yang salah
+    # (mis. bulan yang sama di tahun ajaran lain) tidak bisa lolos diam-diam.
+    label6 = label_bulan(bulan6)
+    label7 = label_bulan(bulan7)
     c.execute("select subject_id, name from public.halaqah_mapel_aktif(%s,%s)", (hal_id, bulan6))
     mapel = c.fetchall()
     sid0, nama_mapel0 = mapel[0]
@@ -333,7 +350,7 @@ def main() -> int:  # noqa: C901
         tunggu_notifikasi_selesai(p)
         _progres("  tunggu notifikasi selesai")
         if p.locator("#input-wasilah-bulan").count():
-            pilih(p, "input-wasilah-bulan", nama_bulan, re.escape(nama_bulan))
+            pilih(p, "input-wasilah-bulan", nama_bulan, "^" + re.escape(nama_bulan) + "$")
         _progres("  pilih bulan selesai")
         # T7e: kotak "data belum lengkap" kini accordion TERTUTUP secara default. Buka dulu
         # supaya isi kotak (bagian Target Ilmu Wasilah) ter-render dan bisa diperiksa.
@@ -412,7 +429,7 @@ def main() -> int:  # noqa: C901
             )
 
             pilih(page, "input-halaqah-wasilah", "Level Dasar A", r"Level Dasar A")
-            pilih(page, "input-wasilah-bulan", nama6, re.escape(nama6))
+            pilih(page, "input-wasilah-bulan", label6, "^" + re.escape(label6) + "$")
             page.wait_for_timeout(1200)
             jml_awal0 = pe(sid0)
 
@@ -448,7 +465,7 @@ def main() -> int:  # noqa: C901
             page.reload(wait_until="load")
             page.get_by_role("button", name="Simpan capaian & target").wait_for(timeout=60000)
             pilih(page, "input-halaqah-wasilah", "Level Dasar A", r"Level Dasar A")
-            pilih(page, "input-wasilah-bulan", nama6, re.escape(nama6))
+            pilih(page, "input-wasilah-bulan", label6, "^" + re.escape(label6) + "$")
             page.wait_for_timeout(1500)
             n_target0 = len(target_live(sid0))
             item_sebelum4 = satu(
@@ -517,7 +534,7 @@ def main() -> int:  # noqa: C901
             page.goto(f"{BASE}/target/wasilah", wait_until="load")
             page.wait_for_timeout(1200)
             pilih(page, "target-filter-halaqah-wasilah", "Level Dasar A", r"Level Dasar A")
-            pilih(page, "target-filter-bulan-wasilah-bulan", nama7, re.escape(nama7))
+            pilih(page, "target-filter-bulan-wasilah-bulan", label7, "^" + re.escape(label7) + "$")
             page.wait_for_timeout(1500)
             body6b = page.locator("body").inner_text()
             catat(
@@ -533,7 +550,7 @@ def main() -> int:  # noqa: C901
             page.goto(f"{BASE}/target/wasilah", wait_until="load")
             page.wait_for_selector("table", timeout=60000)
             pilih(page, "target-filter-halaqah-wasilah", "Level Dasar A", r"Level Dasar A")
-            pilih(page, "target-filter-bulan-wasilah-bulan", nama7, re.escape(nama7))
+            pilih(page, "target-filter-bulan-wasilah-bulan", label7, "^" + re.escape(label7) + "$")
             page.wait_for_timeout(1800)
 
             headers = page.locator("thead th").all_inner_texts()
@@ -574,7 +591,7 @@ def main() -> int:  # noqa: C901
             page.goto(f"{BASE}/target/wasilah", wait_until="load")
             page.wait_for_timeout(1200)
             pilih(page, "target-filter-halaqah-wasilah", "Level Dasar A", r"Level Dasar A")
-            pilih(page, "target-filter-bulan-wasilah-bulan", nama7, re.escape(nama7))
+            pilih(page, "target-filter-bulan-wasilah-bulan", label7, "^" + re.escape(label7) + "$")
             page.wait_for_timeout(1500)
             teks8b = page.locator("body").inner_text()
             catat(
@@ -606,7 +623,7 @@ def main() -> int:  # noqa: C901
                 page.goto(f"{BASE}/target/wasilah", wait_until="load")
                 page.wait_for_timeout(1200)
                 pilih(page, "target-filter-halaqah-wasilah", "Level Dasar A", r"Level Dasar A")
-                pilih(page, "target-filter-bulan-wasilah-bulan", nama6, re.escape(nama6))
+                pilih(page, "target-filter-bulan-wasilah-bulan", label6, "^" + re.escape(label6) + "$")
                 page.wait_for_timeout(1500)
                 page.get_by_role("button", name="Setujui semua target halaqah ini").first.click()
                 page.wait_for_timeout(1500)
@@ -622,7 +639,7 @@ def main() -> int:  # noqa: C901
                 page.goto(f"{BASE}/target/wasilah", wait_until="load")
                 page.wait_for_timeout(1200)
                 pilih(page, "target-filter-halaqah-wasilah", "Level Dasar A", r"Level Dasar A")
-                pilih(page, "target-filter-bulan-wasilah-bulan", nama6, re.escape(nama6))
+                pilih(page, "target-filter-bulan-wasilah-bulan", label6, "^" + re.escape(label6) + "$")
                 page.wait_for_timeout(1500)
                 page.once("dialog", lambda d: d.accept())
                 page.get_by_role("button", name="Setujui semua target halaqah ini").first.click()
@@ -674,7 +691,7 @@ def main() -> int:  # noqa: C901
             page.goto(f"{BASE}/target/wasilah", wait_until="load")
             page.wait_for_timeout(1200)
             pilih(page, "target-filter-halaqah-wasilah", "Level 6", r"Level 6")
-            pilih(page, "target-filter-bulan-wasilah-bulan", nama7, re.escape(nama7))
+            pilih(page, "target-filter-bulan-wasilah-bulan", label7, "^" + re.escape(label7) + "$")
             page.wait_for_timeout(1500)
             catat(
                 "10c. Level 6 di Target: pesan tuntas tampil",
@@ -758,7 +775,7 @@ def main() -> int:  # noqa: C901
                         ada = p.locator("div.bg-sky-50", has_text="Target Ilmu Wasilah").count() > 0
                         catat(label_uji, not ada, ada_kotak=ada, url=p.url)
                         return
-                    teks = buka_target_wasilah(p, akun_x, nama6)
+                    teks = buka_target_wasilah(p, akun_x, label6)
                     if teks is None:
                         catat(label_uji, False, alasan="kotak Target Ilmu Wasilah tidak tampil")
                         return
@@ -826,7 +843,7 @@ def main() -> int:  # noqa: C901
             )
             try:
                 hp = halaman_baru()
-                teks_tuntas = buka_target_wasilah(hp, akun_masul_w, nama6)
+                teks_tuntas = buka_target_wasilah(hp, akun_masul_w, label6)
                 catat(
                     "13h. Masul Wasilah: 'Tuntas, menunggu keputusan Masul' tampil untuk mapel tuntas",
                     teks_tuntas is not None
@@ -851,12 +868,12 @@ def main() -> int:  # noqa: C901
             hp.goto(f"{BASE}/target/wasilah", wait_until="load")
             hp.wait_for_timeout(1200)
             pilih(hp, "target-filter-halaqah-wasilah", "Level Dasar A", r"Level Dasar A")
-            pilih(hp, "target-filter-bulan-wasilah-bulan", nama7, re.escape(nama7))
+            pilih(hp, "target-filter-bulan-wasilah-bulan", label7, "^" + re.escape(label7) + "$")
             hp.wait_for_timeout(1500)
             hp.get_by_role("button", name="Setujui semua target halaqah ini").first.click()
             hp.wait_for_timeout(2500)
             status_notif = satu("select status from public.targets where id=%s", (id_notif,))
-            teks_setelah = buka_target_wasilah(hp, akun_masul_w, nama6)
+            teks_setelah = buka_target_wasilah(hp, akun_masul_w, label6)
             hp.close()
             catat(
                 "13i. Setelah 'Setujui semua': target disetujui & notifikasi 0 menunggu",

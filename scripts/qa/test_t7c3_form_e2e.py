@@ -147,12 +147,12 @@ def tunggu_sukses(page, batas_detik: int = 20) -> str:
     return teks
 
 
-def isi_halaman(page, nama6: str) -> None:
-    """Pilih halaqah Level Dasar A + bulan `nama6` di halaman Input Wasilah."""
+def isi_halaman(page, label6: str) -> None:
+    """Pilih halaqah Level Dasar A + bulan (label penuh) di halaman Input Wasilah."""
     page.goto(f"{BASE}/input/wasilah", wait_until="load")
     page.get_by_role("button", name="Simpan capaian & target").wait_for(timeout=60000)
     pilih(page, "input-halaqah-wasilah", "Level Dasar A", r"Level Dasar A")
-    pilih(page, "input-wasilah-bulan", nama6, re.escape(nama6))
+    pilih(page, "input-wasilah-bulan", label6, "^" + re.escape(label6) + "$")
     page.wait_for_timeout(1200)
 
 
@@ -172,6 +172,14 @@ def main() -> int:  # noqa: C901
     bulan6 = satu("select id from public.hijri_months where month_no=6")
     bulan7 = satu("select id from public.hijri_months where month_no=7")
     nama6 = satu("select name from public.hijri_months where id=%s", (bulan6,))
+    label6 = satu(
+        """select case when month_no = 0 then 'Data Awal (TA ' || hijri_year || ')'
+                else name || ' ' || case when month_no between 1 and 3 then hijri_year
+                     when month_no >= 4 then hijri_year + 1 else hijri_year end
+                     || ' H (TA ' || hijri_year || ')' end
+           from public.v_months_ordered where id=%s""",
+        (bulan6,),
+    )
     c.execute("select subject_id, name from public.halaqah_mapel_aktif(%s,%s)", (hal_id, bulan6))
     mapel = c.fetchall()
     sid0, nama_mapel0 = mapel[0]
@@ -214,7 +222,7 @@ def main() -> int:  # noqa: C901
 
             # ---------------- 1. PENGAMPU: simpan gabungan ----------------
             login(page, akun_pengampu)
-            isi_halaman(page, nama6)
+            isi_halaman(page, label6)
             jml_awal0 = pe(sid0)
             pilih(page, f"wasilah-{sid0}", "1")
             pilih(page, f"target-{sid0}", "2")
@@ -233,7 +241,7 @@ def main() -> int:  # noqa: C901
 
             # ---------------- 2. Nilai tersimpan tampil kembali ----------------
             page.reload(wait_until="load")
-            isi_halaman(page, nama6)
+            isi_halaman(page, label6)
             page.wait_for_timeout(1500)
             tampil = page.get_by_text("Sudah ada", exact=False).count() > 0
             catat(
@@ -243,7 +251,7 @@ def main() -> int:  # noqa: C901
 
             # ---------------- 3. MASUL: simpan gabungan ----------------
             login(page, akun_masul)
-            isi_halaman(page, nama6)
+            isi_halaman(page, label6)
             jml_awal1 = pe(sid1)
             pilih(page, f"wasilah-{sid1}", "1")
             pilih(page, f"target-{sid1}", "1")

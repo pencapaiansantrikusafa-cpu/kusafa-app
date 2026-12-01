@@ -93,7 +93,7 @@ def buka_input_bulan(page) -> None:
     page.get_by_role("button", name="Simpan", exact=True).first.wait_for(timeout=60000)
     page.click("#input-bulan")
     page.wait_for_selector('[role="option"]', timeout=20000)
-    page.get_by_role("option", name=BULAN, exact=False).first.click()
+    page.get_by_role("option", name=BULAN, exact=True).first.click()
     page.wait_for_timeout(2500)
 
 
@@ -118,6 +118,21 @@ def pilih_lewat_cari(page, indeks: int, kata: str) -> str:
 def main() -> int:
     FOTO.mkdir(parents=True, exist_ok=True)
     db = psycopg.connect(env_db.ambil_env(env_local(), "DATABASE_URL"), autocommit=True, connect_timeout=30)
+    # T8a [2a-5]: label bulan kini memuat tahun; pilih dengan LABEL PENUH (exact),
+    # bukan sub-string nama, agar tidak bisa memilih bulan tahun ajaran lain.
+    global BULAN, LABEL_JUMADAL
+    def label_penuh(bulan_no: int) -> str:
+        return db.execute(
+            """select case when month_no = 0 then 'Data Awal (TA ' || hijri_year || ')'
+                    else name || ' ' || case when month_no between 1 and 3 then hijri_year
+                         when month_no >= 4 then hijri_year + 1 else hijri_year end
+                         || ' H (TA ' || hijri_year || ')' end
+               from public.v_months_ordered where month_no=%s
+               order by hijri_year desc limit 1""",
+            (bulan_no,),
+        ).fetchone()[0]
+    BULAN = label_penuh(6)
+    LABEL_JUMADAL = label_penuh(8)
     hasil: dict = {"base": BASE, "langkah": [], "lulus": 0, "gagal": []}
     mulai = dt.datetime.now(dt.timezone.utc)
     asli_semua = pulihkan_data.rekam(db)
@@ -165,7 +180,7 @@ def main() -> int:
             #     (Rabiul Akhir) terisi, sehingga "Bulan lalu" harusnya berisi, bukan "belum diisi".
             page.click("#input-bulan")
             page.wait_for_selector('[role="option"]', timeout=20000)
-            page.get_by_role("option", name="Jumadal Ula", exact=False).first.click()
+            page.get_by_role("option", name=LABEL_JUMADAL, exact=True).first.click()
             page.wait_for_timeout(3000)
             isi = page.inner_text("main")
             kosong = [
@@ -185,7 +200,7 @@ def main() -> int:
             # Kembali ke bulan uji semula untuk langkah berikutnya.
             page.click("#input-bulan")
             page.wait_for_selector('[role="option"]', timeout=20000)
-            page.get_by_role("option", name=BULAN, exact=False).first.click()
+            page.get_by_role("option", name=BULAN, exact=True).first.click()
             page.wait_for_timeout(2800)
 
             # b. pilih dari daftar
@@ -222,7 +237,7 @@ def main() -> int:
             page.get_by_role("button", name="Simpan", exact=True).first.wait_for(timeout=60000)
             page.click("#input-bulan")
             page.wait_for_selector('[role="option"]', timeout=20000)
-            page.get_by_role("option", name=BULAN, exact=False).first.click()
+            page.get_by_role("option", name=BULAN, exact=True).first.click()
             page.wait_for_timeout(2500)
 
             # c2. pilih Tilawah lewat pencarian, lalu simpan.
@@ -281,7 +296,7 @@ def main() -> int:
             page.get_by_role("button", name="Simpan", exact=True).first.wait_for(timeout=60000)
             page.click("#input-bulan")
             page.wait_for_selector('[role="option"]', timeout=20000)
-            page.get_by_role("option", name=BULAN, exact=False).first.click()
+            page.get_by_role("option", name=BULAN, exact=True).first.click()
             page.wait_for_timeout(2500)
             ulang = teks_item(page)
             catat("e2. setelah simpan + muat ulang label tetap tampil", ulang[0] == label_simpan and PLACEHOLDER not in ulang[0],

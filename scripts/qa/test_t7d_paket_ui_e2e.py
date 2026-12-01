@@ -46,6 +46,7 @@ import csv
 import json
 import os
 import pathlib
+import re
 import signal
 import time
 
@@ -151,7 +152,7 @@ def _jalankan(  # noqa: C901
         page.goto(f"{BASE}/target/alquran", wait_until="load")
         page.wait_for_selector("main", timeout=60000)
         pilih(page, "target-alquran-filter-halaqah", KODE, KODE)
-        pilih(page, "target-alquran-filter-bulan-bulan", NAMA_BULAN, NAMA_BULAN)
+        pilih(page, "target-alquran-filter-bulan-bulan", NAMA_BULAN, "^" + re.escape(NAMA_BULAN) + "$")
         page.wait_for_timeout(1600)
 
     def baris(nama: str):
@@ -352,7 +353,14 @@ def main() -> int:  # noqa: C901
     BULAN = satu(
         "select id from public.hijri_months where id = (select public.target_bulan_berjalan('alquran'))"
     )
-    NAMA_BULAN = satu("select name from public.hijri_months where id=%s", (BULAN,))
+    NAMA_BULAN = satu(
+        """select case when month_no = 0 then 'Data Awal (TA ' || hijri_year || ')'
+                else name || ' ' || case when month_no between 1 and 3 then hijri_year
+                     when month_no >= 4 then hijri_year + 1 else hijri_year end
+                     || ' H (TA ' || hijri_year || ')' end
+           from public.v_months_ordered where id=%s""",
+        (BULAN,),
+    )
     GURU_NAMA = satu(
         """select p.full_name from public.halaqahs h
            join public.halaqah_teachers ht on ht.halaqah_id = h.id

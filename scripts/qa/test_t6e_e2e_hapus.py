@@ -125,7 +125,7 @@ def konfirmasi_dialog(page) -> None:
 def pilih(page, id_bulan: str, bulan: str) -> None:
     page.click(f"#{id_bulan}")
     page.wait_for_selector('[role="option"]', timeout=20000)
-    page.get_by_role("option", name=bulan, exact=False).first.click()
+    page.get_by_role("option", name=bulan, exact=True).first.click()
     page.wait_for_timeout(2500)
 
 
@@ -139,6 +139,15 @@ def main() -> int:  # noqa: C901
     del_mudir_awal = db.execute(
         "select count(*) from public.change_log where tabel='progress_entries' and aksi='delete' "
         "and aktor_role='mudir'").fetchone()[0]
+
+    # T8a [2a-5]: label bulan memuat tahun -> pilih label PENUH (exact), bukan sub-string.
+    LABEL6 = db.execute(
+        """select case when month_no = 0 then 'Data Awal (TA ' || hijri_year || ')'
+                else name || ' ' || case when month_no between 1 and 3 then hijri_year
+                     when month_no >= 4 then hijri_year + 1 else hijri_year end
+                     || ' H (TA ' || hijri_year || ')' end
+           from public.v_months_ordered where month_no=6 order by hijri_year desc limit 1"""
+    ).fetchone()[0]
 
     # konteks: halaqah Al Qur'an berisi pada bulan 6 (Rabiul Awwal)
     hlq6 = db.execute(
@@ -165,7 +174,7 @@ def main() -> int:  # noqa: C901
             login(page, akun("mudir"))
             page.goto(f"{BASE}/capaian/alquran", wait_until="load")
             page.wait_for_timeout(2500)
-            pilih(page, "tahun-bulan-alquran-bulan", "Rabiul Awwal")
+            pilih(page, "tahun-bulan-alquran-bulan", LABEL6)
             # pilih halaqah HLQ-PA-3 (banyak baris) bila ada
             page.click("#halaqah-alquran")
             page.wait_for_selector('[role="option"]', timeout=20000)
@@ -225,7 +234,7 @@ def main() -> int:  # noqa: C901
             try:
                 page.reload(wait_until="load")
                 page.wait_for_timeout(2500)
-                pilih(page, "tahun-bulan-alquran-bulan", "Rabiul Awwal")
+                pilih(page, "tahun-bulan-alquran-bulan", LABEL6)
                 # Re-select halaqah yang sama agar tabel punya data & tombol hapus muncul
                 page.click("#halaqah-alquran")
                 page.wait_for_selector('[role="option"]', timeout=20000)
