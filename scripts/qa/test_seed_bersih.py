@@ -39,7 +39,7 @@ import sys
 
 import psycopg
 
-OUT = pathlib.Path("docs/qa") / f"seed_bersih_{datetime.date.today().isoformat()}.json"
+OUT = pathlib.Path("qa-output") / f"seed_bersih_{datetime.date.today().isoformat()}.json"
 hasil: list[dict] = []
 
 

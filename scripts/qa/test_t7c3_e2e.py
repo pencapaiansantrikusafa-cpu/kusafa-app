@@ -19,7 +19,8 @@ Yang diperiksa:
      domainnya/Mudir/Admin (jumlah & daftar = database), "belum punya target"
      semantik baru, "Tuntas, menunggu keputusan Masul", Level 6 tidak dihitung,
      target DUMMY ditandai, role lain tidak melihat, hilang setelah "Setujui semua".
-      Tangkapan layar notifikasi HP + desktop di docs/qa/t7c3/.
+      Tangkapan layar notifikasi HP + desktop di qa-output/t7c3/ (bukti sengaja di-commit
+      disimpan di docs/qa/t7c3/).
 
 Pakai:
   npm run build
@@ -64,8 +65,8 @@ import psycopg
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("BASE_URL", "http://localhost:4173")
-HASIL = pathlib.Path(os.environ.get("HASIL", "docs/qa/t7c3_e2e.json"))
-FOTO = pathlib.Path(os.environ.get("FOTO", "docs/qa/t7c3"))
+HASIL = pathlib.Path(os.environ.get("HASIL", "qa-output/t7c3_e2e.json"))
+FOTO = pathlib.Path(os.environ.get("FOTO", "qa-output/t7c3"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 import sys  # noqa: E402

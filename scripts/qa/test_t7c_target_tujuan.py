@@ -678,7 +678,7 @@ ok, val, err = call("masul_wasilah", "select public.riwayat_target(%s,null,%s)",
 ada_butir = ok and val and any(r.get("butir") for r in val[0])
 record("H2 riwayat_target menyertakan butir tujuan akhir", bool(ada_butir), err or "butir ada")
 
-out = ROOT / "docs" / "qa" / "test_t7c_target_tujuan.json"
+out = ROOT / "qa-output" / "test_t7c_target_tujuan.json"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps({"lulus": sum(x["ok"] for x in results),
                            "gagal": sum(not x["ok"] for x in results),

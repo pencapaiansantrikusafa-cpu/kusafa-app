@@ -18,3 +18,7 @@ supabase/seed/*.sql
 
 # Lingkungan uji QA lokal (Playwright)
 .venv-qa/
+
+# Keluaran uji (JSON, tangkapan layar): regenerable, jangan di-commit.
+# Bukti yang sengaja dijadikan rujukan di-commit eksplisit di docs/qa/.
+qa-output/

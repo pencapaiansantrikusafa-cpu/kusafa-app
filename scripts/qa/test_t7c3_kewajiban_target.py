@@ -44,7 +44,7 @@ import pathlib
 
 import psycopg
 
-OUT = pathlib.Path("docs/qa/t7c3_kewajiban_target.json")
+OUT = pathlib.Path("qa-output/t7c3_kewajiban_target.json")
 LULUS = 0
 GAGAL: list[str] = []
 RINCIAN: list[dict] = []

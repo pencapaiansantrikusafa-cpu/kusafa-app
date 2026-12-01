@@ -46,7 +46,7 @@ import sys
 
 import psycopg
 
-HASIL = pathlib.Path("docs/qa/t6b_input_wasilah.json")
+HASIL = pathlib.Path("qa-output/t6b_input_wasilah.json")
 LULUS = 0
 GAGAL: list[str] = []
 RINCIAN: list[dict] = []

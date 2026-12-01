@@ -48,7 +48,7 @@ from pathlib import Path
 import psycopg
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "docs" / "qa" / f"data_awal_tahun_kedua_{datetime.date.today().isoformat()}.json"
+OUT = ROOT / "qa-output" / f"data_awal_tahun_kedua_{datetime.date.today().isoformat()}.json"
 
 env: dict[str, str] = {}
 for line in open(env_db.env_path_override() or (ROOT / ".env.local"), encoding="utf-8"):

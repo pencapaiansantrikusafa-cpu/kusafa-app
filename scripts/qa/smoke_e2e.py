@@ -12,7 +12,7 @@ baris progress_entries untuk halaqah uji, lalu menghapus HANYA baris dengan
 ke nilai semula. Tidak menyentuh baris lain.
 
 Kata sandi dibaca dari berkas pengguna per lingkungan (users.qa.csv / users.prod.csv) dan TIDAK pernah dicetak.
-Laporan ringkas → docs/qa/smoke_e2e_<tanggal>[_prod].json.
+Laporan ringkas → qa-output/smoke_e2e_<tanggal>[_prod].json.
 
 Jalankan:
     .venv-qa/bin/python scripts/qa/smoke_e2e.py
@@ -63,7 +63,7 @@ DATA_UJI = os.environ.get("DATA_UJI", "0" if "vercel" in BASE else "1") != "0"
 HALAQAH_UJI = os.environ.get("HALAQAH", "HLQ-PA-1")
 BULAN_UJI = os.environ.get("BULAN", "Rabiul Akhir")
 SUFFIX = "_prod" if "vercel" in BASE else ""
-OUT = ROOT / "docs" / "qa" / f"smoke_e2e_{datetime.date.today().isoformat()}{SUFFIX}.json"
+OUT = ROOT / "qa-output" / f"smoke_e2e_{datetime.date.today().isoformat()}{SUFFIX}.json"
 
 URUT = ["mudir", "admin", "masul_alquran", "masul_wasilah", "masul_ghayah", "musyrif", "mudarris"]
 ROLES = [r for r in os.environ.get("ROLES", "").split(",") if r] or URUT

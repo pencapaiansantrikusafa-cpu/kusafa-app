@@ -367,7 +367,7 @@ if any_month:
         rec("B8_month_is_open_callable", False, f"Error: {e}")
 
 conn.close()
-outpath = ROOT/'docs'/'qa'/f'db_tests_{datetime.date.today().isoformat()}.json'
+outpath = ROOT/'qa-output'/f'db_tests_{datetime.date.today().isoformat()}.json'
 outpath.parent.mkdir(parents=True, exist_ok=True)
 outpath.write_text(json.dumps(out, indent=2, default=str), encoding='utf-8')
 print('WROTE', outpath)

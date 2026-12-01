@@ -48,7 +48,7 @@ import sys
 
 import psycopg
 
-OUT = pathlib.Path("docs/qa/t6e_hapus_capaian.json")
+OUT = pathlib.Path("qa-output/t6e_hapus_capaian.json")
 LULUS = 0
 GAGAL: list[str] = []
 RINCIAN: list[dict] = []

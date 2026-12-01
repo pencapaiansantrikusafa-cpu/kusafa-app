@@ -44,7 +44,7 @@ import time
 
 import psycopg
 
-OUT = pathlib.Path("docs/qa/t7d_paket_alquran.json")
+OUT = pathlib.Path("qa-output/t7d_paket_alquran.json")
 LULUS = 0
 GAGAL: list[str] = []
 RINCIAN: list[dict] = []
@@ -298,6 +298,7 @@ def main() -> int:  # noqa: C901
     catat("11. Rollback: targets kembali 363", kembali, targets=n_akhir)
     conn.close()
 
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"lulus": LULUS, "gagal": GAGAL, "rincian": RINCIAN}, indent=2))
     print(f"LULUS {LULUS} / GAGAL {len(GAGAL)}")
     for g in GAGAL:

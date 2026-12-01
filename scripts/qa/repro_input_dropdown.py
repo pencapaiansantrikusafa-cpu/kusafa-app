@@ -39,8 +39,8 @@ import time
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("BASE_URL", "http://localhost:4173")
-HASIL = pathlib.Path(os.environ.get("HASIL", "docs/qa/repro_input_dropdown.json"))
-FOTO = pathlib.Path(os.environ.get("FOTO", "docs/qa/bug_dropdown"))
+HASIL = pathlib.Path(os.environ.get("HASIL", "qa-output/repro_input_dropdown.json"))
+FOTO = pathlib.Path(os.environ.get("FOTO", "qa-output/bug_dropdown"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 AKUN = env_db.users_csv_untuk_target()
 

@@ -49,8 +49,8 @@ import sys
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("BASE_URL", "http://localhost:4173")
-HASIL = pathlib.Path(os.environ.get("HASIL", "docs/qa/t6d_tab_capaian.json"))
-FOTO = pathlib.Path(os.environ.get("FOTO", "docs/qa/t6d"))
+HASIL = pathlib.Path(os.environ.get("HASIL", "qa-output/t6d_tab_capaian.json"))
+FOTO = pathlib.Path(os.environ.get("FOTO", "qa-output/t6d"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 TAB = '[role="tab"]'
 

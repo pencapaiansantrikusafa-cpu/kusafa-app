@@ -44,7 +44,7 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "docs" / "qa" / f"auth_signup_closed_{datetime.date.today().isoformat()}.json"
+OUT = ROOT / "qa-output" / f"auth_signup_closed_{datetime.date.today().isoformat()}.json"
 
 env: dict[str, str] = {}
 for line in open(env_db.env_path_override() or (ROOT / ".env.local"), encoding="utf-8"):

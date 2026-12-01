@@ -44,7 +44,7 @@ import sys
 
 import psycopg
 
-OUT = pathlib.Path("docs/qa/t7c_simpan_gabungan.json")
+OUT = pathlib.Path("qa-output/t7c_simpan_gabungan.json")
 LULUS = 0
 GAGAL: list[str] = []
 RINCIAN: list[dict] = []

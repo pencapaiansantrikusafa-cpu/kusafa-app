@@ -18,8 +18,8 @@ Sengaja memakai query COUNT/checksum di sisi server, bukan mengambil semua baris
 
 Pakai:
   python scripts/qa/db_fingerprint.py                      # cetak sidik jari sekarang
-  python scripts/qa/db_fingerprint.py --simpan docs/qa/x.json   # simpan untuk banding
-  python scripts/qa/db_fingerprint.py --banding docs/qa/x.json  # banding dengan berkas
+  python scripts/qa/db_fingerprint.py --simpan qa-output/x.json   # simpan untuk banding
+  python scripts/qa/db_fingerprint.py --banding qa-output/x.json  # banding dengan berkas
   # hasil: keluar 0 bila SAMA, 1 bila BERBEDA (daftar tabel yang berubah dicetak)
 
 Catatan: hanya MEMBACA. Tidak pernah menulis ke database.

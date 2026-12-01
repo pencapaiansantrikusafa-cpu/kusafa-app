@@ -55,7 +55,7 @@ import psycopg
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("BASE_URL", "http://localhost:4173")
-HASIL = pathlib.Path(os.environ.get("HASIL", "docs/qa/t7c3_form_e2e.json"))
+HASIL = pathlib.Path(os.environ.get("HASIL", "qa-output/t7c3_form_e2e.json"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 import db_fingerprint  # noqa: E402

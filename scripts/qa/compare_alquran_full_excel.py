@@ -69,7 +69,7 @@ import psycopg
 ROOT = Path(__file__).resolve().parents[2]
 XLSX = ROOT / "data/source/3-Al Quran (halaqah dan pencapaian).xlsx"
 DROPDOWN = ROOT / "data/source/2-Dropdown Input Kurikulum KUSAFA.xlsx"
-OUT = ROOT / "docs" / "qa" / f"alquran_full_excel_{datetime.date.today().isoformat()}.json"
+OUT = ROOT / "qa-output" / f"alquran_full_excel_{datetime.date.today().isoformat()}.json"
 
 MONTHS = ["Data Awal", "Syawwal", "Dzul Qa'dah", "Dzul Hijjah", "Muharram", "Shafar",
           "Rabiul Awwal", "Rabiul Akhir", "Jumadal Ula", "Jumadal Akhir", "Rajab",

@@ -53,8 +53,8 @@ import psycopg
 from playwright.sync_api import Page, sync_playwright
 
 BASE = os.environ.get("BASE_URL", "http://localhost:4173")
-HASIL = pathlib.Path(os.environ.get("HASIL", "docs/qa/t7d_paket_ui_e2e.json"))
-FOTO = pathlib.Path(os.environ.get("FOTO", "docs/qa/t7d"))
+HASIL = pathlib.Path(os.environ.get("HASIL", "qa-output/t7d_paket_ui_e2e.json"))
+FOTO = pathlib.Path(os.environ.get("FOTO", "qa-output/t7d"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 import sys  # noqa: E402

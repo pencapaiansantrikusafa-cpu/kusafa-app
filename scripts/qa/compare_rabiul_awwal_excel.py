@@ -58,7 +58,7 @@ import psycopg
 
 ROOT = Path(__file__).resolve().parents[2]
 XLSX = ROOT / "data/source/3-Al Quran (halaqah dan pencapaian).xlsx"
-OUT = ROOT / "docs" / "qa" / f"rabiul_awwal_excel_{datetime.date.today().isoformat()}.json"
+OUT = ROOT / "qa-output" / f"rabiul_awwal_excel_{datetime.date.today().isoformat()}.json"
 
 env: dict[str, str] = {}
 for line in open(ROOT / ".env.local", encoding="utf-8"):

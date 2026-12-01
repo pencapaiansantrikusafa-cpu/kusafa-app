@@ -50,7 +50,7 @@ from pathlib import Path
 import psycopg
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "docs" / "qa" / f"regression_execute_{datetime.date.today().isoformat()}.json"
+OUT = ROOT / "qa-output" / f"regression_execute_{datetime.date.today().isoformat()}.json"
 
 env: dict[str, str] = {}
 for line in open(env_db.env_path_override() or (ROOT / ".env.local"), encoding="utf-8"):
@@ -142,6 +142,23 @@ try:
     )
 except Exception as e:  # noqa: BLE001
     rec("A2_tidak_ada_fungsi_public_ber_execute_public", False, f"Error: {type(e).__name__}: {e}")
+
+# ------------------------------------------------------------------ A3. anon TANPA hak SELECT pada tabel terproteksi
+# Sejak migrasi 000044 anon tidak punya hak apa pun pada `change_log`, `app_settings`,
+# `targets` (bukan sekadar disembunyikan RLS). Regresi anon = anon TIDAK mendapat DATA:
+# `has_table_privilege('anon', …, 'SELECT')` harus false, sehingga REST/anon mengembalikan
+# 401/42501 (tanpa data), bukan 200 + 0 baris.
+for _t in ("change_log", "app_settings", "targets"):
+    try:
+        _ya = satu(f"select has_table_privilege('anon', 'public.{_t}', 'SELECT')")
+        rec(
+            f"A3_anon_tanpa_select_{_t}",
+            _ya is False,
+            f"anon SELECT { _t }={_ya} (harus False; anon tanpa hak sejak 000044).",
+            {"anon_select": bool(_ya)},
+        )
+    except Exception as e:  # noqa: BLE001
+        rec(f"A3_anon_tanpa_select_{_t}", False, f"Error: {type(e).__name__}: {e}")
 
 
 # Pastikan beberapa fungsi inti tetap punya EXECUTE untuk authenticated (sanity, bukan regresi):

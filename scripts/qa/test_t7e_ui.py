@@ -54,8 +54,8 @@ import time
 from playwright.sync_api import Page, sync_playwright
 
 BASE = os.environ.get("BASE_URL", "http://localhost:4173")
-HASIL = pathlib.Path(os.environ.get("HASIL", "docs/qa/t7e_e2e.json"))
-FOTO = pathlib.Path(os.environ.get("FOTO", "docs/qa/t7e"))
+HASIL = pathlib.Path(os.environ.get("HASIL", "qa-output/t7e_e2e.json"))
+FOTO = pathlib.Path(os.environ.get("FOTO", "qa-output/t7e"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 import db_fingerprint  # noqa: E402

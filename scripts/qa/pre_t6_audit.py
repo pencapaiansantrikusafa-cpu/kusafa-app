@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Audit pra-T6 KUSAFA. Membaca .env.local, tidak mencetak rahasia.
-Menulis laporan ke docs/qa/pre-t6-audit-YYYY-MM-DD.md dan ringkasan JSON.
+Menulis laporan ke qa-output/pre-t6-audit-YYYY-MM-DD.md dan ringkasan JSON.
 Uji tulis DB dibungkus transaksi dan ROLLBACK.
 """
 from __future__ import annotations
@@ -47,8 +47,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORT_DATE = datetime.date.today().isoformat()
-REPORT_MD = ROOT / "docs" / "qa" / f"pre-t6-audit-{REPORT_DATE}.md"
-REPORT_JSON = ROOT / "docs" / "qa" / f"pre-t6-audit-{REPORT_DATE}.json"
+REPORT_MD = ROOT / "qa-output" / f"pre-t6-audit-{REPORT_DATE}.md"
+REPORT_JSON = ROOT / "qa-output" / f"pre-t6-audit-{REPORT_DATE}.json"
 
 SENSITIVE_PATTERNS = {
     "JWT(eyJ...)": re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),

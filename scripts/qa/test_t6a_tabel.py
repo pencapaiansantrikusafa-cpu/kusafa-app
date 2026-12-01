@@ -56,7 +56,7 @@ def env_local() -> dict[str, str]:
     return env
 
 
-HASIL = pathlib.Path("docs/qa/t6a_tabel.json")
+HASIL = pathlib.Path("qa-output/t6a_tabel.json")
 LULUS = 0
 GAGAL: list[str] = []
 RINCIAN: list[dict] = []

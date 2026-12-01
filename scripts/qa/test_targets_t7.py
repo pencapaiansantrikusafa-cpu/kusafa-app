@@ -429,7 +429,7 @@ if all_anon_denied:
     record("Semua fungsi bernama target tidak dapat di-EXECUTE anon", True, f"{len(funcs)} fungsi")
 
 # Simpan hasil yang tidak mengandung data murid.
-out = ROOT / "docs/qa/test_targets_t7.json"
+out = ROOT / "qa-output/test_targets_t7.json"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps({"lulus": sum(x["ok"] for x in results), "gagal": sum(not x["ok"] for x in results), "hasil": results}, indent=2, ensure_ascii=False), encoding="utf-8")
 failed = [x["uji"] for x in results if not x["ok"]]

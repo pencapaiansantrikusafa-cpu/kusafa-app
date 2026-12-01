@@ -55,8 +55,8 @@ import pulihkan_data  # noqa: E402
 import pulihkan_data  # noqa: E402
 
 BASE = os.environ.get("BASE_URL", "http://localhost:4173")
-HASIL = pathlib.Path(os.environ.get("HASIL", "docs/qa/e2e_input_dropdown.json"))
-FOTO = pathlib.Path(os.environ.get("FOTO", "docs/qa/bug_dropdown"))
+HASIL = pathlib.Path(os.environ.get("HASIL", "qa-output/e2e_input_dropdown.json"))
+FOTO = pathlib.Path(os.environ.get("FOTO", "qa-output/bug_dropdown"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PLACEHOLDER = "belum diisi"
 BULAN = "Rabiul Awwal"

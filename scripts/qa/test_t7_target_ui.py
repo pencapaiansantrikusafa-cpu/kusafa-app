@@ -54,8 +54,8 @@ import time
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("BASE_URL", "http://localhost:4173")
-HASIL = pathlib.Path(os.environ.get("HASIL", "docs/qa/t7_target_ui.json"))
-FOTO = pathlib.Path(os.environ.get("FOTO", "docs/qa/t7"))
+HASIL = pathlib.Path(os.environ.get("HASIL", "qa-output/t7_target_ui.json"))
+FOTO = pathlib.Path(os.environ.get("FOTO", "qa-output/t7"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 TAB = '[role="tab"]'
 

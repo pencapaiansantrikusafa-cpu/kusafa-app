@@ -50,8 +50,8 @@ import psycopg
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("BASE_URL", "http://localhost:4173")
-HASIL = pathlib.Path(os.environ.get("HASIL", "docs/qa/t6d2_e2e_masul.json"))
-FOTO = pathlib.Path(os.environ.get("FOTO", "docs/qa/t6d2"))
+HASIL = pathlib.Path(os.environ.get("HASIL", "qa-output/t6d2_e2e_masul.json"))
+FOTO = pathlib.Path(os.environ.get("FOTO", "qa-output/t6d2"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 LULUS = 0
 GAGAL: list[str] = []
