@@ -1663,8 +1663,13 @@ label tahun 1–3 = TA, 4–12 = TA+1, bulan 0 = "Data Awal (TA)"; Wali ditunda 
   `authenticated` gagal "permission denied for table books". Migrasi memberi `GRANT ALL` (RLS tetap penjaga).
 - `20261201000044_qa_grant_pulihkan_pengecualian.sql` (commit `c30352b`): `GRANT ALL` menghidupkan kembali hak
   tulis pada **3 tabel yang sengaja SELECT-only**, jadi dipulihkan ke keadaan produksi: `change_log`,
-  `app_settings`, `targets` (SELECT untuk `authenticated`, anon tanpa hak). Keduanya **idempoten & no-op di
-  produksi**. QA kini **44 migrasi** tercatat.
+  `app_settings`, `targets` (SELECT untuk `authenticated`, anon tanpa hak). QA kini **44 migrasi** tercatat.
+- **KOREKSI (T8a [2a], 1 Des 2026): klaim "no-op di produksi" KELIRU.** Bukti ACL di produksi (transaksi
+  ROLLBACK, `scripts/qa/acl_diff_rollback.py`) menunjukkan 000043+000044 menimbulkan selisih **24** hak:
+  **produksi memberi `anon` SELECT pada `targets`**, sedangkan QA (sesudah 000044) tidak. Menjalankan 000044 di
+  produksi akan **mencabut** SELECT `anon` itu (perubahan ACL nyata; **tanpa dampak fungsional** karena policy
+  `targets_read` hanya `authenticated`). Migrasi **BELUM** diterapkan ke produksi (tetap **42**); menunggu
+  keputusan Mudir (terima migrasi vs tulis ulang 000044). Lihat HANDOVER 2 "Langkah berikutnya 0a".
 
 ### Kegagalan suite yang DIPERBAIKI (perbedaan kebersihan data / hak lingkungan)
 

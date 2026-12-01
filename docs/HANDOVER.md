@@ -163,6 +163,28 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ### Langkah berikutnya (berurutan)
 
+0a. **T8a [2a] — BERHENTI di butir A (1 Desember 2026). Menunggu keputusan Mudir soal paritas ACL produksi.**
+   - **LANGKAH 0 selesai:** sidik jari awal produksi **16.505 baris/20 tabel**, QA **16.512/20**; `qa:test`
+     awal **19/21 LULUS** (2 GAGAL). Kegagalan `test_t7c_target_tujuan` **G1** (DUMMY Wasilah 24 vs 25) adalah
+     residu uji QA: satu baris `targets` Wasilah (id `dfc518b3…`) kehilangan note DUMMY. Dibersihkan lalu
+     dipulihkan (skrip `2026-12-01_t8a_qa_hapus_1_target_wasilah_sisa_uji.sql` +
+     `2026-12-01_t8a_qa_kembalikan_1_target_wasilah_dummy.sql`, keduanya commit sebelum eksekusi) → QA kembali
+     **327/25/11 = produksi**. Uji ulang **48/48**. Kegagalan `test_t7_target_tulis` = **DITUNDA** (butir 16 →
+     keputusan 3.8). Jadi suite QA sah = **20/21 LULUS, 1 DITUNDA**.
+   - **Butir A — BERHENTI:** bukti ACL di PRODUKSI (transaksi ROLLBACK, skrip baru
+     `scripts/qa/acl_diff_rollback.py`) menunjukkan 000043+000044 **TIDAK no-op** di produksi: selisih **24**
+     (1 table grant + 23 column grant). Rinciannya: **produksi kini memberi `anon` SELECT pada `targets`**,
+     sedangkan QA (sesudah 000044) **tidak**. Menjalankan 000044 di produksi akan **mencabut** SELECT `anon`
+     pada `targets` = perubahan ACL nyata (bukan no-op), walau **tanpa dampak fungsional** karena policy
+     `targets_read` hanya untuk `authenticated` (RLS tetap menolak `anon`). STATUS 2ab baris "no-op di produksi /
+     anon tanpa hak" karena itu **keliru** dan sudah ditandai. **Mudir harus memutuskan:** (a) terima migrasi
+     (produksi selaras QA + niat desain "anon tanpa hak", nol dampak fungsional), atau (b) produksi dibiarkan dan
+     000044 ditulis ulang agar tidak mencabut SELECT anon. **Migrasi BELUM diterapkan ke produksi** (tetap 42).
+   - **Butir B dan C belum dikerjakan** sesi ini (A adalah gerbang henti + disiplin 2 sub-tugas/sesi). Repo masih
+     membawa 58 berkas keluaran uji lama di `docs/qa/` (kotor) — akan dibereskan di butir B sesi berikutnya.
+   - **Sidik jari akhir:** produksi **SAMA** (16.505/20, tidak tersentuh). QA 16.512/20; checksum `targets`
+     berubah hanya karena `change_log` (append-only) bertambah 2 baris (delete + insert pemulihan); jumlah baris
+     `targets` tetap 363 dan isi kembali identik produksi.
 0. **T7g SELESAI (LANGKAH 0-7): 1 Desember 2026.** LANGKAH 0b/1/2/4 = pelari uji QA + guard produksi +
    aturan AGENTS.md + `docs/DEPLOY.md` (rincian STATUS bagian 2ab). LANGKAH 5 = **suite penuh di QA: 16/21
    LULUS**, sidik jari QA SAMA, sidik jari PRODUKSI SAMA; 4 kegagalan diperbaiki (kebersihan data + hak GRANT
@@ -315,6 +337,17 @@ Berlaku di atas 3.2.
   Mudir/Admin**; (3) **kelola pengguna (akun)** — **Mudir/Admin saja**. Ini mengikuti keputusan kalender
   T8a di 3.6 dan migrasi `000042` (yang sudah diimplementasi). Butir 15 kini **ditutup**.
 
+### 3.8 `test_t7_target_tulis.py` DIPENSIUNKAN (keputusan Mudir, 1 Desember 2026)
+
+- **Keputusan:** uji `test_t7_target_tulis.py` (38 kasus, T7 2/2) **PENSIUNKAN**, karena usang sejak T7d:
+  `/target/alquran` kini memakai halaman paket (`FormTargetPaket`), sedangkan uji ini menggerakkan formulir
+  per-mapel Al Qur'an yang sudah tidak ada (timeout di klik "Ajukan target" pertama). Bukan galat lingkungan,
+  bukan regresi.
+- **Syarat sebelum pensiun:** petakan **38 kasus** ke uji pengganti (`test_t7d_paket_*`, `test_t7c3_*`).
+  Kasus yang **belum tercakup** ditulis ulang untuk **alur paket** (bukan dibuang tanpa pengganti).
+- **Waktu pengerjaan:** **T7h**, **SETELAH T8a [2/2]** selesai. **Bukan** dikerjakan di T8a [2a].
+- Efek langsung: laporan suite QA sah berbunyi "**20/21 LULUS, 1 DITUNDA**" (yang ditunda = uji ini).
+
 ---
 
 ## 4. Status Supabase
@@ -357,7 +390,8 @@ Berlaku di atas 3.2.
     (2) **kunci bulan** — Masul boleh mengunci domainnya sendiri, **membuka kunci hanya Mudir/Admin**;
     (3) **kelola pengguna (akun)** — Mudir/Admin saja. Lihat LANGKAH 0b tugas T7g dan catatan bagian 5f.
 
-16. **`test_t7_target_tulis.py` DITUNDA — butuh keputusan Mudir (T7g-B, 1 Desember 2026).** Uji ini
+16. **`test_t7_target_tulis.py` — SUDAH DIPUTUSKAN Mudir 1 Desember 2026 (lihat 3.8): PENSIUNKAN di T7h
+    setelah pemetaan 38 kasus ke uji pengganti.** Rincian lama (sebelum diputuskan) — (T7g-B, 1 Desember 2026). Uji ini
     (38 kasus, dari T7 2/2) menggerakkan **formulir target per-mapel Al Qur'an** (`FormTarget`,
     `judul-form-target`, `target-santri`/`target-mapel`/`target-nilai`, tombol `"Ajukan target"`). Sejak
     T7d (commit `49c8a46`), `/target/alquran` memakai **halaman paket** (`FormTargetPaket`, tombol
