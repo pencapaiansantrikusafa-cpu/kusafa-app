@@ -7,6 +7,7 @@ import SantriPage from "./pages/SantriPage";
 import InputPage from "./pages/InputPage";
 import TargetPage from "./pages/TargetPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
+import PengaturanKalenderPage from "./pages/PengaturanKalenderPage";
 import AppLayout from "./components/AppLayout";
 
 function Memuat() {
@@ -44,8 +45,13 @@ export default function App() {
         <Route path="input/:domain" element={<InputPage />} />
         <Route path="target" element={<TargetPage />} />
         <Route path="target/:domain" element={<TargetPage />} />
+        <Route path="pengaturan" element={<Navigate to="/pengaturan/kalender" replace />} />
+        <Route path="pengaturan/kalender" element={<PengaturanKalenderPage />} />
+        <Route path="pengaturan/kalender/:domain" element={<PengaturanKalenderPage />} />
         {items
-          .filter((i) => i.key !== "capaian" && i.key !== "input" && i.key !== "target")
+          .filter(
+            (i) => i.key !== "capaian" && i.key !== "input" && i.key !== "target" && i.key !== "pengaturan",
+          )
           .map((i) => (
             <Route
               key={i.key}

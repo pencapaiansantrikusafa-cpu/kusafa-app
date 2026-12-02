@@ -61,6 +61,7 @@ DITUNDA = [
 # (nama_berkas, butuh_server_browser, batas_waktu_detik)
 SUITE = [
     ("test_t8a_kalender.py", False, 600),
+    ("test_t8a_ui.py", True, 900),
     ("test_t7c_target_tujuan.py", False, 600),
     ("test_t7c_simpan_gabungan.py", False, 600),
     ("test_t7c3_kewajiban_target.py", False, 600),

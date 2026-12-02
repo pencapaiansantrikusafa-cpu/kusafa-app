@@ -63,6 +63,10 @@ Dibaca bersama `docs/STATUS.md` (kondisi nyata) dan `docs/HANDOVER.md` (serah te
 | `KonfirmasiPutaran.tsx` | Dialog "Capaian lebih kecil dari bulan lalu. Pengulangan atau khatam?" - memakai teks dropdown, bukan angka posisi. |
 | `GrafikGaris.tsx` | Grafik garis SVG sederhana; bulan kosong ditampilkan kosong (bukan 0). |
 | `GrafikGabungan.tsx` | Beberapa garis dalam satu kotak; garis putus-putus untuk kehadiran. |
+| `KalenderList.tsx` | **T8a [2b-1]**: daftar bulan 0–12 halaman Pengaturan kalender. Desktop 1280 px = tabel (Bulan, Hari Efektif, Keterangan, Status kunci, Data belum lengkap, Aksi); HP 360 px = kartu per bulan tanpa geser samping (tombol ≥44 px). Bulan 0 tanpa isian/kunci; HE kosong "⚠ belum diatur"; "Buka kunci" hanya tampil bila `bolehBukaKunci`. |
+| `DialogHariEfektif.tsx` | **T8a [2b-1]**: dialog isi Hari Efektif (angka bulat 0–31) + keterangan (≤120 karakter) lewat `simpan_hari_efektif`; galat server tampil di bawah isian; bila RPC melaporkan santri terdampak, dialog konfirmasi berisi jumlahnya muncul sebelum menyimpan (`p_setuju=true`). |
+| `DialogKunciBulan.tsx` | **T8a [2b-1]**: konfirmasi `kunci_bulan`/`buka_kunci_bulan`; saat mengunci menampilkan jumlah "data belum lengkap" bulan+domain; "Buka kunci" hanya tersedia bagi Mudir/Admin (Masul hanya mengunci). |
+| `DialogGantiBulanBerjalan.tsx` | **T8a [2b-1]**: dialog ganti **bulan berjalan** global (Mudir/Admin) lewat `set_bulan_berjalan`; menjelaskan akibat (bulan lama "lewat", bulan baru jadi default, batas kotak "Data belum lengkap"); bulan 0 tidak ditawarkan; dua dropdown Tahun+Bulan terpisah. |
 
 ### 2.3 `src/lib/`
 
@@ -70,12 +74,13 @@ Dibaca bersama `docs/STATUS.md` (kondisi nyata) dan `docs/HANDOVER.md` (serah te
 |---|---|
 | `supabase.ts` | Klien Supabase dari `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`. Tidak boleh memakai kunci service role. |
 | `auth-context.ts` | Konteks React untuk profil pengguna. |
-| `roles.ts` | Tipe role, label role lengkap (Masul Al Quran, Masul Wasilah, Masul Ghayah), daftar menu per role, `hanyaHalaqahDiampu()` (kini hanya Musyrif/ah & Mudarris/ah), `bolehInputDomain()` (Masul = semua halaqah domainnya), `batasiPemberitahuan()`, `isPeninjau()`. |
+| `roles.ts` | Tipe role, label role lengkap (Masul Al Quran, Masul Wasilah, Masul Ghayah), daftar menu per role, `hanyaHalaqahDiampu()` (kini hanya Musyrif/ah & Mudarris/ah), `bolehInputDomain()` (Masul = semua halaqah domainnya), `batasiPemberitahuan()`, `isPeninjau()`. **T8a [2b-1]**: `domainKalenderUntuk()`, `bolehKelolaKalender()`, `bolehGantiBulanBerjalan()`, `bolehBukaKunci()` + menu Pengaturan untuk Masul (path `/pengaturan/kalender`). |
 | `laporan.ts` | Tipe baris `v_monthly_report` + pemformat angka. **Tidak** menghitung selisih/target/kehadiran (itu di database). |
 | `putaran.ts` | Aturan putaran Tilawah: `bolehKhatam()`, `putaranUntukSimpan()`. Diuji di `tests/putaran.test.mjs`. |
 | `posisi.ts` | Pemanggil RPC `item_position` dengan cache, dipakai form input saat memeriksa capaian lebih kecil dari bulan lalu. |
 | `ambil-semua.ts` | Pengambil bertahap: Supabase membatasi 1.000 baris per permintaan, jadi daftar panjang wajib memakai ini. |
 | `target.ts` | **T7**: pembungkus RPC target (`ajukan_target`, `ubah_target`, `setujui_target`, `tolak_target`, `batalkan_target`, `ajukan_target_massal_alquran`, `riwayat_target`, `target_info_konfirmasi`), tipe `BarisTarget`, dan `STATUS_LABEL`/`STATUS_GAYA`. Tidak ada aturan target dihitung di sini. |
+| `kalender.ts` | **T8a [2b-1]**: tipe baris `kalender_matriks` (`BarisKalender`, `MatriksKalender`) + hasil `simpan_hari_efektif`/`kunci_bulan`, dan `bulanUnik()` untuk pemilih bulan berjalan. Angka tetap dari database. |
 
 ### 2.4 `src/pages/`
 
@@ -85,7 +90,7 @@ Dibaca bersama `docs/STATUS.md` (kondisi nyata) dan `docs/HANDOVER.md` (serah te
 | `CapaianPage.tsx` | Halaman Capaian per domain; memilih halaqah, tahun, bulan. **T7e**: tab domain di **atas** judul. |
 | `TabelCapaian.tsx` | Tabel capaian halaqah + nama pengampu; **T6e**: tombol "Hapus capaian" per santri & "Hapus semua <mapel>" (massal) hanya untuk Mudir/Admin, memanggil RPC hapus. **T7e**: kotak "data belum lengkap" paling atas konten. |
 | `DialogHapusCapaian.tsx` | **T6e**: dialog konfirmasi hapus (menyebut santri/jumlah, bidang, bulan, nilai), peringatan putaran, centang konfirmasi bulan terkunci/bulan sesudahnya. |
-| `TabDomain.tsx` | Komponen **bersama** tab domain (Al Qur'an / Ilmu Wasilah / Ilmu Ghayah) untuk halaman Capaian, Input, dan **Target** (`dasar` = `/capaian`, `/input`, `/target`). Memakai `<Link>` ke `${dasar}/${domain}` sehingga tab aktif tercermin di URL; HP 360 tiga tab dibagi rata, tinggi sentuh 44 px. |
+| `TabDomain.tsx` | Komponen **bersama** tab domain (Al Qur'an / Ilmu Wasilah / Ilmu Ghayah) untuk halaman Capaian, Input, **Target**, dan **Pengaturan kalender** (`dasar` = `/capaian`, `/input`, `/target`, `/pengaturan/kalender`). Memakai `<Link>` ke `${dasar}/${domain}` sehingga tab aktif tercermin di URL; HP 360 tiga tab dibagi rata, tinggi sentuh 44 px. |
 | `InputPage.tsx` | Pemilih domain halaman Input; rute `/input`, `/input/alquran`, `/input/wasilah`, `/input/ghayah`. Domain mengikuti role (`domainInputUntuk`). |
 | `InputAlQuranPage.tsx` | Halaman Input Al Qur'an (T5/T5c-2); isi tidak berubah, hanya berkas dipisah dari pemilih domain. |
 | `InputWasilahPage.tsx` | Halaman Input Ilmu Wasilah/Ghayah: `wasilah_input_boot` + `wasilah_input_form`, pencarian item server, batas halaqah sesuai amanah. |
@@ -104,6 +109,7 @@ Dibaca bersama `docs/STATUS.md` (kondisi nyata) dan `docs/HANDOVER.md` (serah te
 | `InputPage.tsx` | Halaman Input: pilih halaqah + tahun + bulan, daftar santri, Hari Efektif domain, kotak belum lengkap. Memuat item per buku (label diberi nama mata pelajaran). **T7e**: judul + teks pengantar **dinamis per domain** ("Input Al Qur'an"/"Input Ilmu Wasilah"/"Input Ilmu Ghayah"); judul lama di halaman domain dihapus. |
 | `FormInputAlQuran.tsx` | Formulir input per santri: Tilawah/Tahfidz/Kitabah, izin/sakit/alpha, Hari Efektif khusus, catatan; konfirmasi hanya untuk bidang yang diubah; penanda ⚠ untuk yang sudah mundur. |
 | `PlaceholderPage.tsx` | Bingkai "belum diisi" untuk menu T7-T8. |
+| `PengaturanKalenderPage.tsx` | **T8a [2b-1]**: halaman `/pengaturan/kalender/<domain>` (menu Pengaturan). Tab domain di atas judul; kartu bulan berjalan global; daftar bulan 0–12 satu panggilan `kalender_matriks` per tab; dialog HE/kunci/ganti bulan; respons usang diabaikan saat ganti tab. Akses: Mudir/Admin semua domain, Masul domainnya, pengampu dialihkan. |
 
 ---
 
@@ -218,7 +224,8 @@ Migrasi **tidak boleh diubah** setelah dijalankan. Perubahan skema = berkas baru
 | `scripts/qa/repro_input_dropdown.py` | Reproduksi bug label dropdown per langkah + sapuan dropdown tiap role (Playwright). |
 | `scripts/qa/serve_dist.py` | Server statis `dist/` (SPA) untuk mengukur hasil build tanpa `serve`. **29 Nov 2026**: kini `ThreadingMixIn` (thread per koneksi) + timeout soket 30 dtk — sebelumnya `TCPServer` satu-koneksi yang kelaparan saat Chrome preconnect diam (penyebab E2E menggantung). **T7g-B**: argumen `qa` melayani `dist-qa` (bawaan `dist`). |
 | `scripts/qa/qa_prepare.py` | **T7g-B**: `npm run qa:prepare` — pastikan `.env.qa.local` lengkap, bangun `dist-qa` (`vite build --mode qa` memakai variabel frontend QA), cetak label `LINGKUNGAN: QA`. |
-| `scripts/qa/qa_test.py` | **T7g-B**: `npm run qa:test` — pelari suite QA: batas waktu per uji, log ke `/tmp/<uji>.log`, jalankan pembersih residu + sidik jari QA sebelum/sesudah (wajib SAMA), subset via `--hanya`. **T8a [2a-1]**: keluaran uji ditulis ke `qa-output/` (gitignored). |
+| `scripts/qa/qa_test.py` | **T7g-B**: `npm run qa:test` — pelari suite QA: batas waktu per uji, log ke `/tmp/<uji>.log`, jalankan pembersih residu + sidik jari QA sebelum/sesudah (wajib SAMA), subset via `--hanya`. **T8a [2a-1]**: keluaran uji ditulis ke `qa-output/` (gitignored). **T8a [2b-1]**: mendaftarkan `test_t8a_ui.py` di suite. |
+| `scripts/qa/test_t8a_ui.py` | **T8a [2b-1]** E2E (36 uji, 1280 & 360 px): menu/rute Pengaturan kalender per role (Mudir/Admin semua domain, Masul domainnya, Musyrif/Mudarris ditolak), kartu bulan berjalan + dialog ganti (7→8→7), daftar bulan 0–12, isian HE + keterangan, validasi HE < izin+sakit+alpha ditolak, dialog santri terdampak, kunci/buka kunci, kunci menolak input pengampu, bulan 0 tanpa isian, label bulan seragam, waktu siap < 1,5 detik, respons usang saat ganti tab, tanpa geser samping 360 px; menulis lalu **memulihkan persis** + sidik jari QA SAMA. |
 | `scripts/qa/acl_diff_rollback.py` | **T8a [2a-1]**: bukti paritas ACL — snapshot hak tabel/kolom/sequence/fungsi + default privilege + jumlah objek, jalankan berkas migrasi GRANT, lalu **ROLLBACK**; laporkan selisih. Dipakai membuktikan 000043+000044 hanya mencabut 24 hak `anon` pada `targets` di produksi; **T8a [2a-5]** membuktikan 000046 mencabut 900 hak `anon` (147 table + 752 column + 1 sequence) tanpa mengubah objek. |
 | `scripts/qa/bersihkan_residu_qa.py` | **T7g-B**: hapus residu capaian Wasilah/Ghayah QA; **T8a [2a-5]**: juga menghapus **target Wasilah/Ghayah non-DUMMY** (baseline QA = produksi, hanya DUMMY). Idempoten, menolak produksi, dijalankan otomatis `qa_test.py` sebelum tiap suite. |
 | `scripts/db/fixes/2026-12-02_t7c3_qa_hapus_sisa_target_uji.sql` | **T8a [2a-5]**: hapus 5 target Wasilah sisa uji (ID eksplisit) yang membuat simpan gabungan ditolak 400 P0001; QA saja, idempoten. |

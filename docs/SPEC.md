@@ -311,6 +311,15 @@ hak akses kalender secara rinci. Baris ringkas di **bagian 3** ("Hari Efektif", 
 - **Audit:** trigger `catat_perubahan_setelan` mencatat perubahan `app_settings` dan `month_domain_settings`
   ke `change_log` (`aksi` = `insert`/`update`/`delete`). Semua fungsi kalender baru hanya untuk
   `authenticated` (tanpa EXECUTE `anon`/`PUBLIC`).
+- **Layar (T8a [2b-1], 2 Desember 2026):** menu **Pengaturan** membuka
+  `/pengaturan/kalender/<domain>` dengan tab domain di atas judul ("Pengaturan kalender - <domain>").
+  Mudir/Admin melihat semua tab; **Masul hanya tab domainnya**; pengampu (Musyrif/ah, Mudarris/ah)
+  **tidak melihat menu** dan rute langsung ditolak. Isi layar: kartu **bulan berjalan** (global, tombol
+  "Ganti bulan berjalan" hanya Mudir/Admin), daftar bulan 0–12 (Hari Efektif, keterangan, status kunci,
+  jumlah data belum lengkap, aksi), serta dialog isi HE (0–31) dan kunci/buka kunci. Bulan 0 hanya
+  "Data Awal (TA …)" tanpa isian dan tanpa kunci. Simpan memakai `simpan_hari_efektif`; bila bulan sudah
+  punya kehadiran, dialog menampilkan jumlah santri terdampak sebelum melanjutkan. Kotak "Data belum
+  lengkap" menaut ke layar ini untuk role yang berhak. Tidak ada migrasi baru untuk layar ini.
 - **Wali** (role) ditunda setelah T10.
 
 ## 6. Alur kerja

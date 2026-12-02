@@ -1,14 +1,20 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 1 Desember 2026, **T8a [2a-5] SELESAI** (commit `a995704`, `c9bb5c1`, `9d405e7`,
-`f32a194` + push): diagnosis kegagalan `test_t7c3_e2e` = **residu 5 target uji Wasilah** (satu `disetujui`,
-HTTP 400 P0001), **bukan** 000045/000046/selektor bulan; pembersih QA kini menghapus target Wasilah/Ghayah
-non-DUMMY (skrip bukti 5 ID); pemilihan bulan di 5 berkas uji diperketat ke **label penuh ber-anchor**;
-suite penuh QA **20/20 LULUS + 1 DITUNDA**, sidik jari QA **SAMA**; `000045` lalu `000046` **diterapkan ke
-PRODUKSI** lewat `apply_migrations.py --env prod` → **46 = 46**; anon REST produksi **401/42501**; hak
-`anon`+`authenticated` QA vs produksi **SAMA**; smoke produksi baca saja **42/42**; guard A3 produksi
-**10/10**; sidik jari produksi **SAMA** (16.505/20). **Langkah berikutnya: T8a [2b]** (lihat bagian 4).
-Sebelumnya: **T8a [2a-2] SELESAI di QA** (commit `cb40009` + push): helper
+**Terakhir diperbarui**: 2 Desember 2026, **T8a [2b-1] SELESAI**: layar **Pengaturan kalender**
+(`/pengaturan/kalender/<domain>`) — tab domain di atas judul ("Pengaturan kalender - <domain>"), kartu
+**bulan berjalan** global, daftar bulan 0–12 (Hari Efektif | keterangan | status kunci | jumlah data belum
+lengkap | aksi), isian HE 0–31 + keterangan, dialog kunci/buka kunci, dialog ganti bulan berjalan, dan
+tautan dari kotak "Data belum lengkap". Mudir/Admin semua domain; **Masul hanya domainnya**; pengampu
+(Musyrif/ah, Mudarris/ah) menu tersembunyi + rute ditolak. **Tanpa migrasi baru.** `typecheck`/`build`
+hijau; E2E baru `test_t8a_ui.py` **36/36**; uji backend `test_t8a_kalender.py` **49/49**; suite QA
+**21/21 LULUS + 1 DITUNDA**; sidik jari QA **SAMA** (16.505/20); 8 tangkapan layar di `docs/qa/t8a/`;
+sidik jari produksi **SAMA**. Commit + push lalu smoke produksi baca saja dicatat di STATUS 2ae.
+**Langkah berikutnya: T8a [2b-2]** (pengingat pergantian bulan + tautan), lalu T8b — lihat bagian 4.
+Sebelumnya: **T8a [2a-5] SELESAI** (commit `a995704`, `c9bb5c1`, `9d405e7`, `f32a194` + push): diagnosis
+kegagalan `test_t7c3_e2e` = **residu 5 target uji Wasilah** (bukan 000045/000046/selektor bulan);
+pemilihan bulan di 5 berkas uji diperketat ke **label penuh ber-anchor**; `000045` lalu `000046`
+**diterapkan ke PRODUKSI** lewat `apply_migrations.py --env prod` → **46 = 46**; anon REST produksi
+**401/42501**; smoke produksi baca saja **42/42**; sidik jari produksi **SAMA**. Sebelumnya: **T8a [2a-2] SELESAI di QA** (commit `cb40009` + push): helper
 `src/lib/bulan.ts` + 9 berkas UI memakai label seragam `"Rabiul Akhir 1448 H (TA 1447)"` / `"Data Awal (TA 1447)"`;
 migrasi `20261201000045` **diterapkan ke QA** (QA **45 migrasi**); `target_paket_matriks.berlaku_mulai` memakai
 format yang sama; `typecheck`/`build` hijau; `test_t7d_paket_alquran` **18/18**, `test_t8a_kalender` **49/49**;
@@ -82,7 +88,38 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ---
 
-## 2. Tahap yang sedang dikerjakan: T8a [2a-2] SELESAI di QA; berikutnya suite penuh QA + produksi
+## 2. Tahap yang sedang dikerjakan: T8a [2b-1] SELESAI; berikutnya T8a [2b-2]
+
+### T8a [2b-1] SELESAI (2 Desember 2026): layar Pengaturan kalender
+
+- Menu **Pengaturan** → `/pengaturan/kalender/<domain>`. Tab domain (komponen bersama `TabDomain`) di
+  **atas** judul; judul `"Pengaturan kalender - <domain>"`. Rute `/pengaturan` dialihkan ke tab pertama.
+- **Hak per role:** Mudir/Admin semua tab; Masul Al Quran/Wasilah/Ghayah **hanya tab domainnya** (akses
+  langsung domain lain dialihkan); Musyrif/ah dan Mudarris/ah **menu tersembunyi, rute dialihkan**.
+- **Kartu bulan berjalan** (global): label seragam `labelBulan`; tombol "Ganti bulan berjalan" hanya
+  Mudir/Admin, dialog menjelaskan akibat (bulan lama "lewat", bulan baru jadi default, batas kotak "Data
+  belum lengkap"); bulan 0 tidak ditawarkan; tombol tidak tampil untuk Masul.
+- **Daftar bulan 0–12** satu panggilan `kalender_matriks` per tab: Bulan | Hari Efektif | Keterangan |
+  Status kunci | Data belum lengkap | Aksi. Bulan 0 = "Data Awal (TA 1447)" tanpa isian/kunci; bulan tanpa
+  HE menampilkan "⚠ belum diatur".
+- **Dialog HE** (`DialogHariEfektif`): angka bulat 0–31 + keterangan ≤120 karakter; galat server (HE <
+  izin+sakit+alpha) tampil di bawah isian; bila RPC melaporkan santri terdampak, dialog konfirmasi berisi
+  jumlahnya muncul sebelum menyimpan.
+- **Dialog kunci** (`DialogKunciBulan`): menampilkan jumlah "data belum lengkap"; "Buka kunci" hanya
+  Mudir/Admin (Masul melihat teks "Buka kunci hanya Mudir/Admin"). Input pengampu untuk bulan terkunci
+  tetap ditolak (pesan "Bulan ini sudah dikunci" di halaman Input, tombol simpan nonaktif).
+- **Tautan** dari kotak "Data belum lengkap" (item "Hari Efektif belum diatur") ke halaman ini untuk role
+  berhak; role lain melihat ajakan menghubungi Mudir/Masul.
+- **Respons usang diabaikan** saat berganti tab; halaman siap < 1,5 detik. HP 360 px kartu per bulan tanpa
+  geser samping, tombol ≥44 px; desktop 1280 px tabel rapi.
+- **Berkas baru:** `src/lib/kalender.ts`, `src/components/DialogHariEfektif.tsx`, `DialogKunciBulan.tsx`,
+  `DialogGantiBulanBerjalan.tsx`, `KalenderList.tsx`, `src/pages/PengaturanKalenderPage.tsx`,
+  `scripts/qa/test_t8a_ui.py`. **Diubah:** `src/lib/roles.ts`, `src/App.tsx`, `src/components/TabDomain.tsx`,
+  `src/components/KotakBelumLengkap.tsx`, `scripts/qa/qa_test.py`.
+- **Hasil:** `typecheck`/`build` hijau; `test_t8a_ui.py` **36/36**; `test_t8a_kalender.py` **49/49**; suite
+  penuh QA **21/21 LULUS + 1 DITUNDA**; sidik jari QA **SAMA**; 8 tangkapan layar `docs/qa/t8a/`; sidik
+  jari produksi **SAMA**. **Tanpa migrasi baru.**
+- **Tidak dikerjakan (sengaja):** pengingat pergantian bulan + tautannya = **T8a [2b-2]**; T8b belum.
 
 ### T8a [2a-2] SELESAI di QA (1 Desember 2026)
 
@@ -228,7 +265,13 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
       smoke baca **42/42**, guard A3 **10/10**, sidik jari produksi **SAMA** (16.505/20).
     - **Rencana mundur 000046** (belum dijalankan) ada di STATUS 2ad: GRANT ulang anon + default privilege,
       lalu `rls_matrix` + smoke baca.
-0a4. **BERIKUTNYA: T8a [2b].** Jangan mulai di sesi ini (perintah Mudir).
+0a4. **T8a [2b-1] SELESAI (2 Desember 2026): layar Pengaturan kalender.** Lihat bagian 2 di atas untuk
+    rincian (hak per role, kartu bulan berjalan, daftar bulan 0–12, dialog HE/kunci/ganti bulan, tautan kotak
+    "Data belum lengkap", 360/1280 px). **Tanpa migrasi baru.** E2E `test_t8a_ui.py` **36/36**, `test_t8a_kalender`
+    **49/49**, suite QA **21/21 LULUS + 1 DITUNDA**, sidik jari QA **SAMA**, sidik jari produksi **SAMA**,
+    8 tangkapan layar `docs/qa/t8a/`. Commit + push, Vercel deploy, lalu smoke produksi baca saja.
+0a5. **BERIKUTNYA: T8a [2b-2] — pengingat pergantian bulan + tautan.** Setelah itu **T8b**. Jangan mulai di
+    sesi ini (perintah Mudir).
 0. **T7g SELESAI (LANGKAH 0-7): 1 Desember 2026.** LANGKAH 0b/1/2/4 = pelari uji QA + guard produksi +
    aturan AGENTS.md + `docs/DEPLOY.md` (rincian STATUS bagian 2ab). LANGKAH 5 = **suite penuh di QA: 16/21
    LULUS**, sidik jari QA SAMA, sidik jari PRODUKSI SAMA; 4 kegagalan diperbaiki (kebersihan data + hak GRANT
@@ -245,7 +288,7 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 #### Rencana T8 (maks 25 baris; ukuran K=kecil, S=sedang, B=besar)
 
-1. **T8a Kalender + Hari Efektif + kunci bulan + "bulan berjalan" (S) — [1/2] BACKEND SELESAI, [2/2] UI berikutnya**. Layar Admin/Mudir: isi HE per bulan per domain + **keterangan** (kolom baru), centang **kunci**, dan **tandai bulan berjalan eksplisit**. Backend selesai (migrasi `000042`): `app_settings` + `set_bulan_berjalan`, kolom `keterangan`, `kunci_bulan`/`buka_kunci_bulan`, `kalender_matriks`, audit `catat_perubahan_setelan`. Belum: **layar** (T8a [2/2]) dan pengisian HE bulan 8-12 + bulan 0 oleh Mudir lewat layar itu (bukan data dummy).
+1. **T8a Kalender + Hari Efektif + kunci bulan + "bulan berjalan" (S) — [1/2] BACKEND + [2b-1] LAYAR SELESAI; [2b-2] pengingat berikutnya.** Layar `/pengaturan/kalender/<domain>` sudah ada (T8a [2b-1], 2 Desember 2026): isi HE per bulan per domain + **keterangan**, kunci/buka kunci, tandai **bulan berjalan eksplisit**, tautan dari kotak "Data belum lengkap". Backend migrasi `000042`: `app_settings` + `set_bulan_berjalan`, kolom `keterangan`, `kunci_bulan`/`buka_kunci_bulan`, `kalender_matriks`, audit `catat_perubahan_setelan`. Belum: **pengingat pergantian bulan + tautan** (T8a [2b-2]); pengisian HE bulan 8-12 + bulan 0 oleh Mudir lewat layar itu (bukan data dummy) menunggu tindakan Mudir.
 2. **T8b Halaqah (B)**. Anggota + **pindah santri** (tanggal efektif), pengampu per mapel (hari/sesi), **masa berlaku mapel** + alur **usulan pengampu lalu penetapan Masul** ("berlaku mulai bulan X", riwayat tetap, satu halaqah pindah serentak), status **Tuntas**. Alasan: `halaqah_mapel_aktif` sumber tunggal input/target/laporan. DB sudah ada: `halaqah_members(joined_on, left_on)`, `halaqah_subjects(halaqah_id, subject_id)`, `halaqah_mapel_aktif(p_bulan)` (parameter sudah ada, masih diabaikan). Belum: kolom masa berlaku, tempat usulan/penetapan, layar.
 3. **T8c Santri + tahun ajaran (S)**. Kelola santri, pindah kelompok, tambah tahun ajaran `create_academic_year` (posisi lanjut), HE khusus santri (`attendance.effective_days_override`). DB sudah ada: RPC `create_academic_year`, kolom override (dipakai 24 santri baru). Belum: layar.
 4. **T8d Kurikulum (B)**. Bidang/buku/item (tambah/ubah/urut/nonaktif), `resequence_subject` (Wasilah/Ghayah) dan `reorder_items`, kolom `value` Al Qur'an, peringatan selisih lama + catat `change_log`. DB sudah ada: tabel + fungsi. Belum: layar.

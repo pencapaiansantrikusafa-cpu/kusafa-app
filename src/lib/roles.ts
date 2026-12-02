@@ -133,6 +133,43 @@ export function isPeninjau(role: AppRole): boolean {
   return role === "mudir" || role === "admin" || role.startsWith("masul_");
 }
 
+/**
+ * Domain yang boleh dibuka di halaman Pengaturan kalender (T8a [2b-1]).
+ * Mudir/Admin: semua domain. Masul: hanya domainnya. Pengampu (Musyrif/ah,
+ * Mudarris/ah): tidak ada. Database tetap penjaga terakhir
+ * (`simpan_hari_efektif`, `kunci_bulan`, `buka_kunci_bulan`).
+ */
+export function domainKalenderUntuk(role: AppRole): Domain[] {
+  switch (role) {
+    case "mudir":
+    case "admin":
+      return [...DOMAIN_URUT];
+    case "masul_alquran":
+      return ["alquran"];
+    case "masul_wasilah":
+      return ["wasilah"];
+    case "masul_ghayah":
+      return ["ghayah"];
+    default:
+      return [];
+  }
+}
+
+/** Apakah role punya akses ke halaman Pengaturan kalender (menu tampil + rute boleh). */
+export function bolehKelolaKalender(role: AppRole): boolean {
+  return domainKalenderUntuk(role).length > 0;
+}
+
+/** Hanya Mudir/Admin yang boleh mengganti bulan berjalan (penanda global). */
+export function bolehGantiBulanBerjalan(role: AppRole): boolean {
+  return adalahAksesPenuh(role);
+}
+
+/** Hanya Mudir/Admin yang boleh membuka kunci bulan (Masul hanya mengunci). */
+export function bolehBukaKunci(role: AppRole): boolean {
+  return adalahAksesPenuh(role);
+}
+
 /** Mudir/Admin: akses penuh (semua halaqah, semua domain, boleh lewati bulan terkunci). */
 export function adalahAksesPenuh(role: AppRole): boolean {
   return role === "mudir" || role === "admin";
@@ -193,8 +230,8 @@ export function navItemsFor(role: AppRole): NavItem[] {
   const pengaturan: NavItem = {
     key: "pengaturan",
     label: "Pengaturan",
-    path: "/pengaturan",
-    description: "Hari Efektif, kunci bulan, tahun ajaran, dan pengguna.",
+    path: "/pengaturan/kalender",
+    description: "Hari Efektif, keterangan, kunci bulan, dan bulan berjalan.",
   };
 
   switch (role) {
@@ -203,11 +240,11 @@ export function navItemsFor(role: AppRole): NavItem[] {
     case "admin":
       return [capaian, input, target, kurikulum, halaqah, pengaturan];
     // Masul: melihat semua, input halaqah yang diampu, menyetujui target domainnya,
-    // kurikulum domainnya. Hari Efektif, kunci bulan, dan pengguna bukan wewenangnya.
+    // kurikulum domainnya, dan mengatur kalender (Hari Efektif + kunci) domainnya.
     case "masul_alquran":
     case "masul_wasilah":
     case "masul_ghayah":
-      return [capaian, input, target, kurikulum, halaqah];
+      return [capaian, input, target, kurikulum, halaqah, pengaturan];
     // Musyrif/ah dan Mudarris/ah: melihat semua, input dan ajukan target di halaqahnya.
     case "musyrif":
     case "mudarris":

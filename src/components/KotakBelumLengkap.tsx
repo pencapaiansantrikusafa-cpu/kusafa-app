@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth-context";
 import { ambilSemua } from "../lib/ambil-semua";
-import { hanyaHalaqahDiampu, isPeninjau, DOMAIN_LABEL, type Domain } from "../lib/roles";
+import { hanyaHalaqahDiampu, isPeninjau, DOMAIN_LABEL, domainKalenderUntuk, type Domain } from "../lib/roles";
 import { ambilGuru, halaqahDiampu, type GuruBaris } from "./PemilihHalaqah";
 import DropdownCari from "./DropdownCari";
 import { labelBulan } from "../lib/bulan";
@@ -611,6 +611,7 @@ export default function KotakBelumLengkap({
 
   const domainTampil = profile ? domainNotifikasi(profile.role) : [];
   const barisTanpa = tanpaHalaqah.baris.filter((b) => domainTampil.includes(b.domain));
+  const bolehKalender = profile ? domainKalenderUntuk(profile.role).includes(domain) : false;
 
   // T7e: angka ringkas untuk badge dan ringkasan kelompok. Badge = jumlah seluruh
   // kelompok yang tampil di daftar (jadi angka dan daftar selalu sama).
@@ -760,8 +761,20 @@ export default function KotakBelumLengkap({
           {data && data.hariEfektifKurang.length > 0 && (
             <div className="mb-4 rounded-lg bg-amber-50 px-3 py-2 ring-1 ring-amber-200">
               <p className="text-xs font-medium text-amber-900">
-                Hari Efektif belum diatur: {data.hariEfektifKurang.join(", ")}
+                Hari Efektif belum diatur: {data.hariEfektifKurang.join(", ")}.
               </p>
+              {bolehKalender ? (
+                <Link
+                  to={`/pengaturan/kalender/${domain}`}
+                  className="mt-1 inline-block text-xs font-semibold text-kusafa underline underline-offset-2"
+                >
+                  Atur Hari Efektif {DOMAIN_LABEL[domain]}
+                </Link>
+              ) : (
+                <p className="mt-1 text-xs text-amber-800">
+                  Hubungi Mudir/Admin atau Masul domain untuk mengaturnya.
+                </p>
+              )}
             </div>
           )}
           {/* Santri belum punya halaqah: perluasan notifikasi yang sama, bukan sistem paralel.

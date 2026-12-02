@@ -5,6 +5,31 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 2 Desember 2026 - T8a [2b-1]: layar Pengaturan kalender
+
+- **Halaman baru** `/pengaturan/kalender/<domain>` (menu **Pengaturan**): tab domain di atas judul
+  ("Pengaturan kalender - <domain>"), kartu **bulan berjalan** global, dan daftar bulan 0–12 dengan
+  Hari Efektif | Keterangan | Status kunci | Data belum lengkap | Aksi.
+- **Hak per role**: Mudir/Admin semua domain; Masul Al Quran/Wasilah/Ghayah hanya domainnya (akses
+  langsung domain lain dialihkan); Musyrif/ah dan Mudarris/ah menu tersembunyi + rute ditolak.
+- **Aksi**: isian HE (0–31) + keterangan lewat `simpan_hari_efektif` (galat izin+sakit+alpha tampil jelas,
+  dialog santri terdampak bila ada kehadiran); kunci via `kunci_bulan` (dialog menampilkan jumlah data belum
+  lengkap); **Buka kunci** hanya Mudir/Admin; **Ganti bulan berjalan** hanya Mudir/Admin dengan dialog
+  akibat (bulan lama "lewat", bulan baru jadi default, batas kotak "Data belum lengkap"). Bulan 0 tanpa
+  isian/kunci, HE kosong tampil "⚠ belum diatur".
+- **Tautan** dari kotak "Data belum lengkap" (item "Hari Efektif belum diatur") ke halaman ini untuk role berhak.
+- **Tampilan**: HP 360 px kartu per bulan tanpa geser samping (tombol ≥44 px); desktop 1280 px tabel rapi;
+  respons usang diabaikan saat ganti tab; halaman siap < 1,5 detik.
+- **Berkas**: baru `src/lib/kalender.ts`, `src/components/{DialogHariEfektif,DialogKunciBulan,
+  DialogGantiBulanBerjalan,KalenderList}.tsx`, `src/pages/PengaturanKalenderPage.tsx`,
+  `scripts/qa/test_t8a_ui.py`; diubah `src/lib/roles.ts`, `src/App.tsx`, `src/components/TabDomain.tsx`,
+  `src/components/KotakBelumLengkap.tsx`, `scripts/qa/qa_test.py`.
+- **Tanpa migrasi baru.** `typecheck`/`build` hijau; `test_t8a_ui.py` **36/36**, `test_t8a_kalender.py`
+  **49/49**, suite QA **21/21 LULUS + 1 DITUNDA**; sidik jari QA **SAMA** (16.505/20); 8 tangkapan layar
+  `docs/qa/t8a/`; sidik jari produksi **SAMA**.
+
+---
+
 ## 1 Desember 2026 - T8a [2a-5]: diagnosis test_t7c3_e2e + produksi 46 migrasi
 
 - **Diagnosis berbukti**: kegagalan `test_t7c3_e2e` di "2. Simpan gabungan…" dan "13h Tuntas…" disebabkan

@@ -1,6 +1,12 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **1 Desember 2026** (T8a **[2a-5] SELESAI**: diagnosis kegagalan
+**Sumber kebenaran status.** Diperbarui: **2 Desember 2026** (T8a **[2b-1] SELESAI**: layar **Pengaturan
+kalender** `/pengaturan/kalender/<domain>` — tab domain di atas judul, kartu **bulan berjalan** global,
+daftar bulan 0–12 (Hari Efektif, keterangan, status kunci, jumlah data belum lengkap, aksi), isian HE 0–31 +
+keterangan, kunci/buka kunci, dan tautan dari kotak "Data belum lengkap". Mudir/Admin semua domain; **Masul
+hanya domainnya**; pengampu menu tersembunyi + rute ditolak. **Tanpa migrasi baru.** E2E baru
+`test_t8a_ui.py` **36/36**; suite QA **21/21 LULUS + 1 DITUNDA**; sidik jari QA **SAMA**; 8 tangkapan layar
+di `docs/qa/t8a/`. Sebelumnya: T8a **[2a-5] SELESAI**: diagnosis kegagalan
 `test_t7c3_e2e` = **residu target uji** (bukan 000045/000046, bukan selektor bulan); QA **46 migrasi**,
 suite penuh **20/20 LULUS** + 1 DITUNDA, sidik jari QA **SAMA**; **produksi 46 migrasi** (000045+000046
 diterapkan lewat jalur resmi), anon REST produksi **401/42501**, hak `anon`+`authenticated` QA vs produksi
@@ -1827,3 +1833,48 @@ Bukti tersimpan: `qa-output/diag_t7c3/` (layar sebelum/sesudah + JSON respons), 
   lalu ulangi `rls_matrix` + smoke baca. Tidak ada perubahan data; hanya hak.
 
 
+
+## 2ae. T8a [2b-1] - layar Pengaturan kalender (2 Desember 2026)
+
+### Yang dikerjakan (UI saja, tanpa migrasi baru)
+- Menu **Pengaturan** kini membuka `/pengaturan/kalender/<domain>` (bukan placeholder). Tab domain
+  memakai komponen bersama `TabDomain` **di atas judul**; judul `"Pengaturan kalender - <domain>"`.
+- **Hak per role** (helper baru di `src/lib/roles.ts`): `domainKalenderUntuk`, `bolehKelolaKalender`,
+  `bolehGantiBulanBerjalan`, `bolehBukaKunci`.
+  - Mudir/Admin: semua tab.
+  - Masul Al Quran / Masul Wasilah / Masul Ghayah: **hanya tab domainnya**; akses langsung domain lain
+    dialihkan ke domainnya; tombol "Ganti bulan berjalan" dan "Buka kunci" **tidak tampil**.
+  - Musyrif/ah, Mudarris/ah: **menu Pengaturan tidak tampil**, rute langsung dialihkan (tidak dirender).
+- **Kartu bulan berjalan** (global, semua domain) memakai label seragam `labelBulan`; tombol
+  "Ganti bulan berjalan" hanya Mudir/Admin, dengan dialog yang menjelaskan akibat (bulan sebelumnya
+  "lewat", bulan baru menjadi pilihan default, batas kotak "Data belum lengkap"). Bulan 0 tidak ditawarkan.
+- **Daftar bulan 0–12** satu panggilan `kalender_matriks` per tab: Bulan (label) | Hari Efektif |
+  Keterangan | Status kunci | Data belum lengkap | Aksi. Bulan 0 = "Data Awal (TA 1447)" tanpa isian/kunci;
+  bulan tanpa HE tampil "⚠ belum diatur" (teks + ikon, bukan warna saja).
+- **Dialog HE** (`DialogHariEfektif`): angka bulat 0–31 + keterangan ≤120 karakter; galat server
+  (HE < izin+sakit+alpha) tampil di bawah isian; bila `simpan_hari_efektif` melaporkan santri terdampak,
+  dialog konfirmasi berisi jumlahnya muncul sebelum menyimpan (`p_setuju=true`).
+- **Dialog kunci** (`DialogKunciBulan`): menampilkan jumlah "data belum lengkap" untuk bulan+domain;
+  "Buka kunci" hanya Mudir/Admin (Masul melihat teks "Buka kunci hanya Mudir/Admin").
+- **Tautan** dari kotak "Data belum lengkap" (item "Hari Efektif belum diatur") ke halaman ini untuk
+  role yang berhak (`domainKalenderUntuk`); role lain melihat ajakan menghubungi Mudir/Masul.
+- **Respons usang diabaikan** saat berganti tab (penanda urutan `useRef`); halaman siap < 1,5 detik.
+- **HP 360 px**: kartu per bulan (bukan tabel lebar), tanpa geser samping, tombol aksi ≥44 px.
+  **Desktop 1280 px**: tabel rapi (kolom teks membungkus).
+
+### Berkas
+- Baru: `src/lib/kalender.ts`, `src/components/DialogHariEfektif.tsx`, `DialogKunciBulan.tsx`,
+  `DialogGantiBulanBerjalan.tsx`, `KalenderList.tsx`, `src/pages/PengaturanKalenderPage.tsx`,
+  `scripts/qa/test_t8a_ui.py`.
+- Diubah: `src/lib/roles.ts` (helper + menu Masul), `src/App.tsx` (rute), `src/components/TabDomain.tsx`
+  (`dasar`), `src/components/KotakBelumLengkap.tsx` (tautan), `scripts/qa/qa_test.py` (suite).
+
+### Hasil uji
+- `npm run typecheck` **hijau**; `npm run build` **berhasil** (133 modul, 630 kB / 172 kB gzip).
+- E2E baru `test_t8a_ui.py`: **36/36 LULUS** (Mudir/Admin, Masul Wasilah, Musyrif, Mudarris; HE validasi,
+  dialog terdampak, kunci/buka kunci, ganti bulan berjalan 7→8→7, 360/1280 px, waktu siap, tab cepat).
+- Uji backend `test_t8a_kalender.py`: **49/49 LULUS** (tidak berubah).
+- **Suite penuh QA**: **21/21 LULUS + 1 DITUNDA** (`test_t7_target_tulis.py` pensiun); sidik jari QA **SAMA**
+  (16.505 baris, 20 tabel) sebelum/sesudah — semua perubahan uji (bulan 7/8, `app_settings`, kunci) dipulihkan.
+- Tangkapan layar: **8 berkas** di `docs/qa/t8a/` (desktop 1280, HP 360, Masul, input terkunci, menu Musyrif).
+- **Sidik jari produksi SAMA** (16.505/20) sebelum/sesudah pekerjaan; tidak ada migrasi baru.
