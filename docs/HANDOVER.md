@@ -1,16 +1,18 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 2 Desember 2026, **T7h SELESAI di QA — PRODUKSI MENUNGGU IZIN MUDIR**:
-simpan gabungan saat target bulan depan sudah disetujui. Capaian tetap tersimpan, target disetujui tetap
-berlaku, perubahan menjadi **usulan baru**; Masul domain/Mudir/Admin tetap ganti langsung; target kosong
-oleh pengampu tetap ditolak; bulan terkunci tetap T8a; pesan UI menyebut target masih usulan. Migrasi
-`20261202000047_t7h_target_usulan_gabungan` di-commit SEBELUM diterapkan lalu diterapkan **hanya ke QA**
-(QA **47 migrasi**, produksi tetap **46**). `typecheck`/`build` hijau; uji baru
-`test_t7h_target_usulan.py` **10/10**; E2E 1b masuk `test_t7c3_form_e2e.py` **5/5**; **suite QA 22/22
-LULUS**, sidik jari QA **SAMA** (16.505/20). `test_t7_target_tulis.py` **dipensiunkan** (36 pernyataan
-dipetakan, `docs/qa/T7H-PEMETAAN-UJI.md`). Sidik jari produksi awal **SAMA** (16.505/20), belum ada
-perubahan. **Langkah berikutnya: izin Mudir untuk menerapkan `000047` ke produksi**, lalu Vercel +
-smoke baca saja; setelah itu **T8a [2b-2]** (pengingat pergantian bulan + tautan), lalu T8b — lihat bagian 4.
+**Terakhir diperbarui**: 2 Desember 2026, **T7h SELESAI (QA + PRODUKSI, izin Mudir)**: simpan gabungan
+saat target bulan depan sudah disetujui. Capaian tetap tersimpan, target disetujui tetap berlaku,
+perubahan menjadi **usulan baru**; Masul domain/Mudir/Admin tetap ganti langsung; target kosong oleh
+pengampu tetap ditolak; bulan terkunci tetap T8a; pesan UI menyebut target masih usulan. Migrasi
+`20261202000047_t7h_target_usulan_gabungan` di-commit SEBELUM diterapkan, diterapkan ke QA (47) lalu
+**PRODUKSI (47, satu-satunya)**; definisi lama 000036 disimpan sebagai skrip pemulihan di repo;
+`pg_get_functiondef` QA vs produksi **md5 IDENTIK**; smoke produksi **baca saja 42/42 PASS**; sidik jari
+produksi **SAMA** (16.505/20); deploy Vercel `c138741` **aktif** (bundel `index-lyOSJmaa.js` md5 identik
+dengan `dist/` lokal). Uji baru `test_t7h_target_usulan.py` **10/10**; E2E 1b di
+`test_t7c3_form_e2e.py` **5/5**; **suite QA 22/22 LULUS**, sidik jari QA **SAMA**. `test_t7_target_tulis.py`
+**dipensiunkan** (36 pernyataan dipetakan, `docs/qa/T7H-PEMETAAN-UJI.md`; **2 pemetaan terbuka =
+utang**, lihat STATUS 2af). **Langkah berikutnya: T8a [2b-2]** (pengingat pergantian bulan + tautan),
+lalu T8b — lihat bagian 4.
 Sebelumnya: **T8a [2a-5] SELESAI** (commit `a995704`, `c9bb5c1`, `9d405e7`, `f32a194` + push): diagnosis
 kegagalan `test_t7c3_e2e` = **residu 5 target uji Wasilah** (bukan 000045/000046/selektor bulan);
 pemilihan bulan di 5 berkas uji diperketat ke **label penuh ber-anchor**; `000045` lalu `000046`
@@ -89,7 +91,7 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ---
 
-## 2. Tahap yang sedang dikerjakan: T7h SELESAI di QA (produksi menunggu izin); berikutnya T8a [2b-2]
+## 2. Tahap yang sedang dikerjakan: T7h SELESAI (QA + produksi); berikutnya T8a [2b-2]
 
 ### T7h SELESAI di QA (2 Desember 2026): simpan gabungan + target sudah disetujui
 
@@ -106,8 +108,11 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
   10a Level 6 (lulus tanpa perubahan) dan skenario 2 form (tunggu eksplisit 10 dtk).
 - **Pensiun:** `test_t7_target_tulis.py` dihapus; 36 pernyataan dipetakan di `docs/qa/T7H-PEMETAAN-UJI.md`
   (2 tidak tercakup 1:1, dinyatakan terbuka: teks dialog setujui; sentuh >=44 px halaman target).
-- **Produksi:** sidik jari awal SAMA (16.505/20); migrasi 000047 belum diterapkan; Vercel + smoke baca saja
-  menyusul setelah izin Mudir.
+- **Produksi SELESAI (izin Mudir 2 Des 2026):** skrip pemulihan 000036 + sidik jari sebelum disimpan di
+  repo; `000047` satu-satunya migrasi yang diterapkan (`schema_migrations` **47**); md5
+  `pg_get_functiondef` kedua fungsi QA vs produksi **IDENTIK**; smoke baca saja **42/42**; sidik jari
+  produksi **SAMA** (16.505/20); Vercel bundel aktif `index-lyOSJmaa.js` md5 identik dengan `dist/`
+  (commit `c138741`); tidak ada uji 1b penulisan di produksi.
 
 
 ### T8a [2b-1] SELESAI (2 Desember 2026): layar Pengaturan kalender
@@ -290,10 +295,9 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
     "Data belum lengkap", 360/1280 px). **Tanpa migrasi baru.** E2E `test_t8a_ui.py` **36/36**, `test_t8a_kalender`
     **49/49**, suite QA **21/21 LULUS + 1 DITUNDA**, sidik jari QA **SAMA**, sidik jari produksi **SAMA**,
     8 tangkapan layar `docs/qa/t8a/`. Commit + push, Vercel deploy, lalu smoke produksi baca saja.
-0a5. **T7h SELESAI di QA (2 Desember 2026): simpan gabungan saat target sudah disetujui.** Migrasi
-    `000047` di QA; produksi menunggu izin. Lihat bagian 2. **BERIKUTNYA setelah izin produksi:
-    T8a [2b-2] — pengingat pergantian bulan + tautan.** Setelah itu **T8b**. Jangan mulai di sesi ini
-    (perintah Mudir).
+0a5. **T7h SELESAI (2 Desember 2026): simpan gabungan saat target sudah disetujui, di QA dan produksi.**
+    Lihat bagian 2. **BERIKUTNYA: T8a [2b-2] — pengingat pergantian bulan + tautan.** Setelah itu **T8b**.
+    Jangan mulai di sesi ini (perintah Mudir).
 0. **T7g SELESAI (LANGKAH 0-7): 1 Desember 2026.** LANGKAH 0b/1/2/4 = pelari uji QA + guard produksi +
    aturan AGENTS.md + `docs/DEPLOY.md` (rincian STATUS bagian 2ab). LANGKAH 5 = **suite penuh di QA: 16/21
    LULUS**, sidik jari QA SAMA, sidik jari PRODUKSI SAMA; 4 kegagalan diperbaiki (kebersihan data + hak GRANT
@@ -463,11 +467,10 @@ Berlaku di atas 3.2.
 
 - Project `kusafa`, ref `vcmamapzkhzgikpsvcdo`, region `ap-southeast-1` (Singapore).
 - **`DATABASE_URL` = pooler Supabase** (host `*.pooler.supabase.com`, port `5432`, user berawalan `postgres`), bukan koneksi langsung. Kata sandi hanya di `.env.local`.
-- **QA 47 migrasi** (`000047` T7h diterapkan ke QA saja); **PRODUKSI 46 migrasi** (setara sejak T8a
-  [2a-5]); produksi terakhir **`20261202000046_t8a4_anon_grants_revoke`**, QA terakhir
-  **`20261202000047_t7h_target_usulan_gabungan`** (menunggu izin untuk produksi) (`000045`+`000046`
-  diterapkan ke produksi 1 Des 2026 lewat `apply_migrations.py --env prod`). Berikutnya wajib nomor
-  `20261202000048_...` (atau lebih baru) dan tidak boleh mengubah berkas lama.
+- **QA 47 migrasi = PRODUKSI 47 migrasi** (selaras sejak T7h, 2 Des 2026); terakhir
+  **`20261202000047_t7h_target_usulan_gabungan`** di keduanya (`000047` diterapkan ke produksi dengan
+  izin Mudir lewat `apply_migrations.py --env prod`). Berikutnya wajib nomor `20261202000048_...`
+  (atau lebih baru) dan tidak boleh mengubah berkas lama.
 - **Hak `anon` setelah 000046 (produksi = QA):** **tidak ada** hak table/view/column/sequence di schema `public`
   (REST anon → **401/42501** untuk semua objek, termasuk `targets`/`change_log`/`app_settings`); default
   privilege role `postgres` tidak lagi memberi anon. **Risiko tersisa**: default privilege **`supabase_admin`**

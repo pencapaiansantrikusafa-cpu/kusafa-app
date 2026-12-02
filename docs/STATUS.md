@@ -1911,9 +1911,21 @@ Bukti tersimpan: `qa-output/diag_t7c3/` (layar sebelum/sesudah + JSON respons), 
 - `npm run typecheck` + `npm run build` **hijau**. **Suite penuh QA: 22/22 LULUS** (uji pensiun tidak
   dihitung lagi); sidik jari QA **SAMA** (16.505 baris, 20 tabel). Dua flake E2E muncul pada putaran
   sebelumnya (10a Level 6; skenario 2 form); skenario 2 diberi tunggu eksplisit 10 dtk, 10a lulus tanpa
-  perubahan kode pada putaran berikutnya. Keduanya lulus pada putaran final.
+  perubahan kode pada putaran berikutnya. Keduanya lulus pada putaran final. **PENGAMATAN (bukan tuntas):
+  kedua flake tidak dijelaskan penyebabnya**; kalau muncul lagi, selidiki jeda muat dropdown di lingkungan QA.
+- **UTANG pemetaan T7h (2 butir, dinyatakan terbuka):** (1) teks dialog setujui kata per kata tidak
+  diuji eksplisit (paket-ui 5 hanya memeriksa hasil setuju); (2) sentuh >=44 px khusus halaman target
+  tidak ada penggantinya (`test_t7e_ui.py` menguji lintas halaman, bukan spesifik). Keduanya tercatat
+  di `docs/qa/T7H-PEMETAAN-UJI.md`.
 - **Uji lama dipensiunkan** `test_t7_target_tulis.py`: 36 pernyataan dipetakan ke uji pengganti di
   `docs/qa/T7H-PEMETAAN-UJI.md`; berkas dihapus. Tidak tercakup 1:1 (jujur): teks dialog setujui kata per
   kata, dan sentuh >=44 px khusus halaman target.
-- **Produksi**: sidik jari sebelum **16.505/20**; migrasi 000047 belum diterapkan (menunggu izin Mudir);
-  smoke baca saja menyusul setelah terapkan.
+- **Produksi (SELESAI, izin Mudir 2 Des 2026):** definisi lama 000036 disimpan sebagai skrip pemulihan
+  `scripts/db/fixes/2026-12-02_t7h_rollback_000047.sql` + sidik jari sebelum
+  `docs/qa/db_fingerprint_t7h_prod_sebelum.json`; migrasi `000047` **satu-satunya** yang diterapkan
+  (`apply_migrations.py --env prod`), `schema_migrations` **47**; `pg_get_functiondef` kedua fungsi
+  QA vs produksi **md5 IDENTIK** (`c21e46d9...`, `2fdaf6b2...`); smoke produksi **baca saja 42/42 PASS**;
+  sidik jari produksi sesudah **SAMA** (16.505/20); **tidak ada uji 1b menulis di produksi**.
+  Deploy Vercel untuk commit `c138741`: bundel aktif `index-lyOSJmaa.js` **md5 identik** dengan
+  `dist/` lokal (`221f948a...`, 631.550 byte) = frontend T7h sudah tayang. Guard penolakan
+  `fixes` ke produksi terbukti bekerja (perlu `--ya-saya-yakin-prod`).

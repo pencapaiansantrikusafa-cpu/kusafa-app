@@ -16,7 +16,10 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 - **Pesan UI jelas**: pengampu melihat "Target bulan depan masih berstatus usulan ... target yang sudah
   disetujui tetap berlaku sampai usulan itu disetujui" (bukan "berhasil" polos).
 - **Migrasi** `20261202000047_t7h_target_usulan_gabungan.sql` (create or replace; tanpa perubahan skema)
-  diterapkan **ke QA** lebih dulu. Produksi menyusul setelah suite QA hijau + izin.
+  diterapkan **ke QA** lebih dulu, lalu ke **PRODUKSI dengan izin Mudir** (2 Des 2026): definisi lama
+  000036 disimpan sebagai `scripts/db/fixes/2026-12-02_t7h_rollback_000047.sql`, sidik jari sebelum
+  `docs/qa/db_fingerprint_t7h_prod_sebelum.json`, `schema_migrations` produksi **47**, md5 definisi
+  fungsi QA = produksi, smoke baca saja **42/42**, sidik jari sesudah **SAMA**.
 - **Uji**: baru `test_t7h_target_usulan.py` (10/10, savepoint + rollback) dan skenario 1b di
   `test_t7c3_form_e2e.py` (pesan UI). **Uji lama dipensiunkan**: `test_t7_target_tulis.py` dihapus setelah
   ke-36 pernyataannya dipetakan (`docs/qa/T7H-PEMETAAN-UJI.md`).
