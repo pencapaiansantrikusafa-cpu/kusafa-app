@@ -8,7 +8,8 @@ Diuji langsung di database (satu transaksi + ROLLBACK; savepoint; tidak ada data
   5. Target sama yang dikirim ulang tidak membuat baris baru.
   6. Jalur simpan lama (wasilah_input_save) DITUTUP.
   7. wasilah_input_form memuat target bulan ini/depan, label+posisi, bulan depan, Level 6.
-  8. Pengampu tidak boleh mengganti target yang sudah disetujui lewat simpan gabungan.
+  8. T7h: pengampu mengganti target yang sudah disetujui lewat simpan gabungan -> capaian
+     tersimpan, target disetujui tetap berlaku, perubahan menjadi usulan baru.
   9. Masul domain boleh mengganti target disetujui (baris lama -> dibatalkan, baru -> disetujui).
  10. target_belum_domain: hanya Masul domain/Mudir/Admin; Level 6 ditandai; tuntas & ada target.
  11. Mapel TUNTAS tidak diwajibkan target.
@@ -225,10 +226,16 @@ def main() -> int:  # noqa: C901 - uji berurutan
         st7, pesan7 = "DITERIMA", ""
     except psycopg.errors.Error as e:  # noqa: PERF203
         st7, pesan7 = "DITOLAK", " ".join(str(e).split("\n")[0].split())[:300]
+    rows7 = target_rows(sid0)
     c.execute("rollback to savepoint s7")
     reset()
-    catat("7a. Pengampu TIDAK boleh mengganti target yang sudah disetujui lewat simpan gabungan",
-          st7 == "DITOLAK" and "sudah disetujui" in pesan7, pesan=pesan7)
+    catat("7a. T7h: pengampu mengganti target yang sudah disetujui -> capaian tersimpan, "
+          "target disetujui TETAP, usulan baru 'diajukan'",
+          st7 == "DITERIMA"
+          and sum(1 for s, _ in rows7 if s == "diajukan") == 1
+          and sum(1 for s, _ in rows7 if s == "disetujui") == 1
+          and any(s == "disetujui" and str(i) == str(item(sid0)) for s, i in rows7),
+          st=st7, rows=rows7, pesan=pesan7)
 
     c.execute("savepoint s8")
     jadi("masul_wasilah")

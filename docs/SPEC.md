@@ -286,6 +286,28 @@ Memperbaiki §5d untuk domain Wasilah/Ghayah. Al Qur'an **tidak berubah** (jumla
   - **Kewajiban target (keputusan Mudir 27 Nov = keputusan ⓐ, sebelumnya asumsi §5.13):** wajib hanya untuk mapel yang **capaiannya sedang disimpan**; tidak wajib bila mapel sudah **tuntas** atau sudah punya **target hidup** bulan berikutnya; koreksi capaian tidak memaksa mengisi ulang target. Mapel lain yang belum punya target dilaporkan lewat notifikasi "belum punya target" (`target_belum_domain`, [3c]).
   - **Tampilan (T7c [3b]):** tab `/target` Wasilah/Ghayah = **satu baris per halaqah** (kolom = mapel aktif bulan itu, berisi label butir target) + tombol "Setujui semua target halaqah ini" (`setujui_target_halaqah`, Masul domain/Mudir/Admin); tolak beralasan wajib; **bulan terkunci/lewat hanya Mudir/Admin + dialog konfirmasi eksplisit**; Ubah = baris baru berlaku mulai bulan X. Tabel Capaian menampilkan `target_label` + "Tercapai"/"Kurang N butir"/"–" (angka dari `v_monthly_report`, tidak dihitung React).
 
+### 5e-3. T7h: simpan gabungan saat target bulan depan sudah disetujui (2 Desember 2026)
+
+Implementasi: migrasi `20261202000047_t7h_target_usulan_gabungan` (create or replace fungsi
+`wasilah_target_bulan_depan` dan `wasilah_simpan_gabungan`; tidak mengubah skema tabel).
+
+1. **1a — belum ada target disetujui** di bulan berikutnya: perilaku lama; pengampu mengajukan → `diajukan`.
+2. **1b — sudah ada target disetujui** di bulan berikutnya dan pengampu memilih butir **berbeda**:
+   capaian **tetap tersimpan**; target yang sudah disetujui **tetap berlaku** (tidak dibatalkan);
+   perubahan target disimpan sebagai **usulan baru** (`diajukan`) dan menunggu persetujuan
+   Masul domain / Mudir / Admin. Usulan lama (jika ada) dibatalkan; usulan yang identik tidak digandakan.
+3. **Masul domain, Mudir, Admin**: menggantikan target **langsung** (target disetujui lama →
+   `dibatalkan`, baris baru → `disetujui`), tanpa usulan.
+4. **Pengampu tidak boleh mengosongkan** target bulan depan (aturan kewajiban T7c tetap; kecuali
+   sudah punya target hidup atau tuntas).
+5. **Bulan terkunci** tetap mengikuti T8a: pengampu ditolak; hanya Mudir/Admin dengan konfirmasi.
+6. **Pesan UI wajib menjelaskan**: setelah simpan, pengampu melihat bahwa capaian tersimpan dan
+   target masih berstatus **usulan** (bukan "berhasil" polos). `wasilah_simpan_gabungan`
+   mengembalikan `target_diajukan` dan `target_disetujui_tetap` untuk itu.
+
+Uji: `scripts/qa/test_t7h_target_usulan.py` (per role, rollback penuh) + skenario 1b di
+`test_t7c3_form_e2e.py`.
+
 ## 5f. Kalender, "bulan berjalan", Hari Efektif, dan kunci bulan (T8a, keputusan Mudir 30 November 2026)
 
 Implementasi: migrasi `20261130000042`. Bagian ini adalah **keputusan kalender terbaru** dan menerangkan

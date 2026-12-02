@@ -235,13 +235,24 @@ export default function FormInputWasilah({
         anggota?: number;
         baris?: number;
         target?: number;
+        target_diajukan?: number;
+        target_disetujui_tetap?: number;
         tanpa_mapel?: boolean;
         pesan?: string;
       } | null;
+      // T7h: pengampu yang mengubah target yang sudah disetujui tidak mengganti
+      // target itu; perubahannya masih usulan. Pesan harus menyatakan itu.
+      const nDiajukan = h?.target_diajukan ?? 0;
       const teksSukses = h?.tanpa_mapel
         ? (h.pesan ?? "Tuntas, belum ada pelajaran lanjutan.")
-        : `Data tersimpan: ${h?.mapel ?? 0} capaian (disalin ke ${h?.anggota ?? 0} anggota) ` +
-          `dan ${h?.target ?? 0} target bulan depan.`;
+        : nDiajukan > 0
+          ? `Capaian tersimpan: ${h?.mapel ?? 0} mapel (disalin ke ${h?.anggota ?? 0} anggota). ` +
+            `Target bulan depan masih berstatus usulan (menunggu persetujuan Masul).` +
+            (h?.target_disetujui_tetap
+              ? " Target yang sudah disetujui tetap berlaku sampai usulan itu disetujui."
+              : "")
+          : `Data tersimpan: ${h?.mapel ?? 0} capaian (disalin ke ${h?.anggota ?? 0} anggota) ` +
+            `dan ${h?.target ?? 0} target bulan depan.`;
       onSelesai(teksSukses);
     } catch (e) {
       setPesan({ jenis: "galat", teks: e instanceof Error ? e.message : String(e) });

@@ -1,15 +1,16 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 2 Desember 2026, **T8a [2b-1] SELESAI**: layar **Pengaturan kalender**
-(`/pengaturan/kalender/<domain>`) — tab domain di atas judul ("Pengaturan kalender - <domain>"), kartu
-**bulan berjalan** global, daftar bulan 0–12 (Hari Efektif | keterangan | status kunci | jumlah data belum
-lengkap | aksi), isian HE 0–31 + keterangan, dialog kunci/buka kunci, dialog ganti bulan berjalan, dan
-tautan dari kotak "Data belum lengkap". Mudir/Admin semua domain; **Masul hanya domainnya**; pengampu
-(Musyrif/ah, Mudarris/ah) menu tersembunyi + rute ditolak. **Tanpa migrasi baru.** `typecheck`/`build`
-hijau; E2E baru `test_t8a_ui.py` **36/36**; uji backend `test_t8a_kalender.py` **49/49**; suite QA
-**21/21 LULUS + 1 DITUNDA**; sidik jari QA **SAMA** (16.505/20); 8 tangkapan layar di `docs/qa/t8a/`;
-sidik jari produksi **SAMA**. Commit + push lalu smoke produksi baca saja dicatat di STATUS 2ae.
-**Langkah berikutnya: T8a [2b-2]** (pengingat pergantian bulan + tautan), lalu T8b — lihat bagian 4.
+**Terakhir diperbarui**: 2 Desember 2026, **T7h SELESAI di QA — PRODUKSI MENUNGGU IZIN MUDIR**:
+simpan gabungan saat target bulan depan sudah disetujui. Capaian tetap tersimpan, target disetujui tetap
+berlaku, perubahan menjadi **usulan baru**; Masul domain/Mudir/Admin tetap ganti langsung; target kosong
+oleh pengampu tetap ditolak; bulan terkunci tetap T8a; pesan UI menyebut target masih usulan. Migrasi
+`20261202000047_t7h_target_usulan_gabungan` di-commit SEBELUM diterapkan lalu diterapkan **hanya ke QA**
+(QA **47 migrasi**, produksi tetap **46**). `typecheck`/`build` hijau; uji baru
+`test_t7h_target_usulan.py` **10/10**; E2E 1b masuk `test_t7c3_form_e2e.py` **5/5**; **suite QA 22/22
+LULUS**, sidik jari QA **SAMA** (16.505/20). `test_t7_target_tulis.py` **dipensiunkan** (36 pernyataan
+dipetakan, `docs/qa/T7H-PEMETAAN-UJI.md`). Sidik jari produksi awal **SAMA** (16.505/20), belum ada
+perubahan. **Langkah berikutnya: izin Mudir untuk menerapkan `000047` ke produksi**, lalu Vercel +
+smoke baca saja; setelah itu **T8a [2b-2]** (pengingat pergantian bulan + tautan), lalu T8b — lihat bagian 4.
 Sebelumnya: **T8a [2a-5] SELESAI** (commit `a995704`, `c9bb5c1`, `9d405e7`, `f32a194` + push): diagnosis
 kegagalan `test_t7c3_e2e` = **residu 5 target uji Wasilah** (bukan 000045/000046/selektor bulan);
 pemilihan bulan di 5 berkas uji diperketat ke **label penuh ber-anchor**; `000045` lalu `000046`
@@ -88,7 +89,26 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ---
 
-## 2. Tahap yang sedang dikerjakan: T8a [2b-1] SELESAI; berikutnya T8a [2b-2]
+## 2. Tahap yang sedang dikerjakan: T7h SELESAI di QA (produksi menunggu izin); berikutnya T8a [2b-2]
+
+### T7h SELESAI di QA (2 Desember 2026): simpan gabungan + target sudah disetujui
+
+- **Keputusan Mudir (dipatuhi, tidak diubah):** 1a perilaku lama; 1b capaian tersimpan + target disetujui
+  tetap berlaku + usulan baru; Masul domain/Mudir/Admin ganti langsung; pengampu tidak mengosongkan target;
+  bulan terkunci T8a; pesan UI menjelaskan status usulan.
+- **Migrasi** `20261202000047_t7h_target_usulan_gabungan.sql` (create or replace, tanpa perubahan skema):
+  commit `a0afa67` + koreksi `844146c` SEBELUM diterapkan; diterapkan **ke QA** (QA 47; produksi 46).
+- **Diagnosis A:** logika 1b sebelumnya di fungsi server `wasilah_target_bulan_depan` (migrasi 000036),
+  bukan UI; melempar exception sehingga capaian ikut batal.
+- **Uji:** baru `test_t7h_target_usulan.py` 10/10 (SAVEPOINT/ROLLBACK, sidik jari QA SAMA); E2E 1b di
+  `test_t7c3_form_e2e.py` 5/5; uji 7a `test_t7c3_kewajiban_target.py` diperbarui ke perilaku baru (13/13).
+- **Suite penuh QA: 22/22 LULUS**, sidik jari QA SAMA (16.505/20). Dua flake putaran sebelumnya:
+  10a Level 6 (lulus tanpa perubahan) dan skenario 2 form (tunggu eksplisit 10 dtk).
+- **Pensiun:** `test_t7_target_tulis.py` dihapus; 36 pernyataan dipetakan di `docs/qa/T7H-PEMETAAN-UJI.md`
+  (2 tidak tercakup 1:1, dinyatakan terbuka: teks dialog setujui; sentuh >=44 px halaman target).
+- **Produksi:** sidik jari awal SAMA (16.505/20); migrasi 000047 belum diterapkan; Vercel + smoke baca saja
+  menyusul setelah izin Mudir.
+
 
 ### T8a [2b-1] SELESAI (2 Desember 2026): layar Pengaturan kalender
 
@@ -270,8 +290,10 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
     "Data belum lengkap", 360/1280 px). **Tanpa migrasi baru.** E2E `test_t8a_ui.py` **36/36**, `test_t8a_kalender`
     **49/49**, suite QA **21/21 LULUS + 1 DITUNDA**, sidik jari QA **SAMA**, sidik jari produksi **SAMA**,
     8 tangkapan layar `docs/qa/t8a/`. Commit + push, Vercel deploy, lalu smoke produksi baca saja.
-0a5. **BERIKUTNYA: T8a [2b-2] — pengingat pergantian bulan + tautan.** Setelah itu **T8b**. Jangan mulai di
-    sesi ini (perintah Mudir).
+0a5. **T7h SELESAI di QA (2 Desember 2026): simpan gabungan saat target sudah disetujui.** Migrasi
+    `000047` di QA; produksi menunggu izin. Lihat bagian 2. **BERIKUTNYA setelah izin produksi:
+    T8a [2b-2] — pengingat pergantian bulan + tautan.** Setelah itu **T8b**. Jangan mulai di sesi ini
+    (perintah Mudir).
 0. **T7g SELESAI (LANGKAH 0-7): 1 Desember 2026.** LANGKAH 0b/1/2/4 = pelari uji QA + guard produksi +
    aturan AGENTS.md + `docs/DEPLOY.md` (rincian STATUS bagian 2ab). LANGKAH 5 = **suite penuh di QA: 16/21
    LULUS**, sidik jari QA SAMA, sidik jari PRODUKSI SAMA; 4 kegagalan diperbaiki (kebersihan data + hak GRANT
@@ -424,16 +446,16 @@ Berlaku di atas 3.2.
   Mudir/Admin**; (3) **kelola pengguna (akun)** — **Mudir/Admin saja**. Ini mengikuti keputusan kalender
   T8a di 3.6 dan migrasi `000042` (yang sudah diimplementasi). Butir 15 kini **ditutup**.
 
-### 3.8 `test_t7_target_tulis.py` DIPENSIUNKAN (keputusan Mudir, 1 Desember 2026)
+### 3.8 `test_t7_target_tulis.py` DIPENSIUNKAN (keputusan Mudir, 1 Desember 2026) — SELESAI di T7h (2 Desember 2026)
 
-- **Keputusan:** uji `test_t7_target_tulis.py` (38 kasus, T7 2/2) **PENSIUNKAN**, karena usang sejak T7d:
+- **Keputusan:** uji `test_t7_target_tulis.py` (T7 2/2) **PENSIUNKAN**, karena usang sejak T7d:
   `/target/alquran` kini memakai halaman paket (`FormTargetPaket`), sedangkan uji ini menggerakkan formulir
   per-mapel Al Qur'an yang sudah tidak ada (timeout di klik "Ajukan target" pertama). Bukan galat lingkungan,
   bukan regresi.
-- **Syarat sebelum pensiun:** petakan **38 kasus** ke uji pengganti (`test_t7d_paket_*`, `test_t7c3_*`).
-  Kasus yang **belum tercakup** ditulis ulang untuk **alur paket** (bukan dibuang tanpa pengganti).
-- **Waktu pengerjaan:** **T7h**, **SETELAH T8a [2/2]** selesai. **Bukan** dikerjakan di T8a [2a].
-- Efek langsung: laporan suite QA sah berbunyi "**20/21 LULUS, 1 DITUNDA**" (yang ditunda = uji ini).
+- **Syarat sebelum pensiun — TERPENUHI (T7h, 2 Desember 2026):** ke-36 pernyataan (`catat(...)`)
+  dipetakan ke uji pengganti di `docs/qa/T7H-PEMETAAN-UJI.md`; 2 yang tidak tercakup 1:1 (teks dialog
+  setujui; sentuh >=44 px khusus halaman target) dinyatakan terbuka, bukan ditutupi. Berkas dihapus dari
+  repo; pelari QA tidak lagi menandai DITUNDA.
 
 ---
 
@@ -441,10 +463,11 @@ Berlaku di atas 3.2.
 
 - Project `kusafa`, ref `vcmamapzkhzgikpsvcdo`, region `ap-southeast-1` (Singapore).
 - **`DATABASE_URL` = pooler Supabase** (host `*.pooler.supabase.com`, port `5432`, user berawalan `postgres`), bukan koneksi langsung. Kata sandi hanya di `.env.local`.
-- **46 migrasi** tercatat di `supabase_migrations.schema_migrations` **di PRODUKSI dan QA** (setara sejak T8a
-  [2a-5]); terakhir **`20261202000046_t8a4_anon_grants_revoke`** (`000045`+`000046` diterapkan ke produksi
-  1 Des 2026 lewat `apply_migrations.py --env prod`). Berikutnya wajib nomor `20261202000047_...` (atau lebih
-  baru) dan tidak boleh mengubah berkas lama.
+- **QA 47 migrasi** (`000047` T7h diterapkan ke QA saja); **PRODUKSI 46 migrasi** (setara sejak T8a
+  [2a-5]); produksi terakhir **`20261202000046_t8a4_anon_grants_revoke`**, QA terakhir
+  **`20261202000047_t7h_target_usulan_gabungan`** (menunggu izin untuk produksi) (`000045`+`000046`
+  diterapkan ke produksi 1 Des 2026 lewat `apply_migrations.py --env prod`). Berikutnya wajib nomor
+  `20261202000048_...` (atau lebih baru) dan tidak boleh mengubah berkas lama.
 - **Hak `anon` setelah 000046 (produksi = QA):** **tidak ada** hak table/view/column/sequence di schema `public`
   (REST anon → **401/42501** untuk semua objek, termasuk `targets`/`change_log`/`app_settings`); default
   privilege role `postgres` tidak lagi memberi anon. **Risiko tersisa**: default privilege **`supabase_admin`**

@@ -8,6 +8,9 @@ hanya baris miliknya sendiri pada SATU database (= produksi).
 Yang diperiksa:
   1. Pengampu simpan gabungan -> pesan sukses tampil + capaian tersalin ke semua
      anggota + target bulan depan dibuat (status `diajukan`).
+  1b. T7h: target bulan depan sudah disetujui, pengampu memilih butir lain ->
+     capaian tetap tersimpan, target disetujui tidak berubah, pesan menyatakan
+     target masih USULAN (bukan "berhasil" polos).
   2. Nilai target tersimpan tampil kembali setelah halaman dimuat ulang
      (keterangan "Sudah ada").
   3. Masul Wasilah simpan gabungan -> pesan sukses tampil + target langsung
@@ -239,11 +242,51 @@ def main() -> int:  # noqa: C901
                 pesan=teks[:160], mapel=nama_mapel0, baris=pe(sid0), anggota=anggota, target=live0,
             )
 
+            # ---------------- 1b. T7h: target sudah disetujui, pengampu pilih butir lain ----------------
+            if live0:
+                id_t0 = satu(
+                    """select id from public.targets
+                       where halaqah_id=%s and subject_id=%s and effective_month_id=%s
+                       order by created_at desc, id desc limit 1""",
+                    (hal_id, sid0, bulan7),
+                )
+                butir_disetujui = live0[0][1]
+                c.execute(
+                    """update public.targets set status='disetujui',
+                         approved_by=(select id from public.profiles where role='mudir' limit 1),
+                         approved_at=now() where id=%s""",
+                    (id_t0,),
+                )
+                page.reload(wait_until="load")
+                isi_halaman(page, label6)
+                page.wait_for_timeout(1500)
+                pilih(page, f"wasilah-{sid0}", "2")
+                pilih(page, f"target-{sid0}", "3")
+                page.get_by_role("button", name="Simpan capaian & target").click()
+                teks = tunggu_sukses(page)
+                live0b = target_live(sid0)
+                catat(
+                    "1b. T7h pengampu (target sudah disetujui): capaian tersimpan + pesan 'masih "
+                    "berstatus usulan' + target disetujui TIDAK berubah",
+                    "tersimpan" in teks.lower()
+                    and "masih berstatus usulan" in teks.lower()
+                    and "tetap berlaku" in teks.lower()
+                    and pe(sid0) == anggota
+                    and any(r[0] == "disetujui" and r[1] == butir_disetujui for r in live0b)
+                    and sum(1 for r in live0b if r[0] == "diajukan") == 1,
+                    pesan=teks[:220], target=live0b,
+                )
+            else:
+                catat("1b. T7h pengampu (target sudah disetujui): DILEWATI (skenario 1 gagal)", False)
+
             # ---------------- 2. Nilai tersimpan tampil kembali ----------------
             page.reload(wait_until="load")
             isi_halaman(page, label6)
-            page.wait_for_timeout(1500)
-            tampil = page.get_by_text("Sudah ada", exact=False).count() > 0
+            try:
+                page.get_by_text("Sudah ada", exact=False).first.wait_for(timeout=10000)
+                tampil = True
+            except Exception:
+                tampil = False
             catat(
                 "2. Target bulan depan tersimpan tampil kembali (keterangan 'Sudah ada')",
                 tampil, mapel=nama_mapel0,

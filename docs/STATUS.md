@@ -1,6 +1,11 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **2 Desember 2026** (T8a **[2b-1] SELESAI**: layar **Pengaturan
+**Sumber kebenaran status.** Diperbarui: **2 Desember 2026** (T7h **SELESAI di QA, PRODUKSI MENUNGGU IZIN**:
+simpan gabungan saat target bulan depan sudah disetujui — capaian tetap tersimpan, target disetujui tetap
+berlaku, perubahan menjadi usulan baru; migrasi `000047` diterapkan ke QA saja (QA **47 migrasi**); uji baru
+`test_t7h_target_usulan.py` **10/10**; E2E 1b di `test_t7c3_form_e2e.py`; **suite QA 22/22 LULUS**, sidik
+jari QA **SAMA**; `test_t7_target_tulis.py` dipensiunkan setelah 36 pernyataan dipetakan; rincian bagian 2af.
+Sebelumnya: T8a **[2b-1] SELESAI**: layar **Pengaturan
 kalender** `/pengaturan/kalender/<domain>` — tab domain di atas judul, kartu **bulan berjalan** global,
 daftar bulan 0–12 (Hari Efektif, keterangan, status kunci, jumlah data belum lengkap, aksi), isian HE 0–31 +
 keterangan, kunci/buka kunci, dan tautan dari kotak "Data belum lengkap". Mudir/Admin semua domain; **Masul
@@ -1882,3 +1887,33 @@ Bukti tersimpan: `qa-output/diag_t7c3/` (layar sebelum/sesudah + JSON respons), 
   byte-per-byte** dengan `dist/` lokal (md5 sama). Smoke produksi **baca saja** (`DATA_UJI=0`) ke
   `https://kusafa-app.vercel.app`: **42/42 PASS** (`qa-output/smoke_e2e_2026-12-02_prod.json`), sidik jari
   produksi **SAMA** (16.505/20) sesudah smoke.
+
+## 2af. T7h - simpan gabungan saat target bulan depan sudah disetujui (2 Desember 2026)
+
+- **Keputusan Mudir (tetap):** (1a) target belum disetujui → perilaku lama, usulan; (1b) target sudah
+  disetujui + pengampu memilih butir berbeda → capaian TETAP tersimpan, target disetujui TETAP berlaku,
+  perubahan menjadi usulan baru; (2) Masul domain/Mudir/Admin mengganti langsung; (3) pengampu tidak boleh
+  mengosongkan target; (4) bulan terkunci tetap T8a; (5) pesan pengampu menyebut capaian tersimpan dan
+  target masih usulan (bukan "berhasil" polos).
+- **A. Diagnosis pra-perubahan:** logika kasus 1b ada di **fungsi server** `wasilah_target_bulan_depan`
+  (migrasi `000036`), bukan di UI. Sebelumnya melempar exception → seluruh transaksi (termasuk capaian)
+  batal. UI hanya menampilkan galat dari database.
+- **B. Migrasi `20261202000047_t7h_target_usulan_gabungan.sql`** (create or replace dua fungsi; tanpa
+  perubahan skema tabel): di-commit SEBELUM diterapkan (`a0afa67`, koreksi tanda tangan grant `844146c`),
+  lalu diterapkan **ke QA saja** (QA **47 migrasi**). Produksi belum disentuh.
+- **Implementasi:** `wasilah_target_bulan_depan` menahan target `disetujui` dan menyisipkan usulan baru
+  `diajukan` (usulan lama dibatalkan, usulan identik tidak digandakan); `wasilah_simpan_gabungan`
+  mengembalikan `target_diajukan` + `target_disetujui_tetap`; pesan sukses UI dibedakan.
+- **Uji backend baru** `scripts/qa/test_t7h_target_usulan.py`: **10/10 LULUS** (1a, 1b ×3 pernyataan,
+  kosongkan target ditolak, bulan terkunci ditolak, ganti langsung masul_wasilah/mudir/admin, Masul domain
+  lain ditolak). Sidik jari QA sebelum/sesudah uji: **SAMA** (16.505 baris, 20 tabel).
+- **E2E UI 1b** ditambahkan ke `test_t7c3_form_e2e.py` (pesan "masih berstatus usulan" + "tetap berlaku").
+- `npm run typecheck` + `npm run build` **hijau**. **Suite penuh QA: 22/22 LULUS** (uji pensiun tidak
+  dihitung lagi); sidik jari QA **SAMA** (16.505 baris, 20 tabel). Dua flake E2E muncul pada putaran
+  sebelumnya (10a Level 6; skenario 2 form); skenario 2 diberi tunggu eksplisit 10 dtk, 10a lulus tanpa
+  perubahan kode pada putaran berikutnya. Keduanya lulus pada putaran final.
+- **Uji lama dipensiunkan** `test_t7_target_tulis.py`: 36 pernyataan dipetakan ke uji pengganti di
+  `docs/qa/T7H-PEMETAAN-UJI.md`; berkas dihapus. Tidak tercakup 1:1 (jujur): teks dialog setujui kata per
+  kata, dan sentuh >=44 px khusus halaman target.
+- **Produksi**: sidik jari sebelum **16.505/20**; migrasi 000047 belum diterapkan (menunggu izin Mudir);
+  smoke baca saja menyusul setelah terapkan.
