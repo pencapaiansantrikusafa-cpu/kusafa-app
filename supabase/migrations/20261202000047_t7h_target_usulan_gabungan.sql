@@ -439,5 +439,5 @@ begin
   );
 end $$;
 
-revoke execute on function public.wasilah_simpan_gabungan(uuid, uuid, uuid, uuid, boolean) from public, anon;
-grant execute on function public.wasilah_simpan_gabungan(uuid, uuid, uuid, uuid, boolean) to authenticated, service_role;
+revoke execute on function public.wasilah_simpan_gabungan(uuid, uuid, jsonb, jsonb, boolean) from public, anon;
+grant execute on function public.wasilah_simpan_gabungan(uuid, uuid, jsonb, jsonb, boolean) to authenticated, service_role;
