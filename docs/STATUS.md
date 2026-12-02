@@ -1878,3 +1878,7 @@ Bukti tersimpan: `qa-output/diag_t7c3/` (layar sebelum/sesudah + JSON respons), 
   (16.505 baris, 20 tabel) sebelum/sesudah — semua perubahan uji (bulan 7/8, `app_settings`, kunci) dipulihkan.
 - Tangkapan layar: **8 berkas** di `docs/qa/t8a/` (desktop 1280, HP 360, Masul, input terkunci, menu Musyrif).
 - **Sidik jari produksi SAMA** (16.505/20) sebelum/sesudah pekerjaan; tidak ada migrasi baru.
+- **Terbit**: commit `ac0824a` + push ke `main`; Vercel menyajikan bundel `index-BTd236U4.js` yang **identik
+  byte-per-byte** dengan `dist/` lokal (md5 sama). Smoke produksi **baca saja** (`DATA_UJI=0`) ke
+  `https://kusafa-app.vercel.app`: **42/42 PASS** (`qa-output/smoke_e2e_2026-12-02_prod.json`), sidik jari
+  produksi **SAMA** (16.505/20) sesudah smoke.
