@@ -22,3 +22,8 @@ supabase/seed/*.sql
 # Keluaran uji (JSON, tangkapan layar): regenerable, jangan di-commit.
 # Bukti yang sengaja dijadikan rujukan di-commit eksplisit di docs/qa/.
 qa-output/
+
+# Salinan data produksi (ekspor manual sebelum pembersihan; T8a 3 Des 2026).
+# Berisi data santri asli: JANGAN PERNAH di-commit. Hanya untuk jaring pengaman
+# yang disalin Mudir ke tempat aman di luar komputer ini.
+backup-produksi/

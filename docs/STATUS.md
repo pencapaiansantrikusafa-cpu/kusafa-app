@@ -2089,3 +2089,50 @@ Mudir sebelum pembersihan diterapkan.
 - Pembersihan **belum diterapkan**; produksi masih 16.530/20 dengan residu.
 - Pekerjaan 1 (dialog HP) dan `test_t9_dialog_aman.py` tidak disentuh; `docs/STATUS.md`/`docs/HANDOVER.md`
   diperbarui saja.
+
+---
+
+## 2ak. T8a - jaring pengaman sebelum pembersihan (ekspor manual, 3 Desember 2026)
+
+**Keputusan Mudir (Langkah 0 dan 3):** backup Supabase produksi **TIDAK ADA** (paket Free/Nano).
+Karena itu, sebelum pembersihan diterapkan dibuat **jaring pengaman manual**: salinan lengkap data
+produksi (baca-saja) ke folder lokal yang **diabaikan git**.
+
+**Verifikasi target (Langkah 1):**
+- Kode proyek produksi: `vcmamapzkhzgikpsvcdo` (host `vcmamapzkhzgikpsvcdo.supabase.co`; DB pooler
+  `aws-0-ap-southeast-1.pooler.supabase.com:5432`). Sama dengan bundel situs produksi `dist/` dan
+  `DATABASE_URL` di `.env.local` (dipakai skrip pembersihan via `env_db.database_url("prod")`).
+  **BERBEDA** dari QA (`lleltqtjnwvgqhptnmdh`; host `lleltqtjnwvgqhptnmdh.supabase.co`).
+- Target produksi **terkonfirmasi benar**: ref skrip pembersihan = ref situs produksi ≠ ref QA.
+
+**Ekspor baca-saja (Langkah 2A-C):** snapshot konsisten (REPEATABLE READ, READ ONLY, ROLLBACK);
+satu berkas JSON per tabel + `manifest.json` (waktu ekspor, kode proyek, jumlah baris, sha256), di
+`backup-produksi/2026-12-03/` (gitignored). ZIP:
+`backup-produksi/backup-produksi-2026-12-03.zip` (443.692 byte; sha256
+`ef7df067fa8000a9b31ba70a4735efd729d712c75d85c591f6ea7362285f4b1c`).
+- Tabel tersentuh (5): `progress_entries` 2.047, `targets` 368, `attendance` 2.111,
+  `month_domain_settings` 23, `app_settings` 1 (total 4.550).
+- Konteks (6): `change_log` 3.999, `halaqah_subjects` 78, `halaqah_members` 324,
+  `halaqah_teachers` 55, `halaqahs` 38, `students` 109.
+
+**Verifikasi (Langkah 2D):** jumlah baris tiap tabel == hitungan langsung di produksi (assert) dan
+== sidik jari. Konvensi hitungan: **"19 tabel data tanpa change_log" = 16.530** (baseline 16.505 +
+residu neto +25); **"20 tabel dengan change_log" = 16.530 + 3.999 = 20.529**. `change_log` 3.999 /
+maks_id 5595.
+
+**Skrip kebalikan (Langkah 2E):** pratinjau ROLLBACK **tanpa galat**; produksi tidak berubah.
+Perbandingan **semua kolom** setiap baris DATA vs ekspor: **0 perbedaan nilai**; 1 perbedaan format
+timestamp (nilai sama). **Perbaikan disetujui:** `is_locked` baris residu `month_domain_settings`
+bulan 8 `d61b265d` (domain wasilah) di DATA skrip kebalikan `false`→`true` agar sesuai produksi.
+Skrip pembersihan **tidak diubah**; pratinjau pembersihan tetap **16.505 / 19 tabel data COCOK
+baseline** (ROLLBACK).
+
+**Sidik jari sesudah (Langkah 2F):** tetap **16.530 / 20 tabel**, `change_log` **3.999 / maks_id 5595**.
+
+**Catatan keamanan repo:** ekspor berisi data santri; `backup-produksi/` ditambahkan ke `.gitignore`.
+Hanya dokumen + `.gitignore` + perbaikan `is_locked` skrip kebalikan yang di-commit (bukan datanya).
+19 berkas pekerjaan 1 (dialog HP) dan `test_t9_dialog_aman.py` tidak disentuh / tidak ikut commit.
+`check_repo_safety.py` lolos.
+
+**Status akhir:** pembersihan **BELUM diterapkan**; produksi masih 16.530/20 dengan residu. Menunggu
+izin terpisah Mudir setelah ZIP disalin ke tempat aman di luar komputer ini.

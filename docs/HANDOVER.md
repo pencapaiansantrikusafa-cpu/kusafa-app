@@ -651,6 +651,19 @@ Berlaku di atas 3.2.
     hanya terbaca dari Dashboard Supabase (Database → Backups) — mohon dicek Mudir **sebelum** pembersihan
     diterapkan. Daftar ID eksplisit (A/B/C/D) ada di dalam kedua skrip
     `scripts/db/fixes/2026-12-03_t8a_*.py`; ringkasan di STATUS **2aj**. Jangan menerapkan tanpa izin.
+21. **T8a jaring pengaman (3 Des 2026, Langkah 0/1/2/3) SELESAI — MENUNGGU IZIN TERPISAH.** Menurut
+    Mudir, **backup Supabase produksi TIDAK ADA (paket Free/Nano)**; karena itu dibuat **ekspor manual
+    baca-saja SEBELUM pembersihan** di `backup-produksi/2026-12-03/` + ZIP
+    `backup-produksi/backup-produksi-2026-12-03.zip` (443.692 byte; sha256 `ef7df067...f4b1c`). Target
+    terverifikasi: ref skrip pembersihan = situs produksi `vcmamapzkhzgikpsvcdo` ≠ QA
+    `lleltqtjnwvgqhptnmdh`. Ekspor diverifikasi: jumlah baris == produksi; **19 tabel data = 16.530**
+    (baseline 16.505 + residu neto 25), **20 tabel dengan change_log = 20.529**, `change_log` 3.999 /
+    maks_id 5595. Skrip kebalikan lolos pratinjau ROLLBACK; perbandingan semua kolom DATA vs ekspor
+    = 0 beda nilai setelah perbaikan `is_locked` (wasilah `d61b265d`) `false`→`true`; skrip pembersihan
+    tidak diubah (pratinjau tetap 16.505). Sidik jari produksi sesudah **16.530/20, change_log
+    3.999/5595 (tidak berubah)**. Yang di-commit hanya dokumen + `.gitignore` + skrip kebalikan (BUKAN
+    data; `backup-produksi/` gitignored). **Pembersihan belum diterapkan**; menunggu izin terpisah
+    setelah Mudir menyalin ZIP ke tempat aman. Detail di STATUS **2ak**.
 
 ---
 
