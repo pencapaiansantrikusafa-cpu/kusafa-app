@@ -2002,8 +2002,8 @@ docstring) membaca `.env.local` = produksi; uji browser menulis ke produksi lewa
 `BASE_URL` memuat `vercel` → produksi; `QA_TARGET=qa` + bukan vercel → QA; selain itu **tidak jelas**.
 Skrip **MENULIS** hanya boleh bila target QA **pasti** (dan host/ref QA ≠ produksi); target produksi
 atau tidak jelas → **ditolak di awal**. Skrip **BACA** selalu boleh (termasuk smoke produksi) tetapi
-selalu mencetak label target. Dipanggil di **43 skrip uji** (33 menulis, 10 baca; `smoke_e2e.py`
-memakai `menulis=DATA_UJI`). `db_fingerprint.py`, `qa_test.py`, `qa_prepare.py`, `serve_dist.py`,
+selalu mencetak label target. Dipanggil di **45 skrip uji** (32 menulis, 12 baca; `smoke_e2e.py`
+bersyarat `menulis=DATA_UJI`). `db_fingerprint.py`, `qa_test.py`, `qa_prepare.py`, `serve_dist.py`,
 `pulihkan_data.py` tidak dipanggil (alat sidik jari/pelari/modul; tidak menulis). **17 berkas pekerjaan 1
 (dialog HP) dan `test_t9_dialog_aman.py` tidak disentuh.**
 
