@@ -1,9 +1,14 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 3 Desember 2026 (sore), **BUTIR 1 SELESAI**: kebocoran uji yang menulis ke
-produksi ditutup dengan satu pintu pengaman `env_db.guard_target` (detail + bukti di bagian 2). Produksi
-kini **16.530 baris**; sidik jari produksi **SAMA** sebelum/sesudah pembuktian. **Butir 2 (skrip
-pembersihan produksi) BELUM** — menunggu izin Mudir. Sebelumnya 3 Desember 2026, **T8a [2b-2] SELESAI di QA**: tanggal Hijriah hari ini di
+**Terakhir diperbarui**: 3 Desember 2026 (malam), **BUTIR 2 LANGKAH 0 & 3 SELESAI (belum diterapkan)**:
+hitungan `guard_target` dikoreksi (**45 skrip**: 32 menulis, 12 baca, 1 bersyarat) dan skrip pembersihan
+residu uji 3 Des dari produksi disusun + **pratinjau LULUS** (pembersihan → **16.505/19 tabel data COCOK
+baseline**; ROLLBACK → produksi tetap **16.530/20**, `change_log` 3.999/5595). Produksi **MASIH 16.530**;
+residu **belum dibersihkan** — menunggu izin Mudir untuk `--terapkan`. Rincian: STATUS **2aj**; daftar ID
+eksplisit ada di dalam kedua skrip `scripts/db/fixes/2026-12-03_t8a_*.py`. Sebelumnya 3 Desember 2026,
+**BUTIR 1 SELESAI**: kebocoran uji yang menulis ke produksi ditutup dengan satu pintu pengaman
+`env_db.guard_target` (detail + bukti di bagian 2); produksi **16.530 baris**; sidik jari produksi **SAMA**
+sebelum/sesudah pembuktian. Sebelumnya 3 Desember 2026, **T8a [2b-2] SELESAI di QA**: tanggal Hijriah hari ini di
 header (semua role, samping Keluar; desktop `23 Jumadal Akhir 1448 H` + label `Umm al-Qura`, HP
 `23 Jum. Akhir 1448 H`) dan pengingat pergantian bulan di kepala kotak "Data belum lengkap" (pemicu D:
 tanggal lewat **atau** HE bulan sesudah terisi **atau** HE bulan berjalan kosong; banding **bulan** saja;
@@ -339,6 +344,16 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ### Langkah berikutnya (berurutan)
 
+0. **BUTIR 2 LANGKAH 0 & 3 SELESAI (3 Desember 2026, malam) — MENUNGGU IZIN MUDIR untuk menerapkan.**
+   - Skrip pembersihan residu uji 3 Des disusun + pratinjau LULUS (16.505/19 tabel data COCOK baseline;
+     ROLLBACK → produksi tetap 16.530/20, `change_log` 3.999/5595). Produksi **belum** dibersihkan.
+   - Berkas: `scripts/db/fixes/2026-12-03_t8a_bersihkan_residu_produksi.py` (+ kebalikan
+     `..._kembalikan_residu_produksi.py`). Guard `--ya-saya-yakin-prod`; `--terapkan` untuk commit.
+   - **Langkah berikut:** Mudir meninjau daftar ID (di dalam skrip) + memastikan **backup/PITR** di
+     Dashboard Supabase (tidak bisa dipastikan dari sini), lalu memberi izin. Sesudah izin:
+     `python ...bersihkan... --ya-saya-yakin-prod --terapkan` lalu sidik jari banding baseline.
+   - Rincian: STATUS **2aj**. Jangan menerapkan tanpa izin. Jangan lanjut pekerjaan 1 atau T8b di sesi ini.
+
 0a. **T8a [2a-1] SELESAI (1 Desember 2026): terapkan 000043-000044 ke produksi + kebersihan keluaran uji.**
     - **Keputusan Mudir butir A = (a) TERIMA.** Bukti ROLLBACK dulu: selisih ACL produksi **tepat 24** = 1 table
       grant + 23 column grant, **semuanya `anon` SELECT `targets`** (`scripts/qa/acl_diff_rollback.py`).
@@ -629,6 +644,13 @@ Berlaku di atas 3.2.
     Aturan baru: klaim "produksi tidak tersentuh" wajib disertai sidik jari yang diambil **SESUDAH** uji
     berakhir. Untuk Butir 1, sidik jari produksi sebelum/sesudah pembuktian sudah dibandingkan dan
     **SAMA (16.530)**; bukti `/tmp/prod_fp_before.json` ↔ `/tmp/prod_fp_after.json`.
+20. **Butir 2 LANGKAH 0 & 3 SELESAI (3 Des 2026, malam) — MENUNGGU IZIN MUDIR.** Skrip pembersihan residu
+    uji 3 Des dari produksi disusun + pratinjau LULUS (16.505/19 tabel data COCOK baseline; ROLLBACK →
+    produksi tetap 16.530/20, `change_log` 3.999/5595). **Backup/PITR produksi TIDAK DAPAT DIPASTIKAN
+    dari lingkungan ini** (tidak ada token Management API Supabase di `.env.local`); status backup/PITR
+    hanya terbaca dari Dashboard Supabase (Database → Backups) — mohon dicek Mudir **sebelum** pembersihan
+    diterapkan. Daftar ID eksplisit (A/B/C/D) ada di dalam kedua skrip
+    `scripts/db/fixes/2026-12-03_t8a_*.py`; ringkasan di STATUS **2aj**. Jangan menerapkan tanpa izin.
 
 ---
 

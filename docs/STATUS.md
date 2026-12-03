@@ -2033,4 +2033,59 @@ bersyarat `menulis=DATA_UJI`). `db_fingerprint.py`, `qa_test.py`, `qa_prepare.py
   <port>` (dist-qa/) yang berjalan. Bukti: (1) `QA_TARGET=qa` tanpa arg `qa` → `DITOLAK` (exit 2);
   (2) `serve_dist.py qa <port>` → HTTP 200, md5 `index.html` identik `dist-qa/` (bukan `dist/`). Sidik
   jari produksi sesudah pembuktian **SAMA: 16.530 baris / 20 tabel**, `change_log` 3.999 / maks_id 5595.
-- **Butir 2 (skrip pembersihan produksi) BELUM** — menunggu izin Mudir setelah Langkah 1-2 diterima.
+- **Butir 2 Langkah 0 & 3 SELESAI (belum diterapkan):** hitungan `guard_target` dikoreksi (45 skrip:
+  32 menulis, 12 baca, 1 bersyarat) dan skrip pembersihan residu uji 3 Des disusun + diuji pratinjau
+  (lihat **2aj**). Menunggu izin Mudir untuk **menerapkan** ke produksi.
+
+## 2aj. Butir 2 Langkah 3 - skrip pembersihan residu uji 3 Des 2026 dari PRODUKSI (3 Desember 2026, malam)
+
+**Status: SKRIP SIAP + PRATINJAU LULUS; BELUM diterapkan** (menunggu izin Mudir).
+
+**Sumber residu:** uji yang menulis ke produksi pada 3 Des 12:27-13:19 WIB (05:27-06:19 UTC) —
+`test_t8a_ui.py` (setelan kalender), `test_t7c3_form_e2e.py`/`test_t7h_target_usulan.py` (targets),
+`test_t6e_e2e_hapus.py` (DELETE capaian), uji input (`progress_entries`/`attendance`).
+
+**Identifikasi residu (52 penulisan di `change_log` id 5544-5595 + pemeriksaan tabel):**
+
+- **A. Baris residu yang dihapus** (dibuat saat uji): `progress_entries` **21** (20 di "Level Dasar A"
+  bulan 6 = 10 Baca + 10 Tulis; 1 di HLQ-PA-1 bulan 12), `targets` **5** (Tilawah 159488be, Kitabah
+  26ee69c1, Tahfidz fc313ab6, wasilah Baca 386eca42, wasilah Tulis c404dcf9), `attendance` **7**
+  (HLQ-PA-1, bulan 12), `month_domain_settings` **2** (bulan 8 Jumadal Ula: alquran + wasilah).
+- **B. Baris seed yang hilang → dipulihkan:** `progress_entries` **10** (HLQ-PA-3 21cd1dcf, bulan 6,
+  9 Tilawah + 1 Tahfidz, `entered_at` 2026-11-22, `entered_by` NULL).
+- **C. Baris yang hanya di-update → dikembalikan ke nilai asli:** `progress_entries` **21**,
+  `attendance` **7** (dikembalikan SEMUA kolom, termasuk `entered_at`/`entered_by`/`updated_at`).
+  Satu `targets` UPDATE (change_log 5551) terjadi pada target uji `c404dcf9` → ikut dihapus di A.
+- **D. `app_settings`:** pulihkan `updated_at`/`updated_by` asli; `bulan_berjalan_month_id`
+  (bd12b879) **tidak diubah**.
+
+**Koreksi atas perintah Mudir:** yang tersentuh adalah **bulan 8 (Jumadal Ula, id d61b265d)**,
+**bukan** bulan 4; dan jumlah penulisan **52** (bukan 50): 21 UPDATE + 10 DELETE + 21 INSERT
+`progress_entries`, 7 UPDATE + 7 INSERT `attendance`, 7 UPDATE + 2 INSERT `month_domain_settings`,
+4 UPDATE `app_settings`, 1 UPDATE `targets`. (INSERT tidak tercatat di `change_log` karena trigger
+hanya mencatat UPDATE/DELETE.)
+
+**Skrip (belum diterapkan):**
+- `scripts/db/fixes/2026-12-03_t8a_bersihkan_residu_produksi.py` — pembersihan; **satu transaksi**,
+  verifikasi jumlah baris = daftar (batal jika beda), guard `--ya-saya-yakin-prod`, sidik jari
+  sesudah == baseline `docs/qa/db_fingerprint_t7h_prod_sebelum.json` (16.505/19 tabel data);
+  pratinjau (tanpa `--terapkan`) = ROLLBACK.
+- `scripts/db/fixes/2026-12-03_t8a_kembalikan_residu_produksi.py` — kebalikan (mengembalikan residu
+  bila pembersihan keliru).
+
+**Bukti pratinjau (3 Des, malam):** pembersihan → **16.505 baris / 19 tabel data COCOK baseline**;
+**ROLLBACK** → produksi tetap **16.530 / 20 tabel**, `change_log` **3.999 / maks_id 5595** (SAMA
+dengan sidik jari sesudah uji). `py_compile` kedua skrip OK. **Berkas migrasi/tabel dan baris lama
+`change_log` 5544-5595 TIDAK dihapus/diubah**; penerapan akan menambah baris audit baru
+(sumber `skrip:postgres`) — tak bisa dihindari karena trigger.
+
+**Backup/PITR:** **TIDAK DAPAT DIPASTIKAN dari lingkungan ini** — tidak ada token Management API
+Supabase di `.env.local` (hanya `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` + `VERCEL_OIDC_TOKEN`),
+dan status backup/PITR hanya bisa dibaca dari Dashboard Supabase (Database → Backups). Perlu dicek
+Mudir sebelum pembersihan diterapkan.
+
+**Yang belum / menunggu:**
+- Izin Mudir untuk menerapkan skrip pembersihan ke produksi (`--ya-saya-yakin-prod --terapkan`).
+- Pembersihan **belum diterapkan**; produksi masih 16.530/20 dengan residu.
+- Pekerjaan 1 (dialog HP) dan `test_t9_dialog_aman.py` tidak disentuh; `docs/STATUS.md`/`docs/HANDOVER.md`
+  diperbarui saja.
