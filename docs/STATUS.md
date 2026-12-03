@@ -1,6 +1,26 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **3 Desember 2026 (sore)** — **BUTIR 1 SELESAI: kebocoran uji
+**Sumber kebenaran status.** Diperbarui: **4 Desember 2026 (siang)** — **UJI ISOLASI QA LULUS**: klaim
+"QA terpisah dari produksi" kini punya bukti lewat UI, bukan hanya pemindaian bundel. Rincian & berkas
+bukti: `docs/qa/isolasi/isolasi-qa-2026-12-04.json`. Hasil per langkah:
+
+| Langkah | Hasil | Bukti |
+|---|---|---|
+| 1A baseline | Produksi **16.505 baris / 19 tabel data**, `change_log` **4.063 / maks_id 6008**; QA **16.512 / 19**, `change_log` 4.244 / maks_id 6132 | `/tmp/isolasi_prod_sebelum.json`, `/tmp/isolasi_qa_sebelum.json` |
+| 1B build & pindai | `npm run qa:build` → dist-qa; `scan_bundle.py dist-qa qa` **LULUS** — hanya ref QA `lleltqtjnwvgqhptnmdh` di `assets/index-CBbV3nKa.js`, **tanpa ref produksi** | `scan_bundle.py` |
+| 2A kenari baca-saja | **LULUS**: host unik = `lleltqtjnwvgqhptnmdh.supabase.co` (12 permintaan) + `127.0.0.1` (server dist-qa); **0** ke ref produksi | `scripts/qa/canary_isolasi_host.py` |
+| 2B sidik jari prod (sesudah A) | **SAMA** dengan 1A (16.505/19) | `--banding /tmp/isolasi_prod_sebelum.json` |
+| 2C uji tulis `test_t8a_ui.py` | **36/36 LULUS, 0 gagal**; pencatat host selama uji: **209** ke ref QA, 93 ke `127.0.0.1`, **0** ke ref produksi | `/tmp/t8a_ui_isolasi.json` |
+| 2D sidik jari sesudah uji | Produksi **SAMA** (16.505/19, bukti utama QA terpisah); QA **SAMA** dengan 1A QA (16.512/19, uji memulihkan data) | `--banding` kedua lingkungan |
+| 2E jejak tulisan di QA | QA `change_log` tumbuh **16 baris** (id 6148–6163: 13 `month_domain_settings` + 3 `app_settings`; 7 dari UI `aplikasi`, 9 dari pemulihan `skrip:postgres`); produksi `change_log` **tetap 4.063 / maks_id 6008, 0 baris baru** | query `change_log` |
+
+Catatan jujur: uji tulis dijalankan lewat **pembungkus terpisah** (di `/tmp`, bukan di repo) karena
+`qa_test.py` dan 4 PNG `docs/qa/t8a/` termasuk 19 berkas pekerjaan 1 yang **tidak boleh dijalankan/diubah/
+di-commit sesi ini**; `FOTO`/`HASIL` dialihkan ke `/tmp` agar tidak menyentuh PNG pekerjaan 1. Uji
+`test_t8a_ui.py` berjalan terhadap **dist-qa yang dibangun dari `src/` saat ini** (termasuk perubahan
+pekerjaan 1 yang belum di-commit) dan tetap **36/36 LULUS**. `test_t9_dialog_aman.py` **tidak dijalankan**.
+
+**Sebelumnya (3 Desember 2026, sore)** — **BUTIR 1 SELESAI: kebocoran uji
 yang menulis ke produksi DITUTUP** dengan satu pintu pengaman `env_db.guard_target` (detail bagian 2ai).
 Sidik jari produksi **16.530 baris / 20 tabel**; **SAMA** sebelum/sesudah pembuktian. **BUTIR 2 (skrip
 pembersihan produksi) BELUM** — menunggu izin Mudir. Sebelumnya 3 Desember 2026: **T8a [2b-2] SELESAI di QA** (lihat bagian 2ag): tanggal

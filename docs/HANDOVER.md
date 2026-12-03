@@ -1,6 +1,16 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 4 Desember 2026 (pagi), **T8a BUTIR 2 LANGKAH 3 SELESAI, pembersihan residu DITERAPKAN ke PRODUKSI**: dijalankan sekali `2026-12-03_t8a_bersihkan_residu_produksi.py --ya-saya-yakin-prod --terapkan` pada **4 Des 2026 05.48 WIB**, COMMIT tanpa galat. Produksi kini **19 tabel data = 16.505 baris** (identik baseline `db_fingerprint_t7h_prod_sebelum.json`); `change_log` **4.063 / maks_id 6008** = 3.999 lama utuh + 64 audit baru (`skrip:postgres`); **"20 tabel dengan change_log" = 20.568** (sebelum: 16.530 dan 20.529). 35 residu dihapus, 10 seed HLQ-PA-3 bulan 6 kembali, 21 progress + 7 attendance + app_settings dikembalikan; `bulan_berjalan_month_id` tetap bulan 7 (`bd12b879`). Halaqah "Level Dasar A" masih ada dan masih punya data (tidak dihapus). Smoke baca saja **42/42 PASS**; sidik jari sesudah smoke **SAMA**. **Skrip kebalikan tersedia tetapi TIDAK dijalankan.** Rincian: STATUS **2am**. **Pertanyaan terbuka berikutnya:** uji UI di QA sebagai uji pertama bahwa QA benar-benar terpisah dari produksi.
+**Terakhir diperbarui**: 4 Desember 2026 (siang), **UJI ISOLASI QA LULUS** — klaim "QA terpisah dari
+produksi" kini dibuktikan lewat UI, bukan hanya pemindaian bundel. Ringkas: produksi **16.505 baris / 19
+tabel data**, `change_log` **4.063 / maks_id 6008**, **tidak berubah** sebelum/sesudah; QA **16.512 / 19**,
+`change_log` 4.244→4.260 (16 baris audit baru; tabel data SAMA). `npm run qa:build` + `scan_bundle.py
+dist-qa qa` **LULUS** (hanya ref QA). Kenari baca-saja `scripts/qa/canary_isolasi_host.py` (LULUS) dan uji
+tulis `test_t8a_ui.py` (**36/36**) menunjukkan **semua** permintaan UI (baca & tulis) ke
+`lleltqtjnwvgqhptnmdh.supabase.co`, **nol** ke ref produksi. Bukti: `docs/qa/isolasi/isolasi-qa-2026-12-04.json`.
+19 berkas pekerjaan 1 & `test_t9_dialog_aman.py` **tidak dijalankan/diubah/di-commit**. **Berikutnya:**
+pekerjaan 1 (dialog HP) & T8b — belum disentuh sesi ini.
+
+**Sebelumnya (4 Desember 2026 pagi)** — **T8a BUTIR 2 LANGKAH 3 SELESAI, pembersihan residu DITERAPKAN ke PRODUKSI**: dijalankan sekali `2026-12-03_t8a_bersihkan_residu_produksi.py --ya-saya-yakin-prod --terapkan` pada **4 Des 2026 05.48 WIB**, COMMIT tanpa galat. Produksi kini **19 tabel data = 16.505 baris** (identik baseline `db_fingerprint_t7h_prod_sebelum.json`); `change_log` **4.063 / maks_id 6008** = 3.999 lama utuh + 64 audit baru (`skrip:postgres`); **"20 tabel dengan change_log" = 20.568** (sebelum: 16.530 dan 20.529). 35 residu dihapus, 10 seed HLQ-PA-3 bulan 6 kembali, 21 progress + 7 attendance + app_settings dikembalikan; `bulan_berjalan_month_id` tetap bulan 7 (`bd12b879`). Halaqah "Level Dasar A" masih ada dan masih punya data (tidak dihapus). Smoke baca saja **42/42 PASS**; sidik jari sesudah smoke **SAMA**. **Skrip kebalikan tersedia tetapi TIDAK dijalankan.** Rincian: STATUS **2am**. **Sudah terjawab (4 Des 2026 siang):** uji isolasi QA LULUS — UI hanya bicara ke ref QA, sidik jari produksi SAMA (lihat ringkasan di atas).
 
 **Sebelumnya**: 3 Desember 2026 (malam), **BUTIR 2 LANGKAH 0 & 3 SELESAI (belum diterapkan)**:
 hitungan `guard_target` dikoreksi (**45 skrip**: 32 menulis, 12 baca, 1 bersyarat) dan skrip pembersihan

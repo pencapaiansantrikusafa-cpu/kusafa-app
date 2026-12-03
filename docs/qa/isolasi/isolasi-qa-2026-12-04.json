@@ -1,0 +1,51 @@
+{
+  "sesi": "Uji isolasi QA (4 Desember 2026)",
+  "tujuan": "Buktikan lewat UI bahwa QA terpisah dari produksi (ref QA vs ref produksi).",
+  "ref_qa": "lleltqtjnwvgqhptnmdh",
+  "ref_prod": "vcmamapzkhzgikpsvcdo",
+  "langkah_1a_baseline": {
+    "produksi": {"baris_tabel_data": 16505, "tabel_data": 19, "change_log_baris": 4063, "change_log_maks_id": 6008},
+    "qa": {"baris_tabel_data": 16512, "tabel_data": 19, "change_log_baris": 4244, "change_log_maks_id": 6132,
+           "catatan": "7 baris attendance lebih banyak dari produksi (sisa uji QA sebelumnya)"}
+  },
+  "langkah_1b_build": {
+    "perintah": "npm run qa:build",
+    "hasil": "dist-qa dibangun ulang; scan_bundle.py dist-qa qa LULUS",
+    "berkas_ref_qa": ["assets/index-CBbV3nKa.js"],
+    "ref_produksi_di_bundle": []
+  },
+  "langkah_2a_kenari": {
+    "berkas": "scripts/qa/canary_isolasi_host.py",
+    "jalur": "serve_dist.py qa -> login Mudir QA -> /pengaturan/kalender",
+    "host_unik": ["lleltqtjnwvgqhptnmdh.supabase.co", "127.0.0.1"],
+    "permintaan_ke_ref_qa": 12,
+    "permintaan_ke_ref_produksi": 0,
+    "lulus": true
+  },
+  "langkah_2c_uji_tulis": {
+    "berkas": "scripts/qa/test_t8a_ui.py",
+    "hasil": "36 LULUS, 0 gagal",
+    "jalur": "QA_TARGET=qa + serve_dist.py qa (4173)",
+    "host_unik_selama_uji": {"lleltqtjnwvgqhptnmdh.supabase.co": 209, "127.0.0.1": 93},
+    "permintaan_ke_ref_qa": 209,
+    "permintaan_ke_ref_produksi": 0,
+    "catatan": "FOTO/HASIL dialihkan ke /tmp agar 4 PNG docs/qa/t8a (pekerjaan 1) tidak tersentuh"
+  },
+  "langkah_2d_sidik_jari": {
+    "produksi_sebelum": {"baris_tabel_data": 16505, "change_log_baris": 4063, "change_log_maks_id": 6008},
+    "produksi_sesudah": {"baris_tabel_data": 16505, "change_log_baris": 4063, "change_log_maks_id": 6008},
+    "produksi_sama": true,
+    "qa_sebelum": {"baris_tabel_data": 16512, "change_log_baris": 4244, "change_log_maks_id": 6132},
+    "qa_sesudah": {"baris_tabel_data": 16512, "change_log_baris": 4260, "change_log_maks_id": 6163},
+    "qa_sama_data": true,
+    "qa_catatan": "tabel data SAMA; change_log tumbuh append-only (16 baris audit)"
+  },
+  "langkah_2e_bukti_tulisan_di_qa": {
+    "qa_change_log_baru": {"jumlah": 16, "id_min": 6148, "id_max": 6163,
+      "per_tabel": {"month_domain_settings": 13, "app_settings": 3},
+      "per_aksi": {"insert": 5, "update": 6, "delete": 5},
+      "per_sumber": {"aplikasi": 7, "skrip:postgres": 9}},
+    "produksi_change_log": {"baris": 4063, "maks_id": 6008, "baris_baru": 0}
+  },
+  "kesimpulan": "Setiap permintaan UI (baca & tulis) menuju ref QA; nol ke produksi; sidik jari produksi tidak berubah. Klaim 'QA terpisah dari produksi' kini punya bukti lewat UI."
+}
