@@ -60,6 +60,7 @@ BASE = os.environ.get("BASE_URL", "http://localhost:5173").rstrip("/")
 HEADLESS = os.environ.get("HEADLESS", "1") != "0"
 # T6d3: smoke PRODUKSI hanya membaca. Menulis hanya bila DATA_UJI=1 diberikan eksplisit.
 DATA_UJI = os.environ.get("DATA_UJI", "0" if "vercel" in BASE else "1") != "0"
+env_db.guard_target("smoke_e2e.py", menulis=DATA_UJI)
 HALAQAH_UJI = os.environ.get("HALAQAH", "HLQ-PA-1")
 BULAN_UJI = os.environ.get("BULAN", "Rabiul Akhir")
 SUFFIX = "_prod" if "vercel" in BASE else ""

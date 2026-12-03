@@ -223,3 +223,72 @@ def tolak_prod(lingkungan: str, nama_skrip: str, paksa: bool = False) -> None:
             f"{nama_skrip}: menulis ke PRODUKSI ditolak. Skrip ini hanya untuk QA "
             "(--env qa). Untuk perbaikan produksi yang disetujui Mudir, jalankan "
             "dengan --env prod --ya-saya-yakin-prod.")
+
+
+def guard_target(nama_skrip: str, menulis: bool = True) -> None:
+    """PINTU PENGAMAN BERSAMA semua skrip uji (T8a, 3 Desember 2026).
+
+    Akar masalah yang ditutup: sebelum ini target ditentukan variabel lingkungan
+    (QA_TARGET / BASE_URL) dengan bawaan `.env.local` = PRODUKSI, dan sebagian
+    besar skrip uji TIDAK memanggil penjaga apa pun. Akibatnya skrip yang
+    dijalankan langsung (tanpa pelari QA, atau dengan BASE_URL ke Vercel) bisa
+    MENULIS ke produksi. Penjaga lama (`guard_qa`) tidak berbuat apa-apa saat
+    QA_TARGET kosong, jadi bukan pengaman yang sesungguhnya.
+
+    Aturan (satu-satunya penentu target untuk skrip uji):
+      - BASE_URL memuat 'vercel'          -> target PRODUKSI.
+      - QA_TARGET == 'qa' dan bukan vercel -> target QA.
+      - selain itu                          -> target TIDAK JELAS.
+
+    Bawaan AMAN: skrip yang MENULIS hanya boleh berjalan bila target QA PASTI.
+    Target produksi ATAU tidak jelas -> DITOLAK sebelum ada koneksi/penulisan.
+    Melupakan QA_TARGET/BASE_URL membuat skrip DITOLAK, bukan menulis ke produksi;
+    jadi keamanan tidak bergantung pada variabel yang bisa terlupa.
+
+    Skrip BACA (menulis=False) selalu boleh berjalan, termasuk ke produksi
+    (membaca tidak berbahaya; dipakai smoke baca-saja & sidik jari produksi),
+    tetapi selalu mencetak label target secara eksplisit (tidak ada pengecualian
+    diam-diam).
+    """
+    base = os.environ.get("BASE_URL", "")
+    if "vercel" in base:
+        target = "prod"
+    elif os.environ.get("QA_TARGET") == "qa":
+        target = "qa"
+    else:
+        target = "?"
+
+    if not menulis:
+        if target == "prod":
+            r = hostref("prod")
+            label = f"PRODUKSI (baca; host {r[0]}:{r[1]})"
+        elif target == "qa":
+            r = hostref("qa")
+            label = f"QA (baca; host {r[0]}:{r[1]})"
+        else:
+            label = "tidak jelas (baca; bawaan .env.local)"
+        print(f"LINGKUNGAN: {label}")
+        return
+
+    if target == "prod":
+        raise SystemExit(
+            f"{nama_skrip}: MENULIS KE PRODUKSI DITOLAK. BASE_URL={base!r} menunjuk "
+            "produksi (Vercel). Skrip uji yang menulis hanya boleh ke QA "
+            "(QA_TARGET=qa + BASE_URL ke server dist-qa, bukan Vercel). "
+            "Perbaikan produksi hanya lewat skrip fixes yang disetujui Mudir.")
+    if target == "?":
+        raise SystemExit(
+            f"{nama_skrip}: target TIDAK JELAS, ditolak demi keamanan. Skrip yang "
+            "menulis wajib punya target QA yang pasti. Jalankan lewat pelari QA "
+            "(menyetel QA_TARGET=qa) atau set QA_TARGET=qa dan BASE_URL ke server "
+            "dist-qa (mis. http://127.0.0.1:4173). Bawaan aman: tanpa target yang "
+            "jelas, tidak ada penulisan.")
+    # target == "qa": pastikan basis data QA benar-benar BUKAN produksi.
+    qa_ref = hostref("qa")
+    prod_ref = hostref("prod")
+    if qa_ref == prod_ref:
+        raise SystemExit(
+            f"{nama_skrip}: host/ref QA SAMA dengan produksi ({qa_ref}). "
+            "QA_DATABASE_URL menunjuk ke produksi; uji yang menulis akan merusak "
+            "produksi. Periksa .env.qa.local.")
+    print(f"LINGKUNGAN: QA (menulis diizinkan; host {qa_ref[0]}:{qa_ref[1]})")

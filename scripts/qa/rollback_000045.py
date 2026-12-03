@@ -24,6 +24,8 @@ _here = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(_here))
 sys.path.insert(0, str(_here.parent / "db"))
 import env_db  # noqa: E402
+# Pengaman bersama (T8a, 3 Des 2026): skrip yang menulis menolak produksi.
+env_db.guard_target('rollback_000045.py', menulis=True)
 import acl_diff_rollback as acl  # noqa: E402
 
 try:

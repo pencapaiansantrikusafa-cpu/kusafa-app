@@ -17,6 +17,8 @@ _here = _pl.Path(__file__).resolve().parent
 _sys.path.insert(0, str(_here))
 _sys.path.insert(0, str(_here.parent / "db"))
 import env_db  # noqa: E402
+# Pengaman bersama (T8a, 3 Des 2026): skrip yang menulis menolak produksi.
+env_db.guard_target('test_t6e_uji_penerimaan.py', menulis=True)
 # QA memakai pgbouncer mode transaksi: prepared statement psycopg bentrok
 # (DuplicatePreparedStatement). Matikan prepare hanya untuk koneksi QA (port 6543).
 try:

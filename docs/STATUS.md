@@ -1,9 +1,14 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **3 Desember 2026** (T8a **[2b-2] SELESAI di QA**: tanggal
+**Sumber kebenaran status.** Diperbarui: **3 Desember 2026 (sore)** — **BUTIR 1 SELESAI: kebocoran uji
+yang menulis ke produksi DITUTUP** dengan satu pintu pengaman `env_db.guard_target` (detail bagian 2ai).
+Sidik jari produksi **16.530 baris / 20 tabel**; **SAMA** sebelum/sesudah pembuktian. **BUTIR 2 (skrip
+pembersihan produksi) BELUM** — menunggu izin Mudir. Sebelumnya 3 Desember 2026: **T8a [2b-2] SELESAI di QA** (lihat bagian 2ag): tanggal
 Hijriah hari ini di header semua role + pengingat pergantian bulan di kepala kotak "Data belum lengkap";
 satu fungsi `src/lib/hijri.ts`; **tanpa migrasi**; uji baru `test_t8a_pengingat.py` **44/44**, **suite QA
-23/23 LULUS**, sidik jari QA **SAMA**; rincian bagian 2ag. Sebelumnya: T7h **SELESAI (QA + PRODUKSI)**:
+23/23 LULUS**, sidik jari QA **SAMA**; **catatan**: klaim "sidik jari produksi SAMA" di entri itu tidak
+dapat dipegang sepenuhnya — penulisan ke produksi (16.505 → 16.530) terjadi di sesi yang sama; lihat
+bagian 2ai. Sebelumnya: T7h **SELESAI (QA + PRODUKSI)**:
 simpan gabungan saat target bulan depan sudah disetujui — capaian tetap tersimpan, target disetujui tetap
 berlaku, perubahan menjadi usulan baru; migrasi `000047` diterapkan ke QA saja (QA **47 migrasi**); uji baru
 `test_t7h_target_usulan.py` **10/10**; E2E 1b di `test_t7c3_form_e2e.py`; **suite QA 22/22 LULUS**, sidik
@@ -1971,3 +1976,54 @@ Bukti tersimpan: `qa-output/diag_t7c3/` (layar sebelum/sesudah + JSON respons), 
   `schema_migrations` tetap **47** (tidak ada migrasi baru); smoke produksi **baca saja 42/42 PASS**
   (`qa-output/smoke_e2e_2026-12-03_prod.json`); sidik jari produksi **SAMA** (16.505 baris, 20 tabel)
   sebelum/sesudah smoke.
+
+## 2ai. Butir 1 - tutup kebocoran uji yang menulis ke produksi (3 Desember 2026, sore)
+
+**Masalah (laporan Mudir):** uji otomatis ternyata bisa menulis ke produksi; `change_log` produksi
+5544-5595 mencatat 52 penulisan pada 3 Des 12:27-13:19 WIB (`sumber='aplikasi'`, aktor `mudir`/
+`masul_wasilah`): 21 `progress_entries` UPDATE + 10 DELETE, 7 `attendance` UPDATE, 5
+`month_domain_settings` UPDATE + 2 INSERT, 4 `app_settings` UPDATE, 1 `targets` UPDATE. Sidik jari
+produksi naik 16.505 → **16.530**.
+
+**Akar masalah (baca kode):** target database uji ditentukan `QA_TARGET`/`BASE_URL` dengan **bawaan
+`.env.local` = PRODUKSI** (`scripts/db/env_db.py`: `TARGET`, `env_path_override()`, `kunci_env()`,
+`ambil_env()`). Pelari `qa_test.py` menyetel `QA_TARGET=qa` hanya untuk proses anak. Uji yang dijalankan
+**langsung** (tanpa pelari, atau dengan `BASE_URL=https://…vercel.app` sebagaimana tertulis di banyak
+docstring) membaca `.env.local` = produksi; uji browser menulis ke produksi lewat UI. Penjaga lama
+`guard_qa()` **tidak berbuat apa-apa** saat `QA_TARGET` kosong; dari ±45 skrip hanya 4 yang memanggil
+`tolak_prod`/`guard_qa`, sebagian besar skrip penulis **tanpa penjaga**.
+
+**Uji yang menulis (dipetakan dari isi `change_log` + stempel tangkapan layar `docs/qa/t8a/`):**
+`test_t8a_ui.py` (setelan kalender → `month_domain_settings`/`app_settings`, 12:27 & 13:19);
+`test_t7c3_form_e2e.py`/`test_t7h_target_usulan.py` (`targets`, 12:38); `test_t6e_e2e_hapus.py`
+(DELETE capaian, 13:02); uji input (`progress_entries`/`attendance`, 13:05).
+
+**Perbaikan (satu pintu pengaman bersama):** `env_db.guard_target(nama_skrip, menulis)`.
+`BASE_URL` memuat `vercel` → produksi; `QA_TARGET=qa` + bukan vercel → QA; selain itu **tidak jelas**.
+Skrip **MENULIS** hanya boleh bila target QA **pasti** (dan host/ref QA ≠ produksi); target produksi
+atau tidak jelas → **ditolak di awal**. Skrip **BACA** selalu boleh (termasuk smoke produksi) tetapi
+selalu mencetak label target. Dipanggil di **43 skrip uji** (33 menulis, 10 baca; `smoke_e2e.py`
+memakai `menulis=DATA_UJI`). `db_fingerprint.py`, `qa_test.py`, `qa_prepare.py`, `serve_dist.py`,
+`pulihkan_data.py` tidak dipanggil (alat sidik jari/pelari/modul; tidak menulis). **17 berkas pekerjaan 1
+(dialog HP) dan `test_t9_dialog_aman.py` tidak disentuh.**
+
+**Bukti:**
+- Uji menulis → produksi DITOLAK sebelum koneksi: `test_t8a_kalender.py` & `test_t7c3_e2e.py` dengan
+  `BASE_URL=https://kusafa-app.vercel.app` → `MENULIS KE PRODUKSI DITOLAK` (exit 1); `test_t8a_ui.py`
+  tanpa `QA_TARGET`/`BASE_URL` → `target TIDAK JELAS, ditolak` (exit 1).
+- Uji baca-saja produksi tetap boleh: `smoke_e2e.py` (`BASE_URL=…vercel.app`, `DATA_UJI=0`, role mudir)
+  → `LINGKUNGAN: PRODUKSI (baca; host aws-0-…:5432)`, **6/6 PASS**.
+- Jalur QA sah tetap jalan: `test_t8a_kalender.py` (`QA_TARGET=qa`) → `LINGKUNGAN: QA (menulis
+  diizinkan; host aws-1-…:6543)`, **49/49 LULUS** (tulis dalam transaksi, ROLLBACK).
+- **Sidik jari produksi sebelum & sesudah pembuktian: SAMA — 16.530 baris / 20 tabel**
+  (`/tmp/prod_fp_before.json` ↔ `/tmp/prod_fp_after.json`).
+- `python scripts/check_repo_safety.py` → **lolos**. `py_compile` semua skrip → OK.
+
+**Catatan & aturan baru:**
+- Klaim "sidik jari produksi SAMA" pada T8a [2b-2] (2ag) **tidak dapat dipegang sepenuhnya**: penulisan
+  terjadi di sesi yang sama (12:27-13:19), sidik jari acuan (16.505) diambil sebelum pekerjaan, keadaan
+  sesudahnya (16.530) tidak dibandingkan dengan sidik jari yang diambil **setelah** uji berakhir.
+- **Mulai sekarang**: setiap klaim "produksi tidak tersentuh" wajib disertai sidik jari yang diambil
+  **SESUDAH** uji berakhir (banding dengan sidik jari sebelum uji).
+- **Belum di-commit** (agar tidak tercampur 17 berkas pekerjaan 1); menunggu keputusan Mudir.
+- **Butir 2 (skrip pembersihan produksi) BELUM** — menunggu izin Mudir setelah Butir 1 diterima.

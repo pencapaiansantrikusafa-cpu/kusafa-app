@@ -1,6 +1,9 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 3 Desember 2026, **T8a [2b-2] SELESAI di QA**: tanggal Hijriah hari ini di
+**Terakhir diperbarui**: 3 Desember 2026 (sore), **BUTIR 1 SELESAI**: kebocoran uji yang menulis ke
+produksi ditutup dengan satu pintu pengaman `env_db.guard_target` (detail + bukti di bagian 2). Produksi
+kini **16.530 baris**; sidik jari produksi **SAMA** sebelum/sesudah pembuktian. **Butir 2 (skrip
+pembersihan produksi) BELUM** — menunggu izin Mudir. Sebelumnya 3 Desember 2026, **T8a [2b-2] SELESAI di QA**: tanggal Hijriah hari ini di
 header (semua role, samping Keluar; desktop `23 Jumadal Akhir 1448 H` + label `Umm al-Qura`, HP
 `23 Jum. Akhir 1448 H`) dan pengingat pergantian bulan di kepala kotak "Data belum lengkap" (pemicu D:
 tanggal lewat **atau** HE bulan sesudah terisi **atau** HE bulan berjalan kosong; banding **bulan** saja;
@@ -94,7 +97,58 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ---
 
-## 2. Tahap yang sedang dikerjakan: T8a [2b-2] SELESAI (QA + produksi); berikutnya T8b
+## 2. Tahap yang sedang dikerjakan: BUTIR 1 — tutup kebocoran uji → produksi (3 Desember 2026, sore); berikutnya Butir 2 (pembersihan produksi) menunggu izin Mudir
+
+### BUTIR 1 SELESAI: kebocoran uji menulis ke produksi ditutup (3 Desember 2026)
+
+- **Temuan (baca kode + `change_log` produksi 5544-5595):** pada 3 Des 12:27-13:19 WIB terjadi 52
+  penulisan ke **produksi** lewat aplikasi (`sumber='aplikasi'`), semuanya sebagai `mudir`/`masul_wasilah`:
+  21 `progress_entries` UPDATE + 10 DELETE, 7 `attendance` UPDATE, 5 `month_domain_settings` UPDATE +
+  2 INSERT, 4 `app_settings` UPDATE, 1 `targets` UPDATE. Sidik jari produksi naik 16.505 → **16.530**.
+- **Akar masalah (kode):** target database uji ditentukan variabel lingkungan `QA_TARGET`/`BASE_URL`
+  dengan **bawaan `.env.local` = PRODUKSI** (`scripts/db/env_db.py` `env_path_override()`/`kunci_env()`/
+  `TARGET`). Pelari `qa_test.py` menyetel `QA_TARGET=qa` hanya untuk proses anaknya. Bila uji dijalankan
+  **langsung** (tanpa pelari, atau dengan `BASE_URL=https://…vercel.app` sebagaimana tertulis di docstring
+  banyak uji), `QA_TARGET` kosong → skrip membaca `.env.local` = produksi; uji browser menulis ke produksi
+  melalui UI. Penjaga lama `guard_qa()` **tidak berbuat apa-apa** saat `QA_TARGET` kosong; dari ±45 skrip
+  hanya 4 yang memanggil `tolak_prod`/`guard_qa` (sebagian besar skrip penulis **tanpa penjaga sama
+  sekali**). Penulisan tanggal 3 Des berasal dari uji E2E terhadap produksi: `test_t8a_ui.py` (setelan
+  kalender: `month_domain_settings`/`app_settings`, 12:27 & 13:19 — bukti tangkapan layar `docs/qa/t8a/`
+  ber-stempel 12:27 & 13:19), `test_t7c3_form_e2e.py`/`test_t7h_target_usulan.py` (`targets`, 12:38),
+  `test_t6e_e2e_hapus.py` (DELETE capaian, 13:02), dan uji input (UPDATE capaian + kehadiran, 13:05).
+- **Perbaikan (satu pintu pengaman bersama):** `env_db.guard_target(nama_skrip, menulis)` — SATU-satunya
+  penentu target. `BASE_URL` memuat `vercel` → produksi; `QA_TARGET=qa` + bukan vercel → QA; selain itu
+  **TIDAK JELAS**. Skrip **MENULIS**: hanya boleh bila target QA **PASTI** (dan host/ref QA ≠ produksi);
+  target produksi ATAU tidak jelas → **DITOLAK di awal** (keluar sebelum ada koneksi/penulisan). Skrip
+  **BACA**: selalu boleh (termasuk smoke baca-saja produksi), tetapi selalu mencetak label target eksplisit.
+  Dipanggil di **43 skrip uji** (33 menulis, 10 baca; `smoke_e2e.py` memakai `menulis=DATA_UJI`).
+  `db_fingerprint.py`, `qa_test.py`, `qa_prepare.py`, `serve_dist.py`, `pulihkan_data.py` sengaja tidak
+  dipanggil (alat sidik jari/pelari/modul; tidak menulis). **Tidak menyentuh 17 berkas pekerjaan 1
+  (dialog HP) dan `test_t9_dialog_aman.py`.**
+- **Bukti (3 Des, sore):**
+  - Uji menulis diarahkan ke produksi: `test_t8a_kalender.py`, `test_t7c3_e2e.py` dengan
+    `BASE_URL=https://kusafa-app.vercel.app` → **DITOLAK** `MENULIS KE PRODUKSI DITOLAK` (exit 1, sebelum
+    koneksi). `test_t8a_ui.py` tanpa `QA_TARGET`/`BASE_URL` → **DITOLAK** `target TIDAK JELAS` (exit 1).
+  - Uji baca-saja produksi tetap boleh: `smoke_e2e.py` (`BASE_URL=…vercel.app`, `DATA_UJI=0`, role mudir)
+    → `LINGKUNGAN: PRODUKSI (baca; host aws-0-…:5432)` lalu **6/6 PASS** (baca saja).
+  - Jalur QA sah tetap jalan: `test_t8a_kalender.py` (`QA_TARGET=qa`) → `LINGKUNGAN: QA (menulis
+    diizinkan; host aws-1-…:6543)` lalu **49/49 LULUS** (tulis di dalam transaksi, ROLLBACK).
+  - **Sidik jari produksi sebelum & sesudah semua pembuktian: SAMA — 16.530 baris, 20 tabel**
+    (`/tmp/prod_fp_before.json` ↔ `/tmp/prod_fp_after.json`, `db_fingerprint --banding`).
+  - `python scripts/check_repo_safety.py` → **lolos**.
+- **Catatan penting untuk klaim "produksi SAMA" T8a [2b-2]:** pernyataan "sidik jari produksi SAMA
+  (16.505/20) sebelum/sesudah" di entri T8a [2b-2] di bawah **tidak dapat dipegang sepenuhnya** karena
+  penulisan ke produksi terjadi **di sesi yang sama** (12:27-13:19), dan sidik jari acuan diambil sebelum
+  pekerjaan (16.505) sedangkan keadaan sesudahnya (16.530) tidak dibandingkan dengan sidik jari yang
+  diambil **setelah** uji berakhir. Angka 16.505 adalah keadaan SEBELUM; produksi kini 16.530.
+- **Aturan baru (berlaku mulai sekarang):** setiap klaim "produksi tidak tersentuh" wajib disertai sidik
+  jari yang diambil **SESUDAH uji berakhir** (banding dengan sidik jari sebelum uji), bukan hanya "sebelum
+  pekerjaan". `qa_test.py` sudah merekam sidik jari QA sebelum/sesudah suite; sidik jari **produksi**
+  sebelum/sesudah pekerjaan kini wajib dicantumkan terpisah.
+- **Belum dilakukan:** commit perubahan pengaman (43 skrip + `env_db.py`). Tidak di-commit agar tidak
+  tercampur dengan 17 berkas pekerjaan 1 yang belum di-commit; menunggu keputusan Mudir apakah di-commit
+  terpisah (hanya berkas pengaman, tanpa menyentuh 17 berkas). **Butir 2 (skrip pembersihan produksi)
+  BELUM dikerjakan** — menunggu izin Mudir setelah Butir 1 diterima.
 
 ### T8a [2b-2] SELESAI di QA + produksi (3 Desember 2026): tanggal Hijriah header + pengingat pergantian bulan
 
@@ -554,6 +608,25 @@ Berlaku di atas 3.2.
     (b) arahkan alur per-mapelnya ke Wasilah/Ghayah, atau (c) pensiunkan uji ini. **Belum dikerjakan** agar
     tidak melonggarkan/mengubah makna uji tanpa persetujuan. (Kata sandi QA saat ini identik dengan
     produksi; bila nanti mau dibedakan, isi `users.qa.csv` terpisah.)
+
+17. **Pengaman uji `env_db.guard_target` — BELUM DI-COMMIT (Butir 1, 3 Des 2026).** Perubahan ada di
+    berkas kerja: `scripts/db/env_db.py` + 43 skrip uji (`scripts/qa/*.py`). Sengaja **tidak** di-commit
+    agar tidak tercampur dengan 17 berkas pekerjaan 1 (dialog HP) yang belum di-commit (termasuk
+    `scripts/qa/qa_test.py` dan `scripts/qa/test_t9_dialog_aman.py`, yang sengaja TIDAK disentuh).
+    Keputusan yang diminta Mudir: (a) commit terpisah hanya berkas pengaman (tanpa menyentuh 17 berkas),
+    lalu push, atau (b) biarkan belum di-commit sampai pekerjaan 1 selesai. **Rekomendasi: (a)** agar
+    pengaman segera aktif di repo.
+18. **Risiko sisa pengaman (Butir 1):** penjaga berbasis lingkungan (`QA_TARGET`/`BASE_URL`). Kasus yang
+    masih bisa lolos: uji menulis dijalankan dengan `QA_TARGET=qa` **tetapi** server lokal (mis. 4173)
+    menyajikan build **`dist/` (produksi)** — bukan `dist-qa` — sehingga UI menulis ke produksi. Dalam
+    praktik ini tidak terjadi bila uji dijalankan lewat pelari `qa_test.py` (yang selalu menyajikan
+    `dist-qa`), tetapi pengguna manual harus memastikan `serve_dist.py qa <port>`. Ditutup total hanya bila
+    nanti `serve_dist.py` menolak menyajikan `dist/` untuk target QA (usulan, belum dikerjakan).
+19. **Klaim "produksi SAMA" T8a [2b-2] — TIDAK DAPAT DIPEGANG SEPENUHNYA (Butir 1).** Penulisan ke
+    produksi terjadi di sesi yang sama (12:27-13:19) dengan sidik jari acuan diambil SEBELUM pekerjaan.
+    Aturan baru: klaim "produksi tidak tersentuh" wajib disertai sidik jari yang diambil **SESUDAH** uji
+    berakhir. Untuk Butir 1, sidik jari produksi sebelum/sesudah pembuktian sudah dibandingkan dan
+    **SAMA (16.530)**; bukti `/tmp/prod_fp_before.json` ↔ `/tmp/prod_fp_after.json`.
 
 ---
 

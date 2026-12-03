@@ -39,6 +39,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "db"))
 import db_fingerprint  # noqa: E402
 import env_db  # noqa: E402
+# Pengaman bersama (T8a, 3 Des 2026): skrip yang menulis menolak produksi.
+env_db.guard_target('test_t8a_pengingat.py', menulis=True)
 
 # QA memakai pgbouncer mode transaksi: prepared statement psycopg bentrok.
 try:

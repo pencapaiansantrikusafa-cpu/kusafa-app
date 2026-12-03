@@ -27,6 +27,8 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "db"))
 import env_db  # noqa: E402
+# Pengaman bersama (T8a, 3 Des 2026): skrip yang menulis menolak produksi.
+env_db.guard_target('acl_diff_rollback.py', menulis=True)
 
 try:
     import psycopg

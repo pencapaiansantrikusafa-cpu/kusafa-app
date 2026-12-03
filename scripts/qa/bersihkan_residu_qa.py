@@ -20,6 +20,8 @@ import os
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "db")))
 import env_db  # noqa: E402
+# Pengaman bersama (T8a, 3 Des 2026): skrip yang menulis menolak produksi.
+env_db.guard_target('bersihkan_residu_qa.py', menulis=True)
 
 
 def main():

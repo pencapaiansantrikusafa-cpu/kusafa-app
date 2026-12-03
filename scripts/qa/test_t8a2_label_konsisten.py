@@ -25,6 +25,8 @@ _here = _pl.Path(__file__).resolve().parent
 _sys.path.insert(0, str(_here))
 _sys.path.insert(0, str(_here.parent / "db"))
 import env_db  # noqa: E402
+# Pengaman bersama (T8a, 3 Des 2026): skrip yang menulis menolak produksi.
+env_db.guard_target('test_t8a2_label_konsisten.py', menulis=False)
 
 try:  # QA memakai pgbouncer mode transaksi; prepared statement psycopg bentrok.
     import psycopg as _psycopg
