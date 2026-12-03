@@ -7,7 +7,9 @@ tanggal lewat **atau** HE bulan sesudah terisi **atau** HE bulan berjalan kosong
 pengampu tanpa tautan, ajakan hubungi Mudir/Admin/Masul domain; tidak menambah "N hal"). Satu fungsi
 `src/lib/hijri.ts` untuk header + pengingat, zona `Asia/Jakarta`, Intl hilang = tanpa teks. **Tanpa
 migrasi.** Uji baru `test_t8a_pengingat.py` **44/44**; **suite QA 23/23 LULUS**, sidik jari QA **SAMA**
-(16.505/20). **Berikutnya: deploy produksi + smoke baca saja, lalu T8b** — lihat bagian 4.
+(16.505/20). **Produksi:** commit `3ada2b0` + push, Vercel menyajikan bundel `index-BYORANY6.js`
+**md5 identik** dengan `dist/` lokal, `schema_migrations` tetap **47**, smoke **baca saja 42/42 PASS**,
+sidik jari produksi **SAMA**. **Berikutnya: T8b** — lihat bagian 4.
 Sebelumnya: **T7h SELESAI (QA + PRODUKSI, izin Mudir)**: simpan gabungan saat target bulan depan sudah
 disetujui (capaian tetap tersimpan, target disetujui tetap berlaku, perubahan menjadi **usulan baru**).
 Migrasi `000047` diterapkan ke QA lalu **PRODUKSI**; md5 definisi fungsi QA = produksi; smoke produksi
@@ -92,9 +94,9 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ---
 
-## 2. Tahap yang sedang dikerjakan: T8a [2b-2] SELESAI di QA; berikutnya deploy produksi + T8b
+## 2. Tahap yang sedang dikerjakan: T8a [2b-2] SELESAI (QA + produksi); berikutnya T8b
 
-### T8a [2b-2] SELESAI di QA (3 Desember 2026): tanggal Hijriah header + pengingat pergantian bulan
+### T8a [2b-2] SELESAI di QA + produksi (3 Desember 2026): tanggal Hijriah header + pengingat pergantian bulan
 
 - **Tanggal Hijriah header:** semua role, hanya teks di samping **Keluar**. Desktop `23 Jumadal Akhir
   1448 H` + label kecil `Umm al-Qura`; HP 360 px `23 Jum. Akhir 1448 H` tanpa label. Tombol Keluar
@@ -115,6 +117,9 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 - **Catatan:** tanggal Umm al-Qura bisa berbeda ±1 hari dari kalender madrasah/Kemenag; **bukan dasar
   data apa pun** selain pengingat (tertulis di SPEC 5f-1). Penanda `app_settings` tidak diubah; proses
   awalnya = INSERT migrasi `000042` (bukan tindakan pengguna), `change_log app_settings` produksi 0 baris.
+- **Produksi (tanpa migrasi):** commit `3ada2b0` + push; Vercel menyajikan `index-BYORANY6.js` **md5
+  identik** dengan `dist/` lokal; `schema_migrations` **47**; smoke baca saja **42/42 PASS**; sidik jari
+  produksi **SAMA** (16.505/20) sebelum/sesudah.
 
 ### T7h SELESAI di QA (2 Desember 2026): simpan gabungan + target sudah disetujui
 
@@ -321,8 +326,9 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 0a5. **T7h SELESAI (2 Desember 2026): simpan gabungan saat target sudah disetujui, di QA dan produksi.**
 0a6. **T8a [2b-2] SELESAI di QA (3 Desember 2026): tanggal Hijriah header + pengingat pergantian bulan.**
     Tanpa migrasi; `test_t8a_pengingat.py` **44/44**; suite QA **23/23 LULUS**; sidik jari QA **SAMA**.
-    **BERIKUTNYA: commit + push, deploy Vercel, smoke produksi baca saja + sidik jari produksi SAMA**
-    (tanpa migrasi). Setelah itu **T8b**. Jangan mulai T8b di sesi ini (perintah Mudir).
+    **Produksi SELESAI:** commit `3ada2b0` + push; Vercel bundel `index-BYORANY6.js` md5 identik
+    (`d8830d4d...`); `schema_migrations` tetap **47**; smoke baca saja **42/42**; sidik jari produksi
+    **SAMA**. **BERIKUTNYA: T8b.** Jangan mulai T8b di sesi ini (perintah Mudir).
 0. **T7g SELESAI (LANGKAH 0-7): 1 Desember 2026.** LANGKAH 0b/1/2/4 = pelari uji QA + guard produksi +
    aturan AGENTS.md + `docs/DEPLOY.md` (rincian STATUS bagian 2ab). LANGKAH 5 = **suite penuh di QA: 16/21
    LULUS**, sidik jari QA SAMA, sidik jari PRODUKSI SAMA; 4 kegagalan diperbaiki (kebersihan data + hak GRANT

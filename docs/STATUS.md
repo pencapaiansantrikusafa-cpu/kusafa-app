@@ -1966,3 +1966,8 @@ Bukti tersimpan: `qa-output/diag_t7c3/` (layar sebelum/sesudah + JSON respons), 
   4 sisa (termasuk uji baru) lulus saat dijalankan ulang — bukan kegagalan logika.
 - **Tidak ada migrasi**; penanda `app_settings` tidak diubah. Temuan butir 6: nilai awal = INSERT migrasi
   `000042` (bukan tindakan pengguna); `change_log` `app_settings` produksi **0 baris**.
+- **Produksi (tanpa migrasi):** commit `3ada2b0` + push; Vercel menyajikan bundel
+  `index-BYORANY6.js` yang **md5 identik** dengan `dist/` lokal (`d8830d4d4e9db71979a5c62526e4c942`);
+  `schema_migrations` tetap **47** (tidak ada migrasi baru); smoke produksi **baca saja 42/42 PASS**
+  (`qa-output/smoke_e2e_2026-12-03_prod.json`); sidik jari produksi **SAMA** (16.505 baris, 20 tabel)
+  sebelum/sesudah smoke.
