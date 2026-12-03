@@ -61,8 +61,26 @@ if not _target_qa:
     )
     raise SystemExit(2)
 DIST = "dist-qa"
-ROOT = os.path.join(ROOT, DIST)
+# Folder yang disajikan. Argumen ke-3 opsional = folder lain (dipakai uji penolakan:
+# salinan dist-qa yang sudah benar + sisipan ref produksi). Folder apa pun yang
+# disajikan tetap dipindai; target tetap harus QA. Bawaan: <root>/dist-qa.
+_dir = sys.argv[3] if len(sys.argv) > 3 else os.path.join(ROOT, DIST)
+ROOT = os.path.abspath(_dir)
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 4173
+
+# Pengaman bundel (Butir 1, 3 Des 2026): dist-qa wajib HANYA memuat ref QA. Bila
+# memuat ref PRODUKSI (atau ref QA tidak ditemukan), server DITOLAK SEBELUM
+# menyajikan. Ini menutup celah: dulu dist-qa bisa dibangun dengan .env.local
+# (produksi) sehingga uji UI terhadap dist-qa menulis ke database PRODUKSI.
+import scan_bundle as _sb
+_ok, _pesan = _sb.periksa(ROOT, "qa")
+if not _ok:
+    sys.stderr.write(
+        "DITOLAK: dist-qa TIDAK LAYAK untuk uji QA: " + _pesan + "\n"
+        "Bangun ulang: npm run qa:build (wajib hanya ref QA). "
+        "Server ini tidak menyajikan bundel yang bisa menulis ke PRODUKSI.\n")
+    raise SystemExit(3)
+print(f"dist-qa lolos pemindaian: {_pesan}")
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

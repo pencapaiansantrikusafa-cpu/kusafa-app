@@ -155,6 +155,28 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
   17 berkas pekerjaan 1 TIDAK tersentuh. **Butir 2 (skrip pembersihan produksi) BELUM dikerjakan** —
   menunggu izin Mudir setelah Langkah 1-2 diterima.
 
+### BUTIR 1 LANJUTAN: dist-qa/ memuat ref PRODUKSI — ditutup (3 Desember 2026, malam)
+
+- **Temuan (baca saja):** `dist-qa/` berisi ref PRODUKSI `vcmamapzkhzgikpsvcdo` (tanpa ref QA),
+  sehingga uji UI yang dijalankan lewat jalur sah `serve_dist.py qa` **tetap menulis ke produksi**.
+  Klaim "uji QA tidak menyentuh produksi" karena itu **tidak berlaku untuk jalur UI**. `dist/` benar
+  (ref produksi, tanpa ref QA); tidak ada bundel yang memuat keduanya.
+- **Akar masalah:** `npm run qa:build` (dulu `vite build --mode qa`) tidak menyetel `VITE_*`; Vite
+  memakai `.env.local` (produksi). `qa_prepare.py` menyetel `VITE_*` (benar). `dist-qa/` gitignored
+  → tidak ada riwayat; kemungkinan salah sejak T7g-B (1 Des) untuk jalur `qa:build`.
+- **Perbaikan:** `scripts/qa/build_qa.py` (paksa `VITE_*` QA + build + pindai, gagal-tertutup),
+  `scripts/qa/scan_bundle.py` (pemindai), `serve_dist.py` menolak `dist-qa/` berisi ref produksi
+  (exit 3), `qa_prepare.py` memakai `build_qa`, `package.json` (`qa:build` + `build:periksa`),
+  `docs/DEPLOY.md` diperbarui.
+- **Bukti:** `npm run qa:build` → `dist-qa/` hanya ref QA; salinan berisi ref produksi → DITOLAK
+  (exit 3); `dist-qa/` benar → HTTP 200; `npm run build:periksa` → `dist/` hanya ref produksi.
+- **52 baris `change_log` 5544-5595:** semua `sumber='aplikasi'`; jalur dist-qa→produksi
+  menjelaskannya bila uji lewat server QA lokal, tetapi `change_log` tidak bisa membedakannya dari
+  jalur Vercel (dilaporkan apa adanya).
+- **Sidik jari produksi sesudah:** 16.530 / 20 tabel, `change_log` 3.999 / maks_id 5595 (tidak
+  berubah). Pembersihan produksi **BELUM** diterapkan. 19 berkas pekerjaan 1 tidak disentuh.
+  Detail di STATUS **2al**.
+
 ### T8a [2b-2] SELESAI di QA + produksi (3 Desember 2026): tanggal Hijriah header + pengingat pergantian bulan
 
 - **Tanggal Hijriah header:** semua role, hanya teks di samping **Keluar**. Desktop `23 Jumadal Akhir
@@ -664,6 +686,15 @@ Berlaku di atas 3.2.
     3.999/5595 (tidak berubah)**. Yang di-commit hanya dokumen + `.gitignore` + skrip kebalikan (BUKAN
     data; `backup-produksi/` gitignored). **Pembersihan belum diterapkan**; menunggu izin terpisah
     setelah Mudir menyalin ZIP ke tempat aman. Detail di STATUS **2ak**.
+22. **`dist-qa/` memuat ref PRODUKSI — DITUTUP (Butir 1 lanjutan, 3 Des 2026 malam).** Root cause:
+    `npm run qa:build` dulu = `vite build --mode qa` tanpa menyetel `VITE_*`, sehingga Vite memakai
+    `.env.local` (produksi). Akibatnya `serve_dist.py qa` menyajikan bundel produksi dan uji UI
+    menulis ke produksi (klaim "uji QA tidak menyentuh produksi" **tidak berlaku untuk jalur UI**).
+    Perbaikan: `scripts/qa/build_qa.py` + `scripts/qa/scan_bundle.py`; `serve_dist.py` menolak
+    `dist-qa/` berisi ref produksi (exit 3); `qa_prepare.py` memakai `build_qa`; `package.json`
+    (`qa:build`, `build:periksa`); `DEPLOY.md`. `dist-qa/` dibangun ulang → hanya ref QA; penolakan
+    & HTTP 200 terbukti; sidik jari produksi sesudah 16.530/20, `change_log` 3.999/5595. Detail di
+    STATUS **2al**. **Pembersihan produksi tetap BELUM diterapkan.**
 
 ---
 

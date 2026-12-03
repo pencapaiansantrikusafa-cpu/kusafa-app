@@ -13,7 +13,8 @@
     "seed:users": "python scripts/seed/create_auth_users.py",
     "db:sql": "python scripts/db/run_sql.py",
     "qa:db:apply": "python scripts/db/apply_migrations.py --env qa",
-    "qa:build": "vite build --mode qa",
+    "qa:build": "python scripts/qa/build_qa.py",
+    "build:periksa": "python scripts/qa/scan_bundle.py dist prod",
     "qa:prepare": "python scripts/qa/qa_prepare.py",
     "qa:test": "python scripts/qa/qa_test.py"
   },

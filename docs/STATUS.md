@@ -2136,3 +2136,66 @@ Hanya dokumen + `.gitignore` + perbaikan `is_locked` skrip kebalikan yang di-com
 
 **Status akhir:** pembersihan **BELUM diterapkan**; produksi masih 16.530/20 dengan residu. Menunggu
 izin terpisah Mudir setelah ZIP disalin ke tempat aman di luar komputer ini.
+
+## 2al. Akar masalah dist-qa memuat ref PRODUKSI + pengaman bangun/saji (3 Desember 2026, malam)
+
+**Temuan (Langkah 1, baca saja):**
+- `dist-qa/` (bundel QA) ternyata memuat ref PRODUKSI `vcmamapzkhzgikpsvcdo` dan **TIDAK** memuat
+  ref QA `lleltqtjnwvgqhptnmdh`; `dist/` (produksi) memuat ref produksi dan tidak memuat ref QA.
+  Jadi klaim "uji QA tidak menyentuh produksi" **tidak berlaku untuk jalur UI**: uji E2E yang
+  diarahkan ke `serve_dist.py qa` (satu-satunya jalur sah menurut pengaman Butir 1) tetap menulis
+  ke produksi bila `dist-qa/` berisi bundel produksi.
+- **Akar masalah (kode):** `npm run qa:build` dulu = `vite build --mode qa` **tanpa menyetel**
+  `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`. Vite memuat `.env.local` (produksi) karena
+  `.env.qa.local` hanya memuat `QA_*` (bukan `VITE_*`). `qa_prepare.py` memang menyetel `VITE_*`
+  lewat lingkungan proses (Vite 5 memberi prioritas tertinggi pada `process.env`), tetapi perintah
+  resmi yang didokumentasikan (`npm run qa:build`) tidak. Dibuktikan build uji ke folder sementara:
+  tanpa injeksi → ref produksi; dengan injeksi `VITE_*` QA → hanya ref QA.
+- **Kapan mulai salah:** `dist-qa/` gitignored (tidak ada riwayat git). Bundel 3 Des (dibangun dari
+  working tree) sudah berisi ref produksi; `npm run qa:build` ada sejak T7g-B (1 Des) dan tidak
+  pernah menyetel `VITE_*`, jadi kemungkinan `dist-qa/` selalu salah sejak itu; `qa_prepare.py`
+  menyetel `VITE_*` (benar), sehingga hasil bergantung pada jalur mana yang dipakai.
+- **Jalur lain yang bisa menulis ke produksi lewat UI (Langkah 1D):** `serve_dist.py` menolak
+  `dist/` (sejak Butir 1) tetapi **tidak memindai isi `dist-qa/`**; `qa_test.py` menjalankan
+  `serve_dist.py qa` (`BASE_URL=http://127.0.0.1:4173`). Uji langsung dengan `BASE_URL=…vercel.app`
+  sudah ditutup `guard_target`. Sisa celah = `serve_dist.py qa` tanpa pemindaian isi bundel.
+- **Cocokkan 52 baris `change_log` 5544-5595 (Langkah 1E):** 52 penulisan 3 Des 12:27-13:19 WIB
+  (UTC 05:27-06:19), SEMUA `sumber='aplikasi'`: `progress_entries` 21 UPDATE + 10 DELETE,
+  `attendance` 7 UPDATE, `month_domain_settings` 7 UPDATE + 2 INSERT, `app_settings` 4 UPDATE,
+  `targets` 1 UPDATE. Tidak ada tulisan 3 Des di luar id 5544-5595 dan tidak ada `sumber` lain.
+  Seluruhnya konsisten dengan jalur UI→aplikasi. `change_log` tidak dapat memisahkan "uji ke Vercel"
+  vs "uji ke dist-qa lokal" (keduanya lewat aplikasi). Karena `dist-qa/` berisi bundel produksi,
+  jalur server QA lokal (yang disetujui) juga menulis ke produksi — jadi jalur dist-qa→produksi
+  menjelaskan tulisan bila uji dijalankan lewat server QA lokal; tidak bisa dibedakan dari jalur
+  Vercel lewat `change_log` saja (dilaporkan apa adanya).
+
+**Perbaikan & pengaman (Langkah 2, hanya kode/skrip):**
+- `scripts/qa/build_qa.py` (baru): menyetel paksa `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` dari
+  `QA_SUPABASE_*` (menimpa `.env.local`), `vite build --mode qa`, lalu **memindai** `dist-qa/`;
+  bila ada ref produksi ATAU ref QA tidak ada → build **GAGAL** dan `dist-qa/` dipindahkan ke
+  `dist-qa.TIDAK-LAYAK`.
+- `scripts/qa/scan_bundle.py` (baru): pemindai murni (stdlib); hanya mencetak ref/nama berkas
+  (tanpa kunci). `periksa(folder, qa|prod)`.
+- `scripts/qa/qa_prepare.py`: memakai `build_qa.bangun_qa()` (satu pintu bangun).
+- `scripts/qa/serve_dist.py`: **sebelum menyajikan**, memindai folder (bawaan `dist-qa/`; argumen
+  ke-3 opsional untuk uji penolakan); bila berisi ref produksi / tanpa ref QA → **DITOLAK (exit 3)**.
+  Berlaku juga untuk `qa_test.py` (memakai server ini).
+- `package.json`: `qa:build` → `python scripts/qa/build_qa.py`; tambah `build:periksa` (pindai
+  `dist/` produksi; GAGAL bila ada ref QA).
+- `docs/DEPLOY.md`: perintah QA + langkah `npm run build:periksa` sebelum deploy.
+
+**Bukti (Langkah 2E-2F):**
+- Bangun ulang `npm run qa:build` → `dist-qa` kini **hanya ref QA**, tanpa ref produksi
+  (`index-CBbV3nKa.js`; kunci anon QA `sb_publishable_…`, tanpa JWT produksi). Bundel lokal memuat
+  perubahan `src/` pekerjaan 1 (boleh untuk build lokal; dilaporkan).
+- Penolakan: salinan `dist-qa` benar disisipi ref produksi → `serve_dist.py qa` **DITOLAK (exit 3)**.
+- `dist-qa` benar → `serve_dist.py qa` **HTTP 200** (menyajikan `index-CBbV3nKa.js`).
+- `npm run build:periksa` → `dist/` hanya ref produksi (lulus).
+
+**Sidik jari produksi SESUDAH semua langkah (Langkah 3A):** **16.530 / 20 tabel**, `change_log`
+**3.999 / maks_id 5595** — tidak berubah (banding `/tmp/prod_fp_before_fix.json` ↔ sesudah).
+Tidak ada penulisan ke produksi pada sesi ini.
+
+**Status akhir:** pengaman terpasang; `dist-qa/` benar. **Pembersihan produksi (Butir 2) BELUM
+diterapkan** — menunggu izin Mudir (ZIP ekspor sudah disalin ke tempat aman). 19 berkas pekerjaan 1
+dan `test_t9_dialog_aman.py` tidak disentuh / tidak ikut commit.

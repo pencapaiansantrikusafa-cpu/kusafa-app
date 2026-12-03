@@ -9,9 +9,7 @@
 
 Jalankan: python3 scripts/qa/qa_prepare.py
 """
-import os
 import pathlib
-import subprocess
 import sys
 import sys as _sys, pathlib as _pl
 _here = _pl.Path(__file__).resolve().parent
@@ -50,23 +48,11 @@ def main():
     print(f"  DB  : {env_db.describe('qa')}")
     print(f"  URL : {env_db.hostref('qa')[0]} (frontend QA)")
 
-    # 2) bangun dist-qa memakai variabel frontend QA
-    fe = {
-        "VITE_SUPABASE_URL": env["QA_SUPABASE_URL"],
-        "VITE_SUPABASE_ANON_KEY": env["QA_SUPABASE_ANON_KEY"],
-    }
-    lingkaran = dict(os.environ)
-    lingkaran.update(fe)
-    print("Membangun dist-qa (vite build --mode qa) ...")
-    hasil = subprocess.run(
-        ["npx", "vite", "build", "--mode", "qa"],
-        cwd=ROOT, env=lingkaran,
-    )
-    if hasil.returncode != 0:
-        sys.exit("Build dist-qa GAGAL.")
-    if not (ROOT / "dist-qa" / "index.html").exists():
-        sys.exit("dist-qa/index.html tidak ditemukan.")
-    print("dist-qa SIAP.")
+    # 2) bangun dist-qa dengan HANYA ref QA + pindai (gagal-tertutup).
+    #    build_qa menyetel VITE_* dari QA_SUPABASE_* (menimpa .env.local) lalu
+    #    memindai dist-qa; bila ada ref produksi / ref QA hilang -> GAGAL.
+    import build_qa
+    build_qa.bangun_qa()
 
 
 if __name__ == "__main__":

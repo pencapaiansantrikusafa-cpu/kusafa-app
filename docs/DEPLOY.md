@@ -9,7 +9,7 @@ aturan bisnis. Rujukan lengkap: `docs/SPEC.md` (aturan), `docs/STATUS.md` (statu
 |---|---|---|
 | Proyek Supabase | kusafa-app (host `aws-0-...:5432`) | kusafa-qa (host `aws-1-...:6543`) |
 | Berkas rahasia | `.env.local` (`DATABASE_URL`, `SUPABASE_*`) | `.env.qa.local` (`QA_DATABASE_URL`, `QA_*`) |
-| Frontend | `dist/` → Vercel `kusafa-app.vercel.app` | `dist-qa/` (gitignored, `vite build --mode qa`) |
+| Frontend | `dist/` → Vercel `kusafa-app.vercel.app` | `dist-qa/` (gitignored; `npm run qa:build` → `vite build --mode qa` dengan `VITE_*` QA + pemindaian) |
 | Kata sandi akun | `scripts/seed/output/users.prod.csv` (**TIDAK pernah direset**) | `scripts/seed/output/users.qa.csv` |
 
 - **Uji yang MENULIS hanya ke QA.** Produksi hanya smoke baca saja.
@@ -43,4 +43,5 @@ aturan bisnis. Rujukan lengkap: `docs/SPEC.md` (aturan), `docs/STATUS.md` (statu
 - [ ] **Repo dijadikan PRIVAT** sebelum data asli santri dimuat
       (`gh repo edit --visibility private --accept-visibility-change-consequences`).
 - [ ] Rotasi kunci service-role yang pernah tersentuh pengembangan (keamanan).
-- [ ] Frontend produksi build ulang (`npm run build` → `dist/`) dan deploy ke Vercel.
+- [ ] Frontend produksi build ulang (`npm run build` → `dist/`), lalu **`npm run build:periksa`**
+      (wajib: `dist/` hanya ref produksi, TIDAK boleh ref QA), baru deploy ke Vercel.
