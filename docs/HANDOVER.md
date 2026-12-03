@@ -145,10 +145,10 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
   jari yang diambil **SESUDAH uji berakhir** (banding dengan sidik jari sebelum uji), bukan hanya "sebelum
   pekerjaan". `qa_test.py` sudah merekam sidik jari QA sebelum/sesudah suite; sidik jari **produksi**
   sebelum/sesudah pekerjaan kini wajib dicantumkan terpisah.
-- **Belum dilakukan:** commit perubahan pengaman (43 skrip + `env_db.py`). Tidak di-commit agar tidak
-  tercampur dengan 17 berkas pekerjaan 1 yang belum di-commit; menunggu keputusan Mudir apakah di-commit
-  terpisah (hanya berkas pengaman, tanpa menyentuh 17 berkas). **Butir 2 (skrip pembersihan produksi)
-  BELUM dikerjakan** — menunggu izin Mudir setelah Butir 1 diterima.
+- **Sudah di-commit & di-push** (Butir 1, commit `6f6f404`): 48 berkas pengaman (`scripts/db/env_db.py` +
+  45 skrip `scripts/qa/*.py` + `docs/STATUS.md` + `docs/HANDOVER.md`), `check_repo_safety.py` lolos.
+  17 berkas pekerjaan 1 TIDAK tersentuh. **Butir 2 (skrip pembersihan produksi) BELUM dikerjakan** —
+  menunggu izin Mudir setelah Langkah 1-2 diterima.
 
 ### T8a [2b-2] SELESAI di QA + produksi (3 Desember 2026): tanggal Hijriah header + pengingat pergantian bulan
 
@@ -609,19 +609,21 @@ Berlaku di atas 3.2.
     tidak melonggarkan/mengubah makna uji tanpa persetujuan. (Kata sandi QA saat ini identik dengan
     produksi; bila nanti mau dibedakan, isi `users.qa.csv` terpisah.)
 
-17. **Pengaman uji `env_db.guard_target` — BELUM DI-COMMIT (Butir 1, 3 Des 2026).** Perubahan ada di
-    berkas kerja: `scripts/db/env_db.py` + 43 skrip uji (`scripts/qa/*.py`). Sengaja **tidak** di-commit
-    agar tidak tercampur dengan 17 berkas pekerjaan 1 (dialog HP) yang belum di-commit (termasuk
-    `scripts/qa/qa_test.py` dan `scripts/qa/test_t9_dialog_aman.py`, yang sengaja TIDAK disentuh).
-    Keputusan yang diminta Mudir: (a) commit terpisah hanya berkas pengaman (tanpa menyentuh 17 berkas),
-    lalu push, atau (b) biarkan belum di-commit sampai pekerjaan 1 selesai. **Rekomendasi: (a)** agar
-    pengaman segera aktif di repo.
-18. **Risiko sisa pengaman (Butir 1):** penjaga berbasis lingkungan (`QA_TARGET`/`BASE_URL`). Kasus yang
-    masih bisa lolos: uji menulis dijalankan dengan `QA_TARGET=qa` **tetapi** server lokal (mis. 4173)
-    menyajikan build **`dist/` (produksi)** — bukan `dist-qa` — sehingga UI menulis ke produksi. Dalam
-    praktik ini tidak terjadi bila uji dijalankan lewat pelari `qa_test.py` (yang selalu menyajikan
-    `dist-qa`), tetapi pengguna manual harus memastikan `serve_dist.py qa <port>`. Ditutup total hanya bila
-    nanti `serve_dist.py` menolak menyajikan `dist/` untuk target QA (usulan, belum dikerjakan).
+17. **Pengaman uji `env_db.guard_target` — SUDAH DI-COMMIT & DI-PUSH (Butir 1, 3 Des 2026).** Commit
+    `6f6f404` "pengaman: skrip uji menolak menulis ke produksi (guard_target)" — 48 berkas:
+    `scripts/db/env_db.py` + 45 skrip `scripts/qa/*.py` + `docs/STATUS.md` + `docs/HANDOVER.md`.
+    `check_repo_safety.py` lolos; `py_compile` semua skrip OK. 17 berkas pekerjaan 1 (dialog HP) TIDAK
+    tersentuh (tetap modified/untracked; termasuk `scripts/qa/qa_test.py` dan
+    `scripts/qa/test_t9_dialog_aman.py` yang sengaja TIDAK ikut).
+18. **Risiko sisa pengaman `serve_dist.py` — DITUTUP (Butir 1, Langkah 2, 3 Des 2026).** Sebelumnya kasus
+    yang bisa lolos: uji menulis dijalankan dengan `QA_TARGET=qa` **tetapi** server lokal (mis. 4173)
+    menyajikan build **`dist/` (produksi)** sehingga UI menulis ke produksi. Kini `serve_dist.py`
+    **MENOLAK** menyajikan `dist/` dan menolak target produksi/tidak jelas untuk uji tulis; hanya target
+    QA eksplisit (`serve_dist.py qa <port>`) yang menyajikan `dist-qa/`. Bukti: (1) `QA_TARGET=qa` tanpa
+    arg `qa` (akan menyajikan `dist/`) → `DITOLAK` (exit 2); (2) `serve_dist.py qa <port>` → berjalan
+    (HTTP 200; md5 `index.html` identik `dist-qa/`, bukan `dist/`). Pratinjau build produksi lokal
+    memakai `npm run preview` (bukan server ini). Sidik jari produksi sesudah pembuktian **SAMA:
+    16.530 baris / 20 tabel**, `change_log` 3.999 / maks_id 5595.
 19. **Klaim "produksi SAMA" T8a [2b-2] — TIDAK DAPAT DIPEGANG SEPENUHNYA (Butir 1).** Penulisan ke
     produksi terjadi di sesi yang sama (12:27-13:19) dengan sidik jari acuan diambil SEBELUM pekerjaan.
     Aturan baru: klaim "produksi tidak tersentuh" wajib disertai sidik jari yang diambil **SESUDAH** uji
@@ -679,15 +681,16 @@ python scripts/qa/db_fingerprint.py --simpan /tmp/fp_sebelum.json
 python scripts/qa/db_fingerprint.py --banding /tmp/fp_sebelum.json   # harus "SAMA"
 ```
 
-E2E browser memakai Playwright dan `dist/` yang disajikan:
+E2E browser memakai Playwright dan build **QA** (`dist-qa/`). Sejak Butir 1 Langkah 2, `serve_dist.py`
+**menolak** menyajikan `dist/` (produksi); hanya `serve_dist.py qa <port>` yang diizinkan:
 
 ```bash
-npm run build
-python3 scripts/qa/serve_dist.py 4173 &
-BASE_URL=http://localhost:4173 .venv-qa/bin/python scripts/qa/test_t7_target_ui.py
-BASE_URL=http://localhost:4173 .venv-qa/bin/python scripts/qa/test_t7_target_tulis.py
-BASE_URL=http://localhost:4173 .venv-qa/bin/python scripts/qa/test_t7c_form_e2e.py   # T7c [3/3] form (baru, 4/4)
-BASE_URL=http://localhost:4173 .venv-qa/bin/python scripts/qa/smoke_e2e.py
+npm run qa:build                                   # bangun dist-qa (bundel QA -> Supabase QA)
+QA_TARGET=qa python3 scripts/qa/serve_dist.py qa 4173 &
+QA_TARGET=qa BASE_URL=http://localhost:4173 .venv-qa/bin/python scripts/qa/test_t7_target_ui.py
+QA_TARGET=qa BASE_URL=http://localhost:4173 .venv-qa/bin/python scripts/qa/test_t7_target_tulis.py
+QA_TARGET=qa BASE_URL=http://localhost:4173 .venv-qa/bin/python scripts/qa/test_t7c_form_e2e.py   # T7c [3/3] form (baru, 4/4)
+QA_TARGET=qa BASE_URL=http://localhost:4173 .venv-qa/bin/python scripts/qa/smoke_e2e.py
 ```
 
 ### Deploy

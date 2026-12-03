@@ -43,8 +43,24 @@ import socketserver
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-# `serve_dist.py qa` -> dist-qa (T7g-B butir 1); bawaan -> dist (produksi).
-DIST = "dist-qa" if (len(sys.argv) > 1 and sys.argv[1] == "qa") else "dist"
+# Keamanan target (Butir 1): server statis ini KHUSUS uji tulis target QA. Menyajikan `dist/`
+# (build produksi) DITOLAK, karena bila uji `QA_TARGET=qa` diarahkan ke server yang menyajikan
+# bundel produksi, UI menulis ke database PRODUKSI. Yang diizinkan hanya `dist-qa/`.
+#   - `serve_dist.py qa <port>`  -> dist-qa (jalur sah; dipakai qa_test.py)
+#   - target produksi / argumen tidak jelas -> DITOLAK (pratinjau build produksi lokal: `npm run preview`)
+_arg = sys.argv[1].strip().lower() if len(sys.argv) > 1 else ""
+_qa_env = os.environ.get("QA_TARGET", "").strip().lower()
+# `qa` eksplisit, atau tanpa argumen tetapi QA_TARGET=qa. Selain itu = bukan QA (produksi/tidak jelas).
+_target_qa = (_arg == "qa") or (_arg == "" and _qa_env == "qa")
+if not _target_qa:
+    sys.stderr.write(
+        "DITOLAK: serve_dist.py menolak menyajikan dist/ (build produksi) dan menolak target "
+        "produksi/tidak jelas untuk uji tulis. Hanya target QA (dist-qa/) yang diizinkan.\n"
+        "Jalankan: python scripts/qa/serve_dist.py qa <port>\n"
+        "Pratinjau build produksi lokal (bukan untuk uji tulis): npm run preview\n"
+    )
+    raise SystemExit(2)
+DIST = "dist-qa"
 ROOT = os.path.join(ROOT, DIST)
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 4173
 

@@ -2025,5 +2025,12 @@ memakai `menulis=DATA_UJI`). `db_fingerprint.py`, `qa_test.py`, `qa_prepare.py`,
   sesudahnya (16.530) tidak dibandingkan dengan sidik jari yang diambil **setelah** uji berakhir.
 - **Mulai sekarang**: setiap klaim "produksi tidak tersentuh" wajib disertai sidik jari yang diambil
   **SESUDAH** uji berakhir (banding dengan sidik jari sebelum uji).
-- **Belum di-commit** (agar tidak tercampur 17 berkas pekerjaan 1); menunggu keputusan Mudir.
-- **Butir 2 (skrip pembersihan produksi) BELUM** — menunggu izin Mudir setelah Butir 1 diterima.
+- **Sudah di-commit & di-push** (commit `6f6f404`): 48 berkas pengaman (`scripts/db/env_db.py` + 45 skrip
+  `scripts/qa/*.py` + `docs/STATUS.md` + `docs/HANDOVER.md`); `check_repo_safety.py` lolos; 17 berkas
+  pekerjaan 1 tidak tersentuh.
+- **Butir 1 Langkah 2 (celah `serve_dist.py`) DITUTUP:** `serve_dist.py` kini **menolak** menyajikan
+  `dist/` (produksi) dan menolak target produksi/tidak jelas untuk uji tulis; hanya `serve_dist.py qa
+  <port>` (dist-qa/) yang berjalan. Bukti: (1) `QA_TARGET=qa` tanpa arg `qa` → `DITOLAK` (exit 2);
+  (2) `serve_dist.py qa <port>` → HTTP 200, md5 `index.html` identik `dist-qa/` (bukan `dist/`). Sidik
+  jari produksi sesudah pembuktian **SAMA: 16.530 baris / 20 tabel**, `change_log` 3.999 / maks_id 5595.
+- **Butir 2 (skrip pembersihan produksi) BELUM** — menunggu izin Mudir setelah Langkah 1-2 diterima.
