@@ -1,6 +1,9 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **2 Desember 2026** (T7h **SELESAI di QA, PRODUKSI MENUNGGU IZIN**:
+**Sumber kebenaran status.** Diperbarui: **3 Desember 2026** (T8a **[2b-2] SELESAI di QA**: tanggal
+Hijriah hari ini di header semua role + pengingat pergantian bulan di kepala kotak "Data belum lengkap";
+satu fungsi `src/lib/hijri.ts`; **tanpa migrasi**; uji baru `test_t8a_pengingat.py` **44/44**, **suite QA
+23/23 LULUS**, sidik jari QA **SAMA**; rincian bagian 2ag. Sebelumnya: T7h **SELESAI (QA + PRODUKSI)**:
 simpan gabungan saat target bulan depan sudah disetujui — capaian tetap tersimpan, target disetujui tetap
 berlaku, perubahan menjadi usulan baru; migrasi `000047` diterapkan ke QA saja (QA **47 migrasi**); uji baru
 `test_t7h_target_usulan.py` **10/10**; E2E 1b di `test_t7c3_form_e2e.py`; **suite QA 22/22 LULUS**, sidik
@@ -1929,3 +1932,37 @@ Bukti tersimpan: `qa-output/diag_t7c3/` (layar sebelum/sesudah + JSON respons), 
   Deploy Vercel untuk commit `c138741`: bundel aktif `index-lyOSJmaa.js` **md5 identik** dengan
   `dist/` lokal (`221f948a...`, 631.550 byte) = frontend T7h sudah tayang. Guard penolakan
   `fixes` ke produksi terbukti bekerja (perlu `--ya-saya-yakin-prod`).
+
+## 2ag. T8a [2b-2] - tanggal Hijriah header + pengingat pergantian bulan (3 Desember 2026)
+
+### Yang dikerjakan (tanpa migrasi)
+- **Berkas baru `src/lib/hijri.ts`** = satu sumber hitung: `hitungTanggalHijriah(jam)`, `jamSekarangUji()`
+  (jam bisa disuntik lewat `window.__KUSAFA_JAM_UJI__`), `teksTanggalHijriah()`, `bulanGlobalDariApp()`.
+  Zona waktu **selalu `Asia/Jakarta`**; nama bulan ejaan aplikasi dari nomor Hijriah global 1-12
+  (`month_no` TA tidak dipakai langsung); Intl `islamic-umalqura` tidak tersedia -> `null`, tanpa galat.
+- **Header (`AppLayout.tsx`)**: tanggal Hijriah untuk **semua role** di samping **Keluar**, hanya teks.
+  Desktop `23 Jumadal Akhir 1448 H` + label kecil `Umm al-Qura`; HP 360 px `23 Jum. Akhir 1448 H` tanpa
+  label. Tombol Keluar `min-h-11` (44 px); tanpa geser samping.
+- **Pengingat (`KotakBelumLengkap.tsx`)**: strip di kepala kotak (`data-pengingat="kalender"`), tidak bisa
+  ditutup, tanpa tautan untuk pengampu. Pemicu D: tanggal sudah melewati bulan penanda **atau** HE bulan
+  sesudah penanda terisi **atau** HE bulan penanda kosong; hanya bulan yang dibandingkan. Tidak menambah
+  angka "N hal"; lencana amber "Data belum lengkap" tanpa N; pengampu tidak melihat "Lengkap" saat HE
+  bulan berjalan kosong. Daftar HE: bulan berjalan dulu, lalu `+N bulan sebelumnya`.
+
+### Berkas
+- Baru: `src/lib/hijri.ts`, `scripts/qa/test_t8a_pengingat.py`.
+- Diubah: `src/components/AppLayout.tsx`, `src/components/KotakBelumLengkap.tsx`,
+  `scripts/qa/test_t7e_ui.py` (jam palsu bulan penanda), `scripts/qa/qa_test.py`
+  (suite), `scripts/check_repo_safety.py` (tolak `qa-output/*` & `dist-qa/*`), dokumen.
+
+### Hasil uji
+- `npm run typecheck` **hijau**; `npm run build` **berhasil**.
+- Uji baru `test_t8a_pengingat.py`: **44/44 LULUS** — penanda tertinggal 2 bulan, bulan sama, penanda
+  lebih baru, HE bulan sesudah terisi, HE bulan berjalan kosong (pengampu), Intl tidak tersedia, zona
+  perangkat `America/New_York` tetap menghasilkan tanggal Jakarta; header 7 role di 1280/360 px; Keluar
+  44 px; tanpa geser samping; sidik jari QA **SAMA**.
+- **Suite penuh QA: 23/23 LULUS**, sidik jari QA **SAMA** (16.505 baris, 20 tabel). Catatan: putaran
+  pertama terganggu DNS sementara (14 uji gagal resolve host); setelah jaringan normal, 19/23 lulus dan
+  4 sisa (termasuk uji baru) lulus saat dijalankan ulang — bukan kegagalan logika.
+- **Tidak ada migrasi**; penanda `app_settings` tidak diubah. Temuan butir 6: nilai awal = INSERT migrasi
+  `000042` (bukan tindakan pengguna); `change_log` `app_settings` produksi **0 baris**.

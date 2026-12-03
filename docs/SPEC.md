@@ -344,6 +344,31 @@ hak akses kalender secara rinci. Baris ringkas di **bagian 3** ("Hari Efektif", 
   lengkap" menaut ke layar ini untuk role yang berhak. Tidak ada migrasi baru untuk layar ini.
 - **Wali** (role) ditunda setelah T10.
 
+### 5f-1. Tanggal Hijriah di header dan pengingat pergantian bulan (T8a [2b-2], 3 Desember 2026)
+
+Tanpa migrasi; seluruh hitungan dilakukan di browser.
+
+- **Tanggal Hijriah hari ini di header** (samping tombol **Keluar**) untuk **semua role**, hanya teks,
+  tanpa tombol. Sumber hitung tunggal `src/lib/hijri.ts` (`hitungTanggalHijriah`) yang **juga** dipakai
+  pengingat, supaya keduanya tidak pernah bertentangan. Zona waktu **selalu `Asia/Jakarta`**, tidak
+  mengikuti zona perangkat. Nama bulan memakai ejaan aplikasi, dipetakan dari **nomor bulan Hijriah
+  global 1–12** (bukan nama Intl, bukan `month_no` aplikasi yang berurutan tahun ajaran). Contoh desktop:
+  `23 Jumadal Akhir 1448 H` + label kecil `Umm al-Qura`; di layar 360 px menjadi `23 Jum. Akhir 1448 H`
+  tanpa label. Bila `Intl` kalender `islamic-umalqura` tidak tersedia, teks **tidak ditampilkan**, tanpa
+  galat dan tanpa merusak layout.
+- **Pengingat pergantian bulan** muncul **hanya di kepala kotak "Data belum lengkap"** (bukan banner
+  global), tidak bisa ditutup, dan **tidak menambah angka "N hal"**. Pemicunya (pemicu D), dihitung di
+  browser dan hanya membandingkan **bulan** (bukan hari): (a) tanggal Hijriah hari ini sudah melewati
+  bulan penanda, **atau** (b) HE bulan sesudah penanda sudah diisi, **atau** (c) HE bulan penanda sendiri
+  masih kosong. Teks tidak menyebut tanggal pasti (`"Sudah masuk …"`). Pengampu tidak diberi tautan
+  kalender, hanya ajakan menghubungi Mudir/Admin atau Masul domainnya; pengampu juga **tidak melihat
+  "Lengkap"** saat HE bulan berjalan kosong. Daftar HE yang belum diatur menampilkan bulan berjalan lebih
+  dulu, lalu `+N bulan sebelumnya`.
+- **Catatan penting (±1 hari):** tanggal Hijriah di header memakai kalender **Umm al-Qura** dan bisa
+  berbeda **±1 hari** dari kalender madrasah/Kemenag. Tanggal ini **bukan dasar data apa pun**; satu-satunya
+  pemakaiannya adalah pengingat pergantian bulan di atas. Penetapan bulan berjalan tetap manual oleh
+  Mudir/Admin. `hijri_months.start_date`/`end_date` **tidak dipakai** dan tidak diisi untuk logika ini.
+
 ## 6. Alur kerja
 - Input bulanan: Admin isi Hari Efektif > pengampu isi capaian, kehadiran, catatan > sistem menghitung > Admin/Mudir mengunci bulan.
 - Target: pengampu mengajukan > Masul Al Quran / Masul Wasilah / Masul Ghayah (sesuai domain), Mudir, atau Admin menyetujui.

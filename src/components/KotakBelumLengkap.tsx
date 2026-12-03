@@ -6,7 +6,13 @@ import { ambilSemua } from "../lib/ambil-semua";
 import { hanyaHalaqahDiampu, isPeninjau, DOMAIN_LABEL, domainKalenderUntuk, type Domain } from "../lib/roles";
 import { ambilGuru, halaqahDiampu, type GuruBaris } from "./PemilihHalaqah";
 import DropdownCari from "./DropdownCari";
-import { labelBulan } from "../lib/bulan";
+import { hijriEfektif, labelBulan } from "../lib/bulan";
+import {
+  bulanGlobalDariApp,
+  bulanHijriahSudahLewat,
+  hitungTanggalHijriah,
+  jamSekarangUji,
+} from "../lib/hijri";
 
 interface Baris {
   student_id: string;
@@ -107,6 +113,79 @@ function labelHalaqahNotif(code: string, musyrif: string, domain: Domain = "alqu
   return musyrif ? `${code} - ${musyrif}` : `${code} - ${sebutan} belum ditetapkan`;
 }
 
+/** Satu baris `v_months_ordered` yang dipakai perhitungan pengingat. */
+interface BulanUrut {
+  id: string;
+  month_no: number;
+  name: string;
+  hijri_year: number;
+  ord: number;
+}
+
+/** Pengingat kalender T8a [2b-2]; tidak menambah angka "N hal". */
+interface PengingatKalender {
+  aktif: boolean;
+  teks: string | null;
+  /** HE bulan berjalan (penanda) kosong; memengaruhi lencana, bukan N. */
+  heBulanBerjalanKosong: boolean;
+}
+
+/**
+ * Pemicu D (dihitung di browser, tanpa migrasi):
+ * - tanggal Hijriah hari ini sudah melewati bulan penanda (hanya bulan, bukan hari), ATAU
+ * - HE bulan sesudah penanda sudah diisi, ATAU
+ * - HE bulan penanda sendiri masih kosong (agar lencana pengampu tidak "Lengkap").
+ * Bila Intl Umm al-Qura tidak tersedia, bagian tanggal diam; bagian HE tetap jalan.
+ */
+function hitungPengingatKalender(
+  penanda: BulanUrut | undefined,
+  semua: BulanUrut[],
+  berjalan: Set<string>,
+  domain: Domain,
+  bolehKalender: boolean,
+): PengingatKalender {
+  if (!penanda) return { aktif: false, teks: null, heBulanBerjalanKosong: false };
+
+  const heBulanBerjalanKosong = !berjalan.has(penanda.id);
+  const bulanGlobal = bulanGlobalDariApp(penanda.month_no);
+  const tahunGlobal = hijriEfektif(penanda.month_no, penanda.hijri_year);
+  const hariIni = hitungTanggalHijriah(jamSekarangUji());
+  const tanggalLewat =
+    bulanGlobal !== null && bulanHijriahSudahLewat(hariIni, tahunGlobal, bulanGlobal);
+  const setelah = semua.find((m) => m.ord > penanda.ord && m.month_no > 0);
+  const heSetelahTerisi = !!setelah && berjalan.has(setelah.id);
+  const labelPenanda = `${penanda.name} ${hijriEfektif(penanda.month_no, penanda.hijri_year)} H`;
+  const labelSetelah = setelah
+    ? `${setelah.name} ${hijriEfektif(setelah.month_no, setelah.hijri_year)} H`
+    : "";
+
+  const bagian: string[] = [];
+  if (tanggalLewat && hariIni) {
+    bagian.push(
+      `Sudah masuk ${hariIni.namaBulan} ${hariIni.tahun} H, tetapi penanda bulan berjalan masih ${labelPenanda}.`,
+    );
+  }
+  if (heSetelahTerisi && setelah) {
+    bagian.push(
+      `Hari Efektif ${labelSetelah} sudah diisi, tetapi penanda bulan berjalan masih ${labelPenanda}.`,
+    );
+  }
+  if (heBulanBerjalanKosong) {
+    bagian.push(`Hari Efektif ${labelPenanda} belum diisi.`);
+  }
+
+  const aktif = tanggalLewat || heSetelahTerisi || heBulanBerjalanKosong;
+  // Pengampu tidak diberi tautan kalender: cukup ajakan menghubungi pengelola.
+  const ajakan = bolehKalender
+    ? `Perbarui lewat menu Pengaturan kalender ${DOMAIN_LABEL[domain]}.`
+    : `Hubungi Mudir/Admin atau Masul ${DOMAIN_LABEL[domain]} untuk memperbarui.`;
+  return {
+    aktif,
+    teks: aktif ? `${bagian.join(" ")} ${ajakan}` : null,
+    heBulanBerjalanKosong,
+  };
+}
+
 /**
  * Pemberitahuan "data belum lengkap" dari awal tahun sampai bulan berjalan.
  *
@@ -164,6 +243,8 @@ export default function KotakBelumLengkap({
     batasNama: string;
     /** T7e: bulan (tahun ajaran berjalan, <= bulan berjalan) tanpa Hari Efektif. */
     hariEfektifKurang: string[];
+    /** T8a [2b-2]: pengingat kalender; tidak menambah angka "N hal". */
+    pengingat: PengingatKalender | null;
     /** T7 [2/2]: ringkasan target untuk role peninjau domain ini. */
     target: {
       menunggu: MenungguTarget[];
@@ -188,6 +269,7 @@ export default function KotakBelumLengkap({
   const boleh = !!profile;
   const semuaHalaqah = profile ? isPeninjau(profile.role) : false;
   const batasiAmanah = profile ? hanyaHalaqahDiampu(profile.role) : false;
+  const bolehKalender = profile ? domainKalenderUntuk(profile.role).includes(domain) : false;
 
   useEffect(() => {
     let aktif = true;
@@ -209,23 +291,17 @@ export default function KotakBelumLengkap({
           .from("v_months_ordered")
           .select("id, month_no, name, hijri_year, ord");
         if (e1) throw new Error(e1.message);
-        const semua = (urutan ?? []) as Array<{
-          id: string;
-          month_no: number;
-          name: string;
-          hijri_year: number;
-          ord: number;
-        }>;
-        // 1b. T7e: bila halaman tidak mengirim bulan (Capaian/Target), pakai bulan
-        //     berjalan domain lewat satu panggilan ringan. Bila tak ada, kotak diam.
-        let bulanEfektif = bulanId ?? "";
-        if (!bulanEfektif) {
-          const { data: bj, error: eb } = await supabase.rpc("target_bulan_berjalan", {
-            p_domain: DOMAIN,
-          });
-          if (eb) throw new Error(eb.message);
-          bulanEfektif = (bj as unknown as string) ?? "";
-        }
+        const semua = (urutan ?? []) as BulanUrut[];
+        // 1b. Penanda "bulan berjalan" global selalu dibaca: dipakai untuk pengingat
+        //     kalender (T8a [2b-2]), dan menjadi bulan batas pemeriksaan bila halaman
+        //     tidak mengirim bulan (Capaian/Target). Bila tak ada, kotak diam.
+        const { data: bj, error: eb } = await supabase.rpc("target_bulan_berjalan", {
+          p_domain: DOMAIN,
+        });
+        if (eb) throw new Error(eb.message);
+        const bulanPenanda = (bj as unknown as string) ?? "";
+        const penanda = semua.find((m) => m.id === bulanPenanda);
+        const bulanEfektif = bulanId ?? bulanPenanda;
         const batas = semua.find((m) => m.id === bulanEfektif);
         if (!batas) {
           if (aktif)
@@ -236,6 +312,7 @@ export default function KotakBelumLengkap({
               musyrif: {},
               batasNama: "",
               hariEfektifKurang: [],
+              pengingat: null,
               target: null,
             });
           return;
@@ -251,15 +328,26 @@ export default function KotakBelumLengkap({
         const berjalan = new Set(
           (setelan ?? []).filter((s) => s.effective_days !== null).map((s) => s.month_id as string),
         );
-        // T7e: bulan tahun ajaran berjalan (<= bulan berjalan) yang belum punya Hari Efektif.
+        // T8a [2b-2]: pemicu D dihitung di browser (tanpa migrasi).
+        const pengingat = hitungPengingatKalender(
+          penanda,
+          semua,
+          berjalan,
+          DOMAIN,
+          bolehKalender,
+        );
+        // T7e: bulan tahun ajaran berjalan (<= bulan berjalan) yang belum punya Hari
+        // Efektif. Bulan berjalan lebih dulu (T8a [2b-2]), lalu bulan sebelumnya.
+        const acuanHE = penanda ?? batas;
         const hariEfektifKurang = semua
           .filter(
             (m) =>
               m.month_no > 0 &&
-              m.hijri_year === batas.hijri_year &&
-              m.ord <= batas.ord &&
+              m.hijri_year === acuanHE.hijri_year &&
+              m.ord <= acuanHE.ord &&
               !berjalan.has(m.id),
           )
+          .sort((a, b) => b.ord - a.ord)
           .map((m) => m.name);
         const bulanDiperiksa = semua
           .filter((m) => m.month_no > 0 && m.ord <= batas.ord && berjalan.has(m.id))
@@ -303,6 +391,7 @@ export default function KotakBelumLengkap({
               musyrif: {},
               batasNama: "",
               hariEfektifKurang,
+              pengingat,
               target: null,
             });
           return;
@@ -557,6 +646,7 @@ export default function KotakBelumLengkap({
           musyrif: Object.fromEntries(musyrifPeta),
           batasNama: batas.name,
           hariEfektifKurang,
+          pengingat,
           target: targetRingkas,
         });
       } catch (e) {
@@ -611,7 +701,6 @@ export default function KotakBelumLengkap({
 
   const domainTampil = profile ? domainNotifikasi(profile.role) : [];
   const barisTanpa = tanpaHalaqah.baris.filter((b) => domainTampil.includes(b.domain));
-  const bolehKalender = profile ? domainKalenderUntuk(profile.role).includes(domain) : false;
 
   // T7e: angka ringkas untuk badge dan ringkasan kelompok. Badge = jumlah seluruh
   // kelompok yang tampil di daftar (jadi angka dan daftar selalu sama).
@@ -632,6 +721,10 @@ export default function KotakBelumLengkap({
   if (!boleh) return null;
 
   const adaKekurangan = sisa.total > 0;
+  // T8a [2b-2]: pengingat kalender tidak menambah angka "N hal", tetapi membuat
+  // lencana tidak boleh "Lengkap" (termasuk untuk pengampu saat HE bulan berjalan kosong).
+  const adaPengingat = !!data?.pengingat?.aktif;
+  const perluPerhatian = adaKekurangan || adaPengingat;
   const judulBadge = memuat
     ? "Memeriksa data…"
     : galat
@@ -640,7 +733,9 @@ export default function KotakBelumLengkap({
         ? "Data belum lengkap — awal tahun sampai bulan berjalan"
         : adaKekurangan
           ? `Data belum lengkap — ${sisa.total} hal`
-          : "Lengkap";
+          : adaPengingat
+            ? "Data belum lengkap"
+            : "Lengkap";
   const subBadge = memuat
     ? "Menghitung dari awal tahun sampai bulan berjalan…"
     : galat
@@ -655,7 +750,7 @@ export default function KotakBelumLengkap({
         "rounded-xl bg-white ring-1 " +
         (!data || memuat || galat
           ? "ring-black/10"
-          : adaKekurangan
+          : perluPerhatian
             ? "ring-amber-300"
             : "ring-emerald-300")
       }
@@ -669,7 +764,7 @@ export default function KotakBelumLengkap({
           "flex w-full flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-left " +
           (!data || memuat || galat
             ? "bg-white"
-            : adaKekurangan
+            : perluPerhatian
               ? "bg-amber-50"
               : "bg-emerald-50")
         }
@@ -681,12 +776,12 @@ export default function KotakBelumLengkap({
               "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold " +
               (!data || memuat || galat
                 ? "bg-gray-100 text-gray-500"
-                : adaKekurangan
+                : perluPerhatian
                   ? "bg-amber-200 text-amber-900"
                   : "bg-emerald-200 text-emerald-900")
             }
           >
-            {!data || memuat || galat ? "…" : adaKekurangan ? "⚠" : "✓"}
+            {!data || memuat || galat ? "…" : perluPerhatian ? "⚠" : "✓"}
           </span>
           <span className="min-w-0">
             <span
@@ -694,7 +789,7 @@ export default function KotakBelumLengkap({
                 "block text-sm font-bold " +
                 (!data || memuat || galat
                   ? "text-gray-900"
-                  : adaKekurangan
+                  : perluPerhatian
                     ? "text-amber-900"
                     : "text-emerald-900")
               }
@@ -711,6 +806,17 @@ export default function KotakBelumLengkap({
           </span>
         </span>
       </button>
+
+      {/* T8a [2b-2]: pengingat kalender di kepala kotak. Tidak bisa ditutup,
+          tanpa tautan kalender, dan tidak menambah angka "N hal". */}
+      {data?.pengingat?.aktif && data.pengingat.teks && (
+        <div
+          data-pengingat="kalender"
+          className="border-t border-amber-200 bg-amber-50/70 px-4 py-2"
+        >
+          <p className="text-xs font-medium text-amber-900">{data.pengingat.teks}</p>
+        </div>
+      )}
 
       {buka && (
         <div id="kotak-belum-lengkap-isi" className="border-t border-black/5 px-4 py-3">
@@ -750,9 +856,14 @@ export default function KotakBelumLengkap({
                   Masul
                 </span>
               )}
-              {sisa.total === 0 && (
+              {sisa.total === 0 && !adaPengingat && (
                 <span className="rounded bg-emerald-50 px-2 py-1 text-emerald-800 ring-1 ring-emerald-200">
                   Semua data lengkap sampai bulan berjalan.
+                </span>
+              )}
+              {sisa.total === 0 && adaPengingat && (
+                <span className="rounded bg-amber-50 px-2 py-1 text-amber-900 ring-1 ring-amber-200">
+                  Kalender belum diperbarui (tidak dihitung sebagai kekurangan data).
                 </span>
               )}
             </div>
@@ -760,8 +871,16 @@ export default function KotakBelumLengkap({
           {/* T7e: Hari Efektif belum diatur (tahun ajaran berjalan, <= bulan berjalan). */}
           {data && data.hariEfektifKurang.length > 0 && (
             <div className="mb-4 rounded-lg bg-amber-50 px-3 py-2 ring-1 ring-amber-200">
-              <p className="text-xs font-medium text-amber-900">
-                Hari Efektif belum diatur: {data.hariEfektifKurang.join(", ")}.
+              <p
+                className="text-xs font-medium text-amber-900"
+                title={data.hariEfektifKurang.join(", ")}
+              >
+                Hari Efektif belum diatur:{" "}
+                <strong className="font-semibold">{data.hariEfektifKurang[0]}</strong>
+                {data.hariEfektifKurang.length > 1 && (
+                  <>, +{data.hariEfektifKurang.length - 1} bulan sebelumnya</>
+                )}
+                .
               </p>
               {bolehKalender ? (
                 <Link

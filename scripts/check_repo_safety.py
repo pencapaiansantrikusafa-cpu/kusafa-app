@@ -18,7 +18,10 @@ import subprocess
 import sys
 
 FORBIDDEN = [".env", ".env.*", "*.xlsx", "*.xls", "*.csv", "*.zip",
-             "supabase/seed/*.sql", "scripts/seed/output/*", "data/source/*"]
+             "supabase/seed/*.sql", "scripts/seed/output/*", "data/source/*",
+             # Keluaran uji (JSON/screenshot bisa memuat data sesi) dan build QA:
+             # keduanya gitignored; tolak juga bila ada yang dipaksa `git add -f`.
+             "qa-output/*", "dist-qa/*"]
 ALLOWED = [".env.example", "data/source/.gitkeep", "supabase/seed/.gitkeep"]
 
 # JWT apa pun (access token) dianggap rahasia. 3 ruas base64url dipisah titik.

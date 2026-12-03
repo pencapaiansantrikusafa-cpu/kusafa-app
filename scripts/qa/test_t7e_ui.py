@@ -309,6 +309,9 @@ def main() -> int:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, executable_path=CHROME)
         page = browser.new_page(viewport={"width": 1280, "height": 1100})
+        # T8a [2b-2]: kunci jam ke bulan penanda (Rabiul Akhir 1448) agar pengingat
+        # kalender tidak aktif saat memeriksa kondisi "Lengkap" yang lama.
+        page.add_init_script("window.__KUSAFA_JAM_UJI__ = '2026-10-05T05:00:00Z';")
         page.set_default_timeout(30000)
         page.on("console", lambda m: galat.append(m.text) if m.type == "error" else None)
         try:

@@ -1,18 +1,19 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 2 Desember 2026, **T7h SELESAI (QA + PRODUKSI, izin Mudir)**: simpan gabungan
-saat target bulan depan sudah disetujui. Capaian tetap tersimpan, target disetujui tetap berlaku,
-perubahan menjadi **usulan baru**; Masul domain/Mudir/Admin tetap ganti langsung; target kosong oleh
-pengampu tetap ditolak; bulan terkunci tetap T8a; pesan UI menyebut target masih usulan. Migrasi
-`20261202000047_t7h_target_usulan_gabungan` di-commit SEBELUM diterapkan, diterapkan ke QA (47) lalu
-**PRODUKSI (47, satu-satunya)**; definisi lama 000036 disimpan sebagai skrip pemulihan di repo;
-`pg_get_functiondef` QA vs produksi **md5 IDENTIK**; smoke produksi **baca saja 42/42 PASS**; sidik jari
-produksi **SAMA** (16.505/20); deploy Vercel `c138741` **aktif** (bundel `index-lyOSJmaa.js` md5 identik
-dengan `dist/` lokal). Uji baru `test_t7h_target_usulan.py` **10/10**; E2E 1b di
-`test_t7c3_form_e2e.py` **5/5**; **suite QA 22/22 LULUS**, sidik jari QA **SAMA**. `test_t7_target_tulis.py`
-**dipensiunkan** (36 pernyataan dipetakan, `docs/qa/T7H-PEMETAAN-UJI.md`; **2 pemetaan terbuka =
-utang**, lihat STATUS 2af). **Langkah berikutnya: T8a [2b-2]** (pengingat pergantian bulan + tautan),
-lalu T8b — lihat bagian 4.
+**Terakhir diperbarui**: 3 Desember 2026, **T8a [2b-2] SELESAI di QA**: tanggal Hijriah hari ini di
+header (semua role, samping Keluar; desktop `23 Jumadal Akhir 1448 H` + label `Umm al-Qura`, HP
+`23 Jum. Akhir 1448 H`) dan pengingat pergantian bulan di kepala kotak "Data belum lengkap" (pemicu D:
+tanggal lewat **atau** HE bulan sesudah terisi **atau** HE bulan berjalan kosong; banding **bulan** saja;
+pengampu tanpa tautan, ajakan hubungi Mudir/Admin/Masul domain; tidak menambah "N hal"). Satu fungsi
+`src/lib/hijri.ts` untuk header + pengingat, zona `Asia/Jakarta`, Intl hilang = tanpa teks. **Tanpa
+migrasi.** Uji baru `test_t8a_pengingat.py` **44/44**; **suite QA 23/23 LULUS**, sidik jari QA **SAMA**
+(16.505/20). **Berikutnya: deploy produksi + smoke baca saja, lalu T8b** — lihat bagian 4.
+Sebelumnya: **T7h SELESAI (QA + PRODUKSI, izin Mudir)**: simpan gabungan saat target bulan depan sudah
+disetujui (capaian tetap tersimpan, target disetujui tetap berlaku, perubahan menjadi **usulan baru**).
+Migrasi `000047` diterapkan ke QA lalu **PRODUKSI**; md5 definisi fungsi QA = produksi; smoke produksi
+**42/42**; sidik jari produksi **SAMA**; Vercel `c138741` aktif. Uji `test_t7h_target_usulan.py` 10/10;
+E2E 1b `test_t7c3_form_e2e.py` 5/5; `test_t7_target_tulis.py` **dipensiunkan** (2 pemetaan terbuka,
+STATUS 2af).
 Sebelumnya: **T8a [2a-5] SELESAI** (commit `a995704`, `c9bb5c1`, `9d405e7`, `f32a194` + push): diagnosis
 kegagalan `test_t7c3_e2e` = **residu 5 target uji Wasilah** (bukan 000045/000046/selektor bulan);
 pemilihan bulan di 5 berkas uji diperketat ke **label penuh ber-anchor**; `000045` lalu `000046`
@@ -91,7 +92,29 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
 
 ---
 
-## 2. Tahap yang sedang dikerjakan: T7h SELESAI (QA + produksi); berikutnya T8a [2b-2]
+## 2. Tahap yang sedang dikerjakan: T8a [2b-2] SELESAI di QA; berikutnya deploy produksi + T8b
+
+### T8a [2b-2] SELESAI di QA (3 Desember 2026): tanggal Hijriah header + pengingat pergantian bulan
+
+- **Tanggal Hijriah header:** semua role, hanya teks di samping **Keluar**. Desktop `23 Jumadal Akhir
+  1448 H` + label kecil `Umm al-Qura`; HP 360 px `23 Jum. Akhir 1448 H` tanpa label. Tombol Keluar
+  `min-h-11` (44 px), tanpa geser samping.
+- **Satu fungsi hitung:** berkas baru `src/lib/hijri.ts` (`hitungTanggalHijriah`, `jamSekarangUji`,
+  `teksTanggalHijriah`, `bulanGlobalDariApp`, `bulanHijriahSudahLewat`) dipakai **header dan pengingat**.
+  Zona selalu `Asia/Jakarta`; nama bulan dari nomor global 1–12 (ejaan aplikasi); Intl
+  `islamic-umalqura` tidak tersedia → `null` (tanpa teks/galat).
+- **Pengingat** di kepala kotak saja (`data-pengingat="kalender"`), tidak bisa ditutup. Aktif bila
+  tanggal sudah melewati bulan penanda **atau** HE bulan sesudah penanda terisi **atau** HE bulan
+  penanda kosong. Teks tanpa tanggal pasti; pengampu melihat ajakan menghubungi (bukan tautan); lencana
+  amber "Data belum lengkap" tanpa angka N; pengampu tidak melihat "Lengkap" saat HE bulan berjalan
+  kosong. Daftar HE: bulan berjalan dulu, lalu `+N bulan sebelumnya`.
+- **Tanpa migrasi.** `typecheck`/`build` hijau; uji baru `test_t8a_pengingat.py` **44/44** (jam palsu:
+  tertinggal 2 bulan, sama, lebih baru, HE sesudah terisi, HE berjalan kosong, Intl hilang, zona New
+  York; 7 role; 1280/360 px). **Suite QA 23/23 LULUS**, sidik jari QA **SAMA**. `test_t7e_ui.py` diberi
+  jam palsu bulan penanda agar pemeriksaan "Lengkap" lama tetap sah.
+- **Catatan:** tanggal Umm al-Qura bisa berbeda ±1 hari dari kalender madrasah/Kemenag; **bukan dasar
+  data apa pun** selain pengingat (tertulis di SPEC 5f-1). Penanda `app_settings` tidak diubah; proses
+  awalnya = INSERT migrasi `000042` (bukan tindakan pengguna), `change_log app_settings` produksi 0 baris.
 
 ### T7h SELESAI di QA (2 Desember 2026): simpan gabungan + target sudah disetujui
 
@@ -296,8 +319,10 @@ Catatan dua penomoran: **A-G** = setup (bukan tahap kerja). **T0-T10** = tahap k
     **49/49**, suite QA **21/21 LULUS + 1 DITUNDA**, sidik jari QA **SAMA**, sidik jari produksi **SAMA**,
     8 tangkapan layar `docs/qa/t8a/`. Commit + push, Vercel deploy, lalu smoke produksi baca saja.
 0a5. **T7h SELESAI (2 Desember 2026): simpan gabungan saat target sudah disetujui, di QA dan produksi.**
-    Lihat bagian 2. **BERIKUTNYA: T8a [2b-2] — pengingat pergantian bulan + tautan.** Setelah itu **T8b**.
-    Jangan mulai di sesi ini (perintah Mudir).
+0a6. **T8a [2b-2] SELESAI di QA (3 Desember 2026): tanggal Hijriah header + pengingat pergantian bulan.**
+    Tanpa migrasi; `test_t8a_pengingat.py` **44/44**; suite QA **23/23 LULUS**; sidik jari QA **SAMA**.
+    **BERIKUTNYA: commit + push, deploy Vercel, smoke produksi baca saja + sidik jari produksi SAMA**
+    (tanpa migrasi). Setelah itu **T8b**. Jangan mulai T8b di sesi ini (perintah Mudir).
 0. **T7g SELESAI (LANGKAH 0-7): 1 Desember 2026.** LANGKAH 0b/1/2/4 = pelari uji QA + guard produksi +
    aturan AGENTS.md + `docs/DEPLOY.md` (rincian STATUS bagian 2ab). LANGKAH 5 = **suite penuh di QA: 16/21
    LULUS**, sidik jari QA SAMA, sidik jari PRODUKSI SAMA; 4 kegagalan diperbaiki (kebersihan data + hak GRANT

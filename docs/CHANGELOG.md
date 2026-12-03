@@ -5,6 +5,26 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 3 Desember 2026 - T8a [2b-2]: tanggal Hijriah di header + pengingat pergantian bulan
+
+- **Tanggal Hijriah hari ini** tampil di header (samping **Keluar**) untuk **semua role**, hanya teks:
+  desktop `23 Jumadal Akhir 1448 H` + label kecil `Umm al-Qura`; HP 360 px `23 Jum. Akhir 1448 H`
+  tanpa label. Tombol Keluar kini `min-h-11` (≥44 px) dan header tidak menggeser samping.
+- **Satu fungsi hitung** `src/lib/hijri.ts` dipakai header **dan** pengingat; zona waktu selalu
+  `Asia/Jakarta`; nama bulan memakai ejaan aplikasi dari nomor bulan global 1–12. Bila Intl
+  `islamic-umalqura` tidak tersedia, tanggal tidak tampil, tanpa galat/layout rusak.
+- **Pengingat pergantian bulan** di kepala kotak “Data belum lengkap” saja (bukan banner, tidak bisa
+  ditutup): aktif bila tanggal sudah melewati bulan penanda **atau** HE bulan sesudahnya sudah diisi
+  **atau** HE bulan penanda kosong. Hanya membandingkan **bulan**, teks tanpa tanggal pasti, dan
+  **tidak menambah angka “N hal”**. Pengampu tidak diberi tautan kalender (ajakan menghubungi
+  Mudir/Admin/Masul domain) dan **tidak melihat “Lengkap”** saat HE bulan berjalan kosong.
+- **Cakupan HE** yang belum diatur: bulan berjalan lebih dulu, lalu `+N bulan sebelumnya`.
+- **Tanpa migrasi.** Uji baru `scripts/qa/test_t8a_pengingat.py` **44/44** (jam palsu per skenario,
+  7 role, 1280/360 px, Intl hilang, zona perangkat New York); **suite QA 23/23 LULUS**, sidik jari QA
+  **SAMA**. `test_t7e_ui.py` diberi jam palsu bulan penanda agar pemeriksaan “Lengkap” lama tetap sah.
+- **Catatan SPEC:** tanggal bisa berbeda ±1 hari dari kalender madrasah/Kemenag dan tidak dipakai
+  sebagai dasar data apa pun selain pengingat.
+
 ## 2 Desember 2026 - T7h: simpan gabungan saat target bulan depan sudah disetujui
 
 - **Perilaku baru (keputusan Mudir)**: bila target bulan depan **sudah disetujui** dan pengampu memilih

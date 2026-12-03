@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth-context";
 import { ROLE_LABEL, navItemsFor } from "../lib/roles";
+import { hitungTanggalHijriah, jamSekarangUji, teksTanggalHijriah } from "../lib/hijri";
 import NavLinks, { Ikon } from "./NavLinks";
 
 const KUNCI_MENU = "kusafa:menu-ringkas";
@@ -21,6 +22,9 @@ export default function AppLayout() {
     }
   });
   const navigate = useNavigate();
+  // Tanggal Hijriah hari ini (Umm al-Qura, Asia/Jakarta) untuk SEMUA role.
+  // Bila Intl tidak tersedia, hasilnya null dan header tidak menampilkan apa pun.
+  const tanggalHijriah = useMemo(() => hitungTanggalHijriah(jamSekarangUji()), []);
 
   useEffect(() => {
     try {
@@ -70,12 +74,26 @@ export default function AppLayout() {
               {profile.full_name} · {ROLE_LABEL[profile.role]}
             </p>
           </div>
-          <button
-            onClick={() => void keluar()}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-          >
-            Keluar
-          </button>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            {tanggalHijriah && (
+              <div
+                className="shrink-0 text-right leading-tight"
+                aria-label={`Tanggal Hijriah hari ini: ${teksTanggalHijriah(tanggalHijriah)} (Umm al-Qura)`}
+              >
+                <span className="block whitespace-nowrap text-xs font-medium text-gray-700 sm:text-sm">
+                  <span className="sm:hidden">{teksTanggalHijriah(tanggalHijriah, true)}</span>
+                  <span className="hidden sm:inline">{teksTanggalHijriah(tanggalHijriah)}</span>
+                </span>
+                <span className="hidden text-[10px] text-gray-500 sm:block">Umm al-Qura</span>
+              </div>
+            )}
+            <button
+              onClick={() => void keluar()}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+            >
+              Keluar
+            </button>
+          </div>
         </div>
       </header>
 
