@@ -1,6 +1,8 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 3 Desember 2026 (malam), **BUTIR 2 LANGKAH 0 & 3 SELESAI (belum diterapkan)**:
+**Terakhir diperbarui**: 4 Desember 2026 (pagi), **T8a BUTIR 2 LANGKAH 3 SELESAI, pembersihan residu DITERAPKAN ke PRODUKSI**: dijalankan sekali `2026-12-03_t8a_bersihkan_residu_produksi.py --ya-saya-yakin-prod --terapkan` pada **4 Des 2026 05.48 WIB**, COMMIT tanpa galat. Produksi kini **19 tabel data = 16.505 baris** (identik baseline `db_fingerprint_t7h_prod_sebelum.json`); `change_log` **4.063 / maks_id 6008** = 3.999 lama utuh + 64 audit baru (`skrip:postgres`); **"20 tabel dengan change_log" = 20.568** (sebelum: 16.530 dan 20.529). 35 residu dihapus, 10 seed HLQ-PA-3 bulan 6 kembali, 21 progress + 7 attendance + app_settings dikembalikan; `bulan_berjalan_month_id` tetap bulan 7 (`bd12b879`). Halaqah "Level Dasar A" masih ada dan masih punya data (tidak dihapus). Smoke baca saja **42/42 PASS**; sidik jari sesudah smoke **SAMA**. **Skrip kebalikan tersedia tetapi TIDAK dijalankan.** Rincian: STATUS **2am**. **Pertanyaan terbuka berikutnya:** uji UI di QA sebagai uji pertama bahwa QA benar-benar terpisah dari produksi.
+
+**Sebelumnya**: 3 Desember 2026 (malam), **BUTIR 2 LANGKAH 0 & 3 SELESAI (belum diterapkan)**:
 hitungan `guard_target` dikoreksi (**45 skrip**: 32 menulis, 12 baca, 1 bersyarat) dan skrip pembersihan
 residu uji 3 Des dari produksi disusun + **pratinjau LULUS** (pembersihan → **16.505/19 tabel data COCOK
 baseline**; ROLLBACK → produksi tetap **16.530/20**, `change_log` 3.999/5595). Produksi **MASIH 16.530**;

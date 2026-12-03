@@ -2199,3 +2199,55 @@ Tidak ada penulisan ke produksi pada sesi ini.
 **Status akhir:** pengaman terpasang; `dist-qa/` benar. **Pembersihan produksi (Butir 2) BELUM
 diterapkan** — menunggu izin Mudir (ZIP ekspor sudah disalin ke tempat aman). 19 berkas pekerjaan 1
 dan `test_t9_dialog_aman.py` tidak disentuh / tidak ikut commit.
+
+## 2am. T8a - pembersihan residu DITERAPKAN ke produksi (4 Desember 2026)
+
+**Izin Mudir:** diberikan. Diterapkan SATU kali:
+`python scripts/db/fixes/2026-12-03_t8a_bersihkan_residu_produksi.py --ya-saya-yakin-prod --terapkan`
+pada **4 Desember 2026 05.48:50 WIB** (UTC 3 Des 22:48:50). Skrip berjalan dalam SATU transaksi dan
+membatalkan diri bila jumlah baris tidak cocok. **Tidak ada galat; COMMIT.**
+
+**Syarat sebelum penerapan (semua terpenuhi):**
+- Sidik jari produksi sekarang **16.530 baris / 20 tabel**, `change_log` **3.999 / maks_id 5595** (tepat).
+- Skrip pembersihan tidak berubah sejak pratinjau (`git status/diff` kosong; tanpa diff `ebd2246..HEAD`).
+  Skrip kebalikan tertib di commit `ebd2246` + `8481910`, berkas bersih di git.
+- ZIP backup `backup-produksi/backup-produksi-2026-12-03.zip` **443.692 byte**, sha256 `ef7df067…4b1c`
+  (COCOK); salinan aman di OneDrive, folder `backup-produksi/` lokal tidak dihapus.
+- Pratinjau ulang (ROLLBACK) satu kali: **16.505**, kelompok 21 progress / 5 targets / 7 attendance /
+  2 month_domain_settings dihapus, 10 seed dipulihkan, 21 progress + 7 attendance + app_settings
+  dikembalikan. Sama dengan pratinjau sebelumnya; produksi tetap 16.530 (SAMA).
+
+**Hasil:** produksi kini **19 tabel data = 16.505 baris**, `change_log` **4.063 / maks_id 6008**
+(3.999 lama utuh + **64 baris audit baru**, semua `sumber='skrip:postgres'`, id 5945..6008).
+Konvensi hitungan: **"19 tabel data tanpa change_log" = 16.505**; **"20 tabel dengan change_log" =
+16.505 + 4.063 = 20.568** (sebelum pembersihan: 16.530 dan 20.529). Sidik jari 19 tabel data sesudah
+pembersihan **identik** dengan baseline `docs/qa/db_fingerprint_t7h_prod_sebelum.json` (baris +
+checksum sama), jadi baseline produksi terbaru tetap berkas itu.
+
+**Verifikasi (3B/3C, baca saja, dibanding dengan ekspor ZIP):**
+- 35 baris residu sudah tidak ada: 21 progress_entries, 5 targets, 7 attendance, 2 month_domain_settings
+  (sesuai daftar ID/kunci di skrip).
+- 10 seed `HLQ-PA-3` bulan 6 (Rabiul Awwal) kembali dengan nilai persis (diperiksa per kolom terhadap
+  nilai asli di DATA skrip, yang bersumber dari change_log; ekspor ZIP diambil saat residu sehingga
+  10 baris itu memang tidak ada di ekspor).
+- 21 progress_entries dan 7 attendance dikembalikan ke nilai asli.
+- `app_settings`: updated_at/updated_by dipulihkan, `bulan_berjalan_month_id` **tetap** `bd12b879`
+  (bulan 7).
+- Selisih ekspor ZIP vs produksi sekarang = **persis daftar perubahan skrip**, tidak ada selisih lain
+  (baris yang sama persis antara ekspor dan produksi: progress 2.005, targets 363, attendance 2.097,
+  month_domain_settings 21).
+- Halaqah **"Level Dasar A"** (wasilah) **masih ada** (aktif) dan masih punya data: 10 anggota,
+  3 pengampu, 3 halaqah_subjects, 3 targets, 0 progress_entries, 185 kehadiran. Tidak dihapus.
+
+**change_log (3D):** baris lama id 1..5595 utuh (jumlah 3.999, checksum sama). Baris baru 64
+(id 5945..6008, sumber `skrip:postgres`). Lonjakan maks_id 5595 ke 6008 karena nomor seri yang terpakai
+saat pratinjau (ROLLBACK) ikut terkonsumsi.
+
+**Smoke baca saja produksi (3E, DATA_UJI=0):** **42/42 PASS** (mudir, admin, masul_alquran,
+masul_wasilah, masul_ghayah, musyrif, mudarris). Sidik jari sesudah smoke **SAMA** 16.505/20.
+
+**Skrip kebalikan:** tersedia (`2026-12-03_t8a_kembalikan_residu_produksi.py`) tetapi **TIDAK dijalankan**.
+
+**Status akhir:** pembersihan **DITERAPKAN**. Produksi **16.505 / 19 tabel data** (20.568 dengan
+change_log). Pertanyaan terbuka berikutnya: uji UI di QA sebagai uji pertama bahwa QA benar-benar
+terpisah dari produksi.
