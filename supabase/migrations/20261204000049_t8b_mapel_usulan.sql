@@ -314,8 +314,22 @@ begin
   if new.domain in ('wasilah', 'ghayah')
      and new.halaqah_id is not null and new.subject_id is not null
      and not public.target_cek_mapel_aktif(new.halaqah_id, new.subject_id, new.effective_month_id) then
-    raise exception 'Mata pelajaran itu sudah dihentikan untuk halaqah ini pada bulan target; target baru tidak dapat dibuat.'
-      using errcode = 'check_violation';
+    -- Mapel TIDAK aktif untuk bulan target. Bedakan pesan:
+    --   * pernah ditetapkan hingga bulan target  -> sudah dihentikan (Q4).
+    --   * tidak pernah ditetapkan               -> pesan lama (test_t7c A9).
+    if exists (
+         select 1 from public.halaqah_subject_periods p
+         left join public.v_months_ordered fm on fm.id = p.effective_from_month_id
+         cross join (select ord from public.v_months_ordered
+                     where id = new.effective_month_id) t
+         where p.halaqah_id = new.halaqah_id and p.subject_id = new.subject_id
+           and (p.effective_from_month_id is null or fm.ord <= t.ord)) then
+      raise exception 'Mata pelajaran itu sudah dihentikan untuk halaqah ini pada bulan target; target baru tidak dapat dibuat.'
+        using errcode = 'check_violation';
+    else
+      raise exception 'Mata pelajaran itu tidak ditetapkan untuk halaqah ini.'
+        using errcode = 'check_violation';
+    end if;
   end if;
   return new;
 end $$;
