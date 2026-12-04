@@ -1,5 +1,21 @@
 # HANDOVER - serah terima KUSAFA
 
+**T8b [1/2] SESI A SELESAI di QA (4 Desember 2026, malam; produksi TIDAK disentuh).**
+- Migrasi **`000048`** (tabel `halaqah_subject_periods` + trigger urutan + RLS/GRANT; backfill **78 periode
+  terbuka**; `halaqah_mapel_aktif` kini sadar bulan, `p_bulan NULL` = berlaku sekarang; `halaqah_tanpa_mapel`
+  baca periode) diterapkan **hanya ke QA** (`schema_migrations` QA = **48**). `halaqah_subjects` **78 baris
+  utuh** (Q5 cermin); bukti **38 x 13 bulan + NULL = 532/532 sel IDENTIK** dengan baseline sebelum migrasi.
+- **Suite QA 26/26 LULUS**; sidik jari QA **SAMA 16.512 / 19** (19 tabel data identik sebelum/sesudah;
+  `change_log` hanya tumbuh). **Produksi SAMA 16.505 / 19, change_log 4.065 / maks 6.010** (baseline
+  2026-12-04). Guard A3 10/10; RLS/anon per role lulus; trigger urutan lulus.
+- Run suite pertama sempat `test_t7c3_e2e` langkah **8b** gagal sekali (flaky UI/timing); retry tunggal
+  LULUS dan run ulang suite penuh **26/26** (halaman `/target/wasilah` membaca `targets` langsung, tidak
+  menyentuh fungsi yang diubah sesi ini).
+- **Keputusan Mudir Q1-Q6 disetujui**; implementasi dibagi sesi A-E (§11A). **Berikutnya: sesi B**
+  (migrasi `000049` — usulan/penetapan mapel + validasi target + sinkron cermin satu transaksi + helper
+  target terblokir) setelah izin Mudir membuka sesi baru. **Produksi belum disentuh** (menunggu seluruh
+  sesi A-D hijau + izin Mudir).
+
 **Verifikasi kecil + baseline baru (4 Desember 2026, sore; BACA SAJA, produksi tidak diubah).**
 - `change_log` **6009** (10:27:49 WIB) = `app_settings` bulan 7 `bd12b879` → bulan 6 Rabiul Awwal
   `9f8ecb75`, aktor **Mudir**, sumber `aplikasi`; **6010** (10:27:56 WIB) = `9f8ecb75` → `bd12b879`.

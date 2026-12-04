@@ -1,10 +1,14 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **4 Desember 2026 (sore) — verifikasi kecil + baseline baru**
-— baseline produksi terbaru `docs/qa/db_fingerprint_prod_2026-12-04.json`: **16.505 baris / 19 tabel
-data**, `change_log` **4.065 / maks_id 6.010**; tindakan sah Mudir 4 Des 10:27 WIB tercatat `change_log`
-**6009-6010** (bulan 7 → 6 → 7), `app_settings` kini bulan 7 `bd12b879`, `updated_by` Mudir. Produksi
-**tidak diubah** (baca saja; rincian bagian atas). Sebelumnya, **T9 SELESAI: semua dialog aman dari
+**Sumber kebenaran status.** Diperbarui: **4 Desember 2026 (malam) — T8b [1/2] SESI A SELESAI di QA
+(produksi TIDAK disentuh)**. Migrasi `000048` (tabel `halaqah_subject_periods` + backfill 78 periode
+terbuka + `halaqah_mapel_aktif` sadar bulan + `halaqah_tanpa_mapel` baca periode) **hanya diterapkan ke
+QA**. Bukti: `halaqah_mapel_aktif` **38 halaqah x 13 bulan + NULL = 532/532 sel IDENTIK** dengan baseline
+sebelum migrasi; `halaqah_subjects` **78 baris utuh** (checksum tidak berubah); cermin == fungsi periode
+**bulan berjalan** (0 selisih, semua halaqah). **Suite QA 26/26 LULUS**; sidik jari QA **SAMA 16.512 / 19**
+(sebelum vs sesudah, 19 tabel data identik; `change_log` hanya tumbuh); produksi **SAMA 16.505 / 19,
+change_log 4.065 / maks 6.010** (identik baseline 2026-12-04). Rincian bagian **2ao**.
+Sebelumnya: **T9 SELESAI: semua dialog aman dari
 bilah menu bawah di HP**. Satu komponen bersama `src/components/DialogDasar.tsx` (portal ke `<body>`, footer
 aksi tetap + safe-area, `z-50` di atas bilah bawah `z-30`) dipakai oleh **12 komponen dialog/halaman** — bug
 dialog "Ganti bulan berjalan" tertutup bilah menu di HP **DIPERBAIKI**. Uji baru `test_t9_dialog_aman.py`:
@@ -12,6 +16,25 @@ dialog "Ganti bulan berjalan" tertutup bilah menu di HP **DIPERBAIKI**. Uji baru
 **SAMA 16.505 / 19, change_log 4.063 / maks 6008** dan QA **SAMA 16.512 / 19** sebelum & sesudah seluruh
 rangkaian. Koreksi penting: `qa_test.py` kini membandingkan sidik jari **QA** (`--env qa`); sebelumnya tanpa
 `--env` ia membandingkan sidik jari **PRODUKSI** (bug pelari, bukan kebocoran data). Rincian bagian 2an.
+
+### 2ao. T8b [1/2] SESI A: periode mapel per halaqah (QA saja; produksi tidak disentuh), 4 Desember 2026
+
+| Butir | Hasil | Bukti |
+|---|---|---|
+| 1. Keputusan Mudir Q1-Q6 | **DISETUJUI** (Q1 mapel hanya Wasilah/Ghayah, Al Qur'an 3 bidang baku; Q2/Q3 batas bulan; Q4 target terblokir tanpa batal; Q5 cermin + uji; Q6 pengampu utama mengusulkan). Rencana diperbarui §11 + pembagian sesi §11A | `docs/qa/T8B-RENCANA-1-2.md`; commit `e4f68f6` |
+| 2. Migrasi `000048` + pemulihan | Ditulis + di-commit **sebelum** diterapkan (commit `16d0f83`); diterapkan **hanya QA** (`schema_migrations` QA kini **48**) | `supabase/migrations/20261204000048_t8b_mapel_periode.sql`; `scripts/db/fixes/2026-12-04_t8b_pulihkan_mapel_periode.sql`; `/tmp/t8b_apply_qa.log` |
+| 3. Bukti 38x13 (+NULL) | **532/532 sel IDENTIK** (hash per sel + gabungan); baseline diambil **sebelum** migrasi | `docs/qa/t8b_mapel_baseline_2026-12-04.json`; `test_t8b_mapel_aktif_identik.py` |
+| 4. `halaqah_subjects` utuh (Q5) | **78 baris**, checksum **tidak berubah** (`6e10599a...`); cermin == fungsi bulan berjalan **0 selisih** (semua 38 halaqah) | uji identik (LULUS) |
+| 5. Backfill periode | **78 baris terbuka**, unik per (halaqah, mapel), ulang backfill **idempoten** | uji identik (LULUS) |
+| 6. RLS/GRANT/anon + trigger | RLS aktif; authenticated SELECT, anon **ditolak** (tabel + fungsi); staf **tidak** bisa tulis langsung (RLS); trigger menolak `from > to`. **Guard A3 10/10 PASS** | `test_t8b_mapel_periode_roles.py` (24/24); `regression_execute.py` |
+| 7. Suite QA + sidik jari | **26/26 LULUS**; QA **SAMA 16.512 / 19** (banding baseline sebelum migrasi); produksi **SAMA 16.505 / 19** | `/tmp/t8b_qa_test2.log`; `db_fingerprint --env qa/prod --banding` |
+| 8. Catatan flaky | Run suite pertama: `test_t7c3_e2e` langkah **8b** gagal sekali (UI timing); **retry tunggal LULUS**; run ulang suite penuh **26/26**. `/target/wasilah` membaca `targets` langsung, tidak menyentuh fungsi yang diubah | `/tmp/test_t7c3_e2e.log`; `/tmp/t8b_t7c3e2e_retry2.log`; `/tmp/t8b_qa_test2.log` |
+| 9. Batas sidik jari | `db_fingerprint.py` memakai daftar tabel tetap; `halaqah_subject_periods` **belum** masuk daftar (produksi belum punya tabel). Integritas tabel baru dibuktikan uji khusus (78 baris/checksum). **Saran:** masukkan ke daftar saat migrasi diterapkan ke produksi | `scripts/qa/db_fingerprint.py` |
+
+Catatan: **produksi tidak disentuh** (hanya baca; fingerprint SAMA). Sesi A **tidak** menerapkan ke produksi.
+Migrasi `000049`-`000051` belum ditulis (sesi B-D).
+
+
 
 ### Verifikasi kecil + baseline baru (4 Desember 2026, sore) — BACA SAJA, produksi tidak diubah
 

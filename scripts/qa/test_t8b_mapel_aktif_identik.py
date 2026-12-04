@@ -200,14 +200,14 @@ def banding(berkas: pathlib.Path) -> int:
         sesudah = ct.execute("select count(*) from public.halaqah_subject_periods").fetchone()[0]
         cek("backfill idempoten (ulang tidak menambah)", sebelum == 78 and sesudah == 78,
             f"{sebelum} -> {sesudah}")
-        # Trigger: from > to harus ditolak.
+        # Trigger: from > to harus ditolak (pilih from = bulan 7, to = bulan 3).
         hid, sid = ct.execute("select halaqah_id, subject_id from public.halaqah_subjects limit 1").fetchone()
-        m1, m2 = [r[0] for r in ct.execute(
-            "select id from public.v_months_ordered where month_no in (7,3) order by ord").fetchall()]
+        m_hi, m_lo = [r[0] for r in ct.execute(
+            "select id from public.v_months_ordered where month_no in (7,3) order by ord desc").fetchall()]
         try:
             ct.execute("insert into public.halaqah_subject_periods "
                        "(halaqah_id, subject_id, effective_from_month_id, effective_to_month_id) "
-                       "values (%s, %s, %s, %s)", (hid, sid, m1, m2))
+                       "values (%s, %s, %s, %s)", (hid, sid, m_hi, m_lo))
             cek("trigger urutan menolak from > to", False, "DITERIMA")
         except Exception as e:  # noqa: BLE001
             cek("trigger urutan menolak from > to", "tidak boleh setelah" in str(e).lower(),
@@ -230,7 +230,8 @@ def main() -> int:
         return simpan(a.simpan)
     if a.banding:
         return banding(a.banding)
-    ap.error("pakai --simpan <berkas> atau --banding [berkas]")
+    # Tanpa argumen (dipanggil pelari suite) = banding terhadap baseline.
+    return banding(BASELINE)
 
 
 if __name__ == "__main__":

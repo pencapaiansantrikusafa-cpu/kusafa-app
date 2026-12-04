@@ -5,6 +5,22 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 4 Desember 2026 - T8b [1/2] SESI A: periode mata pelajaran per halaqah (QA saja)
+
+- **Keputusan Mudir Q1-Q6 disetujui** (docs/qa/T8B-RENCANA-1-2.md §11) dan implementasi dibagi per
+  sesi A-E (§11A). Sesi A hanya migrasi `000048`; produksi **tidak disentuh**.
+- **Migrasi `000048`** (hanya QA): tabel baru `halaqah_subject_periods` (masa berlaku mapel per
+  halaqah), trigger urutan bulan, RLS baca staf + tulis hanya lewat RPC (sesi B), backfill **78
+  periode terbuka** dari `halaqah_subjects`, `halaqah_mapel_aktif` kini **sadar bulan**
+  (`p_bulan NULL` = berlaku sekarang), dan `halaqah_tanpa_mapel` membaca periode.
+- **78 baris `halaqah_subjects` tidak diubah** (cermin "kondisi sekarang", Q5); bukti 38 halaqah x 13
+  bulan (+NULL) = **532/532 sel IDENTIK** sebelum/sesudah; cermin == hasil fungsi bulan berjalan
+  (0 selisih, semua halaqah).
+- **Uji baru:** `test_t8b_mapel_aktif_identik.py` (532 sel + cermin + backfill idempoten + trigger +
+  RLS/GRANT/anon) dan `test_t8b_mapel_periode_roles.py` (7 role staf + anon). Guard A3 10/10.
+- **Skrip pemulihan** `scripts/db/fixes/2026-12-04_t8b_pulihkan_mapel_periode.sql` (definisi lama
+  diekstrak dari `000033`), sudah di repo sebelum migrasi diterapkan.
+
 ## 4 Desember 2026 - T9 (pekerjaan 1): semua dialog aman dari bilah menu bawah HP
 
 - **Bug diperbaiki:** dialog **"Ganti bulan berjalan"** di HP tertutup bilah menu bawah sehingga tombol
