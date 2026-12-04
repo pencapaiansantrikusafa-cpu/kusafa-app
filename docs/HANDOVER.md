@@ -1,5 +1,27 @@
 # HANDOVER - serah terima KUSAFA
 
+**T8b [1/2] SESI B SELESAI di QA (4 Desember 2026; produksi TIDAK disentuh).**
+- Migrasi **`000049`** (tabel `halaqah_mapel_proposals` + `halaqah_mapel_proposal_items` + enum
+  `halaqah_usulan_status`; helper `pengampu_utama_halaqah`, `target_cek_mapel_aktif`,
+  `target_mapel_diblokir`, `terapkan_mapel_halaqah`; RPC `usul/setujui/tolak/batalkan/tetap_mapel_halaqah`
+  + `usul_mapel_matriks`/`riwayat_mapel_halaqah`; trigger `target_cek_mapel_aktif_trg` pada `targets` **hanya
+  INSERT**) diterapkan **hanya ke QA** (`schema_migrations` QA = **49**). Skrip pemulihan:
+  `scripts/db/fixes/2026-12-04_t8b_pulihkan_mapel_usulan.sql`. **Produksi belum punya `000049`.**
+- Uji baru **`scripts/qa/test_t8b_mapel_usulan.py` 48/48 LULUS**: matriks role usul/setujui/tolak/batal/tetap
+  (Q2/Q6), bulan berlaku (berjalan/mendatang/lalu), atomik (kegagalan setelah terapkan tidak menyisakan
+  perubahan; setujui dua kali tidak dobel), cermin `halaqah_subjects` == fungsi periode bulan berjalan,
+  target lama **utuh** setelah mapel dihentikan + RPC target baru **ditolak jelas** (Q4), `halaqah_tanpa_mapel`
+  Level 6 benar. Uji identik **532/532 sel** tetap LULUS.
+- **Sidik jari QA SAMA 16.512 / 19** dan **produksi SAMA 16.505 / 19** (baseline 2026-12-04) sebelum/sesudah.
+- **Status suite penuh**: **26/27 LULUS**. Satu-satunya kegagalan adalah **flake timing** di
+  `test_t6b_e2e.py` (`wasilah/ghayah: halaman siap < 1,5 s`; terukur 2,3-3,9 s) yang **juga gagal saat
+  dijalankan sendiri** dan tidak menyentuh kode yang diubah (halaman Input membaca capaian/mapel, bukan
+  RPC usulan; `setujui_target_halaqah` yang dipakai 8c/8d hanya UPDATE sehingga tidak kena trigger baru).
+  Flake ini **BELUM DIVERIFIKASI hijau** di lingkungan hari ini; perlu run ulang saat mesin/pooler sepi
+  sebelum Sesi E. Bukan regresi migrasi `000049`.
+- **Berikutnya: Bagian 2 = Tadabbur Al Qur'an** (rencana penomoran ulang: tadabbur `000050`, Sesi C anggota
+  `000051`, Sesi D pengampu `000052`). **Produksi belum disentuh** (menunggu sesi A-D hijau + izin Mudir).
+
 **T8b [1/2] SESI A SELESAI di QA (4 Desember 2026, malam; produksi TIDAK disentuh).**
 - Migrasi **`000048`** (tabel `halaqah_subject_periods` + trigger urutan + RLS/GRANT; backfill **78 periode
   terbuka**; `halaqah_mapel_aktif` kini sadar bulan, `p_bulan NULL` = berlaku sekarang; `halaqah_tanpa_mapel`

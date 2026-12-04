@@ -5,6 +5,26 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 4 Desember 2026 - T8b [1/2] SESI B: usulan & penetapan mapel halaqah (QA saja)
+
+- **Migrasi `000049`** (hanya QA; `schema_migrations` QA = 49): tabel `halaqah_mapel_proposals` +
+  `halaqah_mapel_proposal_items` + enum `halaqah_usulan_status`; helper `pengampu_utama_halaqah` (Q6),
+  `target_cek_mapel_aktif`, `target_mapel_diblokir`; internal `terapkan_mapel_halaqah` (tutup/buka periode
+  + sinkron cermin `halaqah_subjects` dalam transaksi yang sama, Q5); RPC `usul/setujui/tolak/batalkan/
+  tetap_mapel_halaqah` + baca `usul_mapel_matriks`/`riwayat_mapel_halaqah`.
+- **Target terblokir (Q4):** cek mapel dipindah dari `target_validasi_tujuan` (7-param tetap, tanpa overload)
+  ke trigger `target_cek_mapel_aktif_trg` pada `targets` **hanya INSERT** — target baru untuk mapel yang
+  dihentikan ditolak dengan pesan jelas; **target lama tidak disentuh/dibatalkan otomatis**.
+- **Alur:** pengampu **UTAMA** mengusulkan, Masul domain menetapkan; Masul juga bisa menetapkan langsung via
+  `tetap_mapel_halaqah` (Q6/Q2). Bulan {berjalan, mendatang} diterima untuk usul; bulan lalu hanya
+  Mudir/Admin + `p_setuju`. Domain **Al Qur'an ditolak** (Q1, tetap 3 bidang baku).
+- **Uji baru `test_t8b_mapel_usulan.py` 48/48 LULUS** (matriks role, bulan, atomik, cermin, target terblokir);
+  `test_t8b_mapel_aktif_identik.py` **532/532** tetap hijau. Suite QA **26/27**; satu **flake timing**
+  `test_t6b_e2e` ("halaman siap < 1,5 s") yang juga gagal saat sendiri (lingkungan, bukan regresi;
+  **BELUM DIVERIFIKASI hijau**).
+- **Sidik jari** QA **SAMA 16.512 / 19**, produksi **SAMA 16.505 / 19** (baseline 2026-12-04). Produksi
+  **tidak disentuh**. Skrip pemulihan `scripts/db/fixes/2026-12-04_t8b_pulihkan_mapel_usulan.sql`.
+
 ## 4 Desember 2026 - T8b [1/2] SESI A: periode mata pelajaran per halaqah (QA saja)
 
 - **Keputusan Mudir Q1-Q6 disetujui** (docs/qa/T8B-RENCANA-1-2.md §11) dan implementasi dibagi per

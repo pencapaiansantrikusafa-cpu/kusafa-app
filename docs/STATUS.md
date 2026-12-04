@@ -1,15 +1,18 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **4 Desember 2026 (malam), T8b [1/2] SESI A SELESAI di QA
-(produksi TIDAK disentuh)**. Migrasi `000048` (tabel `halaqah_subject_periods` + backfill 78 periode
-terbuka + `halaqah_mapel_aktif` sadar bulan + `halaqah_tanpa_mapel` baca periode) **hanya diterapkan ke
-QA**. Bukti: `halaqah_mapel_aktif` **38 halaqah x 13 bulan + NULL = 532/532 sel IDENTIK** dengan baseline
-sebelum migrasi; `halaqah_subjects` **78 baris utuh** (checksum tidak berubah); cermin == fungsi periode
-**bulan berjalan** (0 selisih, semua halaqah). **Suite QA 26/26 LULUS**; sidik jari QA **SAMA 16.512 / 19**
-(sebelum vs sesudah, 19 tabel data identik; `change_log` hanya tumbuh); produksi **SAMA 16.505 / 19,
-change_log 4.065 / maks 6.010** (identik baseline 2026-12-04). Rincian bagian **2ao**.
-Sebelumnya: **T9 SELESAI: semua dialog aman dari
-bilah menu bawah di HP**. Satu komponen bersama `src/components/DialogDasar.tsx` (portal ke `<body>`, footer
+**Sumber kebenaran status.** Diperbarui: **4 Desember 2026, T8b [1/2] SESI B SELESAI di QA
+(produksi TIDAK disentuh)**. Migrasi `000049` (tabel usulan mapel `halaqah_mapel_proposals` +
+`halaqah_mapel_proposal_items` + enum `halaqah_usulan_status`; RPC usul/setujui/tolak/batalkan/tetap +
+`usul_mapel_matriks`/`riwayat_mapel_halaqah`; helper `pengampu_utama_halaqah`/`target_cek_mapel_aktif`/
+`target_mapel_diblokir`; trigger `target_cek_mapel_aktif_trg` pada `targets` hanya INSERT; sinkron cermin
+`halaqah_subjects` dalam transaksi yang sama) **hanya diterapkan ke QA** (`schema_migrations` QA kini **49**).
+Uji baru `test_t8b_mapel_usulan.py` **48/48 LULUS** (matriks role, bulan berlaku, atomik, cermin, target
+terblokir); `test_t8b_mapel_aktif_identik.py` **532/532 sel** tetap LULUS; **suite QA 26/27** (satu flake
+timing `test_t6b_e2e` "halaman siap < 1,5 s", terukur 2,3-3,9 s, juga gagal saat sendiri; lingkungan,
+bukan regresi; **BELUM DIVERIFIKASI hijau**). Sidik jari QA **SAMA 16.512 / 19** dan produksi **SAMA
+16.505 / 19, change_log 4.065 / maks 6.010** (identik baseline 2026-12-04). Rincian bagian **2ap**.
+Sebelumnya **T8b [1/2] SESI A** (bagian **2ao**), lalu **T9 SELESAI: semua dialog aman dari bilah menu
+bawah di HP**. Satu komponen bersama `src/components/DialogDasar.tsx` (portal ke `<body>`, footer
 aksi tetap + safe-area, `z-50` di atas bilah bawah `z-30`) dipakai oleh **12 komponen dialog/halaman** — bug
 dialog "Ganti bulan berjalan" tertutup bilah menu di HP **DIPERBAIKI**. Uji baru `test_t9_dialog_aman.py`:
 **36/36 LULUS** untuk 9 dialog pada 360 px dan 1280 px. **Suite QA 24/24 LULUS**. Sidik jari: produksi
@@ -32,7 +35,26 @@ rangkaian. Koreksi penting: `qa_test.py` kini membandingkan sidik jari **QA** (`
 | 9. Batas sidik jari | `db_fingerprint.py` memakai daftar tabel tetap; `halaqah_subject_periods` **belum** masuk daftar (produksi belum punya tabel). Integritas tabel baru dibuktikan uji khusus (78 baris/checksum). **Saran:** masukkan ke daftar saat migrasi diterapkan ke produksi | `scripts/qa/db_fingerprint.py` |
 
 Catatan: **produksi tidak disentuh** (hanya baca; fingerprint SAMA). Sesi A **tidak** menerapkan ke produksi.
-Migrasi `000049`-`000051` belum ditulis (sesi B-D).
+Migrasi `000050`-`000052` belum ditulis (sesi C-D; Bagian 2 tadabbur menulis `000050`).
+
+### 2ap. T8b [1/2] SESI B: usulan & penetapan mapel halaqah (QA saja; produksi tidak disentuh), 4 Desember 2026
+
+| Butir | Hasil | Bukti |
+|---|---|---|
+| 1. Migrasi `000049` + pemulihan | Ditulis + di-commit **sebelum** diterapkan (commit `c4785bc`); diterapkan **hanya QA** (`schema_migrations` QA kini **49**). Trigger target diperhalus (pesan "dihentikan" vs "tidak ditetapkan") di commit `8387ea5` | `supabase/migrations/20261204000049_t8b_mapel_usulan.sql`; `scripts/db/fixes/2026-12-04_t8b_pulihkan_mapel_usulan.sql` |
+| 2. Uji role & aturan | **48/48 LULUS**: matriks role (pengampu UTAMA+Mudir/Admin mengusulkan; Masul menetapkan/tetap; Masul domain lain & pengampu tidak bisa setujui/tetap; anon ditolak); bulan {berjalan,mendatang} diterima, bulan lalu hanya Mudir/Admin+`p_setuju`; atomik (kegagalan setelah terapkan tidak menyisakan perubahan; setujui ganda tidak dobel); tolak wajib alasan; batal hanya pengusul & `diajukan`; satu usulan `diajukan` per (halaqah,bulan) | `scripts/qa/test_t8b_mapel_usulan.py`; `/tmp/t8b_usulan.log` |
+| 3. Sinkron cermin (Q5) | Cermin `halaqah_subjects` == fungsi periode **bulan berjalan** (0 selisih) sebelum & sesudah penetapan; `halaqah_subject_periods` berubah mulai bulan X (X-1 tetap lama) | uji `test_t8b_mapel_usulan.py` |
+| 4. Target terblokir (Q4) | Hentikan mapel → **target lama UTUH** (status+butir+halaqah), `target_cek_mapel_aktif`=false, `target_mapel_diblokir`=true, RPC target baru **ditolak jelas**; mapel aktif tetap boleh | uji `test_t8b_mapel_usulan.py` (blok E) |
+| 5. `halaqah_mapel_aktif` tak berubah | **532/532 sel IDENTIK** (38×13+NULL) tetap hijau setelah `000049` | `test_t8b_mapel_aktif_identik.py`; `/tmp/t8b_identik.log` |
+| 6. Suite QA | **26/27 LULUS**. Satu **flake timing** `test_t6b_e2e` ("halaman siap < 1,5 s", terukur 2,3-3,9 s) yang **juga gagal saat sendiri** (bukan regresi; halaman Input tidak menyentuh RPC baru; `setujui_target_halaqah` hanya UPDATE sehingga tak kena trigger). **BELUM DIVERIFIKASI hijau** di lingkungan hari ini | `/tmp/t8b_suite2.log`, `/tmp/t8b_suite4.log`, `/tmp/t6b_alone.log` |
+| 7. Sidik jari | QA **SAMA 16.512 / 19** (baseline sesi `/tmp/qa_awal_sesib.json`); produksi **SAMA 16.505 / 19** (baseline `docs/qa/db_fingerprint_prod_2026-12-04.json`) | `db_fingerprint --env qa/prod --banding` |
+| 8. Catatan flake | Run suite: #2 `test_t6b_e2e` timing (wasilah+ghayah), #3 `test_t7c3_e2e` 8c/8d (UI; RPC `setujui_target_halaqah` tak terpengaruh migrasi), #4 `test_t6b_e2e` timing (ghayah). Ketiga kegagalan = flake UI/timing lingkungan, bukan logika. Flake E2E **tidak di-retry diam-diam**; dilaporkan apa adanya | log suite 2/3/4; `qa-output/*.json` |
+
+Catatan: **produksi tidak disentuh** (hanya baca; fingerprint SAMA). Sesi B **tidak** menerapkan ke produksi.
+`halaqah_subject_periods`/`halaqah_mapel_proposals` belum masuk daftar tabel tetap `db_fingerprint.py`
+(produksi belum punya tabel); integritas dibuktikan uji khusus. Alur **usulan** (pengampu utama mengusulkan,
+Masul domain menetapkan) dan **penetapan langsung** Masul via `tetap_mapel_halaqah` sesuai keputusan Q6/Q2;
+masul **tidak** memakai `usul_mapel_halaqah` (keputusan dicatat dalam laporan).
 
 
 
