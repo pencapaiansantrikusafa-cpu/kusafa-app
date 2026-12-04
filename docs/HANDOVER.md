@@ -1,14 +1,20 @@
 # HANDOVER - serah terima KUSAFA
 
-**Terakhir diperbarui**: 4 Desember 2026 (siang), **UJI ISOLASI QA LULUS** — klaim "QA terpisah dari
-produksi" kini dibuktikan lewat UI, bukan hanya pemindaian bundel. Ringkas: produksi **16.505 baris / 19
-tabel data**, `change_log` **4.063 / maks_id 6008**, **tidak berubah** sebelum/sesudah; QA **16.512 / 19**,
-`change_log` 4.244→4.260 (16 baris audit baru; tabel data SAMA). `npm run qa:build` + `scan_bundle.py
-dist-qa qa` **LULUS** (hanya ref QA). Kenari baca-saja `scripts/qa/canary_isolasi_host.py` (LULUS) dan uji
-tulis `test_t8a_ui.py` (**36/36**) menunjukkan **semua** permintaan UI (baca & tulis) ke
-`lleltqtjnwvgqhptnmdh.supabase.co`, **nol** ke ref produksi. Bukti: `docs/qa/isolasi/isolasi-qa-2026-12-04.json`.
-19 berkas pekerjaan 1 & `test_t9_dialog_aman.py` **tidak dijalankan/diubah/di-commit**. **Berikutnya:**
-pekerjaan 1 (dialog HP) & T8b — belum disentuh sesi ini.
+**Terakhir diperbarui**: 4 Desember 2026 (sore), **PEKERJAAN 1 (T9 dialog) SELESAI** — bug dialog "Ganti
+bulan berjalan" tertutup bilah menu bawah di HP **DIPERBAIKI**. Penyebab: dialog dirender di dalam
+`<div class="isolate">` milik AppLayout, sehingga `z-50` dialog kalah dari bilah bawah `z-30` yang ada di
+konteks akar. Perbaikan: satu komponen bersama **`src/components/DialogDasar.tsx`** (portal ke `<body>`,
+footer aksi tetap + safe-area, `z-50`), dipakai **12 komponen dialog/halaman**. `fixed inset-0` &
+`role="dialog"` kini HANYA di DialogDasar (dikonfirmasi ulang dengan pencarian). Uji baru
+`test_t9_dialog_aman.py` **36/36 LULUS** (9 dialog pada 360 & 1280 px: elementFromPoint = tombol itu,
+tinggi >= 44 px, klik sungguhan menutup, konsol bersih). **Suite QA 24/24 LULUS**. Sidik jari: produksi
+**SAMA 16.505 / 19, change_log 4.063 / maks 6008** sebelum & sesudah seluruh rangkaian; QA **SAMA
+16.512 / 19**. **Koreksi pelari QA:** `qa_test.py` kini membandingkan sidik jari **QA** (`--env qa`);
+sebelumnya tanpa `--env` ia membandingkan sidik jari **PRODUKSI** (bug pelari, bukan kebocoran — uji tulis
+sudah dijaga `guard_target` + dist-qa sejak T8a). Selisih QA vs produksi = 7 baris `attendance` (bagian
+seed QA, bukan residu; tidak dibersihkan). 19 berkas pekerjaan 1 **semua ter-commit**. Deploy frontend
+push main; **tanpa migrasi**; produksi tidak berubah. **T8b TIDAK dikerjakan** di sesi ini (sesuai
+instruksi). **Berikutnya:** Mudir mencoba dialog di HP sungguhan sebelum sesi berikutnya (lihat bagian 3).
 
 **Sebelumnya (4 Desember 2026 pagi)** — **T8a BUTIR 2 LANGKAH 3 SELESAI, pembersihan residu DITERAPKAN ke PRODUKSI**: dijalankan sekali `2026-12-03_t8a_bersihkan_residu_produksi.py --ya-saya-yakin-prod --terapkan` pada **4 Des 2026 05.48 WIB**, COMMIT tanpa galat. Produksi kini **19 tabel data = 16.505 baris** (identik baseline `db_fingerprint_t7h_prod_sebelum.json`); `change_log` **4.063 / maks_id 6008** = 3.999 lama utuh + 64 audit baru (`skrip:postgres`); **"20 tabel dengan change_log" = 20.568** (sebelum: 16.530 dan 20.529). 35 residu dihapus, 10 seed HLQ-PA-3 bulan 6 kembali, 21 progress + 7 attendance + app_settings dikembalikan; `bulan_berjalan_month_id` tetap bulan 7 (`bd12b879`). Halaqah "Level Dasar A" masih ada dan masih punya data (tidak dihapus). Smoke baca saja **42/42 PASS**; sidik jari sesudah smoke **SAMA**. **Skrip kebalikan tersedia tetapi TIDAK dijalankan.** Rincian: STATUS **2am**. **Sudah terjawab (4 Des 2026 siang):** uji isolasi QA LULUS — UI hanya bicara ke ref QA, sidik jari produksi SAMA (lihat ringkasan di atas).
 
@@ -707,6 +713,15 @@ Berlaku di atas 3.2.
     (`qa:build`, `build:periksa`); `DEPLOY.md`. `dist-qa/` dibangun ulang → hanya ref QA; penolakan
     & HTTP 200 terbukti; sidik jari produksi sesudah 16.530/20, `change_log` 3.999/5595. Detail di
     STATUS **2al**. **Pembersihan produksi tetap BELUM diterapkan.**
+23. **Verifikasi dialog di perangkat HP fisik (T9, 4 Des 2026).** Bug "Ganti bulan berjalan" tertutup
+    bilah menu bawah **sudah diperbaiki** dan **teruji otomatis** (`test_t9_dialog_aman.py` 36/36, 9
+    dialog pada 360 & 1280 px: tombol aksi tidak tertutup, klik sungguhan menutup). Namun uji berjalan
+    di **Chrome headless viewport 360x780**, bukan perangkat fisik. Yang **belum bisa diuji otomatis**:
+    perangkat HP/tablet fisik (gesture, keyboard, browser HP asli), **iOS Safari** (perilaku
+    `100dvh`/safe-area bisa berbeda), dan **pembaca layar** (fokus/aria-modal). **Mudir diminta mencoba
+    dialog di HP sungguhan sebelum sesi berikutnya** — terutama dialog "Ganti bulan berjalan"
+    (`/pengaturan/kalender/alquran`) dan dialog panjang (Riwayat/FormTarget) yang bisa digulir dengan
+    tombol aksi tetap terlihat. Bila ada masalah, laporkan jenis HP + browser.
 
 ---
 

@@ -5,6 +5,37 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 4 Desember 2026 - T9 (pekerjaan 1): semua dialog aman dari bilah menu bawah HP
+
+- **Bug diperbaiki:** dialog **"Ganti bulan berjalan"** di HP tertutup bilah menu bawah sehingga tombol
+  **Batal / Ganti bulan berjalan** tidak bisa ditekan. Penyebab: dialog dirender di dalam
+  `<div class="isolate">` AppLayout, jadi `z-50` kalah dari bilah bawah `z-30` di konteks akar.
+- **Komponen bersama baru `src/components/DialogDasar.tsx`:** portal ke `<body>` (keluar dari konteks
+  `isolate`), footer aksi tetap terlihat (`data-dialog-aksi`, tidak ikut tergulir), safe-area
+  (`env(safe-area-inset-bottom)`), `z-50` di atas bilah bawah `z-30`, panel dropdown `z-60` tetap di atas
+  dialog, `role="dialog"` + `aria-modal` + `aria-labelledby`.
+- **12 komponen kini memakai DialogDasar** (dulu menyusun overlay `fixed inset-0` sendiri):
+  DialogAksiPaket, DialogAksiTarget, DialogGantiBulanBerjalan, DialogHapusCapaian, DialogHariEfektif,
+  DialogKunciBulan, DialogRiwayatSantri, DialogRiwayatTarget, FormTarget, FormTargetPaket,
+  KonfirmasiPutaran, dan dialog detail capaian di `TabelCapaian`. Pencarian ulang: `fixed inset-0` /
+  `role="dialog"` kini hanya di DialogDasar.
+- **Uji baru `scripts/qa/test_t9_dialog_aman.py` 36/36 LULUS** untuk 9 dialog pada 360 px dan 1280 px:
+  `document.elementFromPoint` di tengah tiap tombol footer = tombol itu sendiri (bukan bilah menu),
+  tinggi >= 44 px, klik sungguhan menutup, dialog lebih tinggi dari layar tetap punya aksi terlihat,
+  konsol bersih, dan pemeriksaan statis (tanpa dialog di luar DialogDasar). Tanpa menulis data.
+- **Suite QA 24/24 LULUS.** Sidik jari produksi **SAMA 16.505 / 19 tabel data, change_log 4.063 / maks
+  6008** (sebelum & sesudah seluruh rangkaian, 0 perubahan produksi); QA **SAMA 16.512 / 19**.
+- **Koreksi pelari QA:** `qa_test.py` memanggil `db_fingerprint.py` tanpa `--env` (bawaan `prod`), jadi
+  pesan "Sidik jari QA" selama ini membandingkan **produksi**. Diperbaiki ke `--env qa`. Bug pelari,
+  bukan kebocoran data (uji tulis sudah dijaga `guard_target` + dist-qa sejak T8a). Selisih QA vs
+  produksi = 7 baris `attendance` (bagian seed QA, bukan residu; tidak dibersihkan).
+- **Docstring uji dirapikan:** 5 berkas `test_t7*.py` yang menulis `serve_dist.py 4173 &` dikoreksi
+  menjadi `serve_dist.py qa 4173 &`.
+- **Tanpa migrasi.** Deploy frontend lewat push main. Bukti tangkapan layar:
+  `docs/qa/t9/ganti-bulan-berjalan-360.png`.
+
+---
+
 ## 3 Desember 2026 - T8a [2b-2]: tanggal Hijriah di header + pengingat pergantian bulan
 
 - **Tanggal Hijriah hari ini** tampil di header (samping **Keluar**) untuk **semua role**, hanya teks:

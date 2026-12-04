@@ -1,0 +1,548 @@
+{
+  "lulus": 36,
+  "gagal": [],
+  "rincian": [
+    {
+      "uji": "Statis: tidak ada dialog di luar komponen bersama DialogDasar",
+      "ok": true,
+      "pelanggar": []
+    },
+    {
+      "uji": "DialogGantiBulanBerjalan @ 360px: elementFromPoint di tengah 2 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Batal",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        },
+        {
+          "teks": "Ganti bulan berjalan",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogGantiBulanBerjalan @ 360px: klik sungguhan 'Batal' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "DialogGantiBulanBerjalan @ 1280px: elementFromPoint di tengah 2 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Batal",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 583.5,
+          "bawah": 627.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        },
+        {
+          "teks": "Ganti bulan berjalan",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 583.5,
+          "bawah": 627.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogGantiBulanBerjalan @ 1280px: klik sungguhan 'Batal' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "DialogHariEfektif @ 360px: elementFromPoint di tengah 2 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Batal",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        },
+        {
+          "teks": "Simpan",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogHariEfektif @ 360px: klik sungguhan 'Batal' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "DialogHariEfektif @ 1280px: elementFromPoint di tengah 2 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Batal",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 562.5,
+          "bawah": 606.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        },
+        {
+          "teks": "Simpan",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 562.5,
+          "bawah": 606.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogHariEfektif @ 1280px: klik sungguhan 'Batal' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "DialogKunciBulan @ 360px: elementFromPoint di tengah 2 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Batal",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        },
+        {
+          "teks": "Kunci bulan",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogKunciBulan @ 360px: klik sungguhan 'Batal' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "DialogKunciBulan @ 1280px: elementFromPoint di tengah 2 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Batal",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 522.5,
+          "bawah": 566.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        },
+        {
+          "teks": "Kunci bulan",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 522.5,
+          "bawah": 566.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogKunciBulan @ 1280px: klik sungguhan 'Batal' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "DialogHapusCapaian @ 360px: elementFromPoint di tengah 2 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Batal",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        },
+        {
+          "teks": "Hapus capaian",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogHapusCapaian @ 1280px: elementFromPoint di tengah 2 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Batal",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 502.5,
+          "bawah": 546.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        },
+        {
+          "teks": "Hapus capaian",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 502.5,
+          "bawah": 546.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogHapusCapaian @ 360px: klik sungguhan 'Batal' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "DialogRiwayatSantri @ 360px: elementFromPoint di tengah 1 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Tutup",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogRiwayatSantri @ 360px: klik sungguhan 'Tutup' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "DialogRiwayatSantri @ 1280px: elementFromPoint di tengah 1 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Tutup",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 680,
+          "bawah": 724,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogRiwayatSantri @ 1280px: klik sungguhan 'Tutup' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "FormTargetPaket @ 360px: elementFromPoint di tengah 2 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Batal",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        },
+        {
+          "teks": "Ajukan paket",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "FormTargetPaket @ 360px: klik sungguhan 'Batal' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "FormTargetPaket @ 1280px: elementFromPoint di tengah 2 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Batal",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 682.5,
+          "bawah": 726.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        },
+        {
+          "teks": "Ajukan paket",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 682.5,
+          "bawah": 726.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "FormTargetPaket @ 1280px: klik sungguhan 'Batal' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "FormTarget @ 360px: elementFromPoint di tengah 2 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Batal",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        },
+        {
+          "teks": "Ajukan target",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "FormTarget @ 360px: klik sungguhan 'Batal' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "FormTarget @ 1280px: elementFromPoint di tengah 2 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Batal",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 728.5,
+          "bawah": 772.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        },
+        {
+          "teks": "Ajukan target",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 728.5,
+          "bawah": 772.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "FormTarget @ 1280px: klik sungguhan 'Batal' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "DialogRiwayatTarget @ 360px: elementFromPoint di tengah 1 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Tutup",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogRiwayatTarget @ 360px: klik sungguhan 'Tutup' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "DialogRiwayatTarget @ 1280px: elementFromPoint di tengah 1 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Tutup",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 548.5,
+          "bawah": 592.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogRiwayatTarget @ 1280px: klik sungguhan 'Tutup' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "DialogDetailCapaian @ 360px: elementFromPoint di tengah 1 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Tutup",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 724,
+          "bawah": 768,
+          "vw": 360,
+          "vh": 780,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogDetailCapaian @ 1280px: elementFromPoint di tengah 1 tombol aksi = tombol itu, >=44 px, di dalam layar",
+      "ok": true,
+      "rincian": [
+        {
+          "teks": "Tutup",
+          "hit": true,
+          "tag": "BUTTON",
+          "tinggi": 44,
+          "atas": 765.5,
+          "bawah": 809.5,
+          "vw": 1280,
+          "vh": 900,
+          "layar_ok": true,
+          "tinggi_ok": true
+        }
+      ]
+    },
+    {
+      "uji": "DialogDetailCapaian @ 360px: klik sungguhan 'Tutup' berhasil menutup",
+      "ok": true
+    },
+    {
+      "uji": "Konsol browser bersih selama uji dialog",
+      "ok": true,
+      "galat": []
+    }
+  ]
+}

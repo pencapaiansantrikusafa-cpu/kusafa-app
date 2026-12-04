@@ -1,6 +1,15 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **4 Desember 2026 (siang)** — **UJI ISOLASI QA LULUS**: klaim
+**Sumber kebenaran status.** Diperbarui: **4 Desember 2026 (sore)** — **T9 SELESAI: semua dialog aman dari
+bilah menu bawah di HP**. Satu komponen bersama `src/components/DialogDasar.tsx` (portal ke `<body>`, footer
+aksi tetap + safe-area, `z-50` di atas bilah bawah `z-30`) dipakai oleh **12 komponen dialog/halaman** — bug
+dialog "Ganti bulan berjalan" tertutup bilah menu di HP **DIPERBAIKI**. Uji baru `test_t9_dialog_aman.py`:
+**36/36 LULUS** untuk 9 dialog pada 360 px dan 1280 px. **Suite QA 24/24 LULUS**. Sidik jari: produksi
+**SAMA 16.505 / 19, change_log 4.063 / maks 6008** dan QA **SAMA 16.512 / 19** sebelum & sesudah seluruh
+rangkaian. Koreksi penting: `qa_test.py` kini membandingkan sidik jari **QA** (`--env qa`); sebelumnya tanpa
+`--env` ia membandingkan sidik jari **PRODUKSI** (bug pelari, bukan kebocoran data). Rincian bagian 2an.
+
+**Sebelumnya (4 Desember 2026, siang)** — **UJI ISOLASI QA LULUS**: klaim
 "QA terpisah dari produksi" kini punya bukti lewat UI, bukan hanya pemindaian bundel. Rincian & berkas
 bukti: `docs/qa/isolasi/isolasi-qa-2026-12-04.json`. Hasil per langkah:
 
@@ -2271,3 +2280,79 @@ masul_wasilah, masul_ghayah, musyrif, mudarris). Sidik jari sesudah smoke **SAMA
 **Status akhir:** pembersihan **DITERAPKAN**. Produksi **16.505 / 19 tabel data** (20.568 dengan
 change_log). Pertanyaan terbuka berikutnya: uji UI di QA sebagai uji pertama bahwa QA benar-benar
 terpisah dari produksi.
+
+## 2an. T9 - semua dialog aman dari bilah menu bawah HP (4 Desember 2026)
+
+**Bug (dilaporkan Mudir):** dialog **"Ganti bulan berjalan"** di HP tertutup bilah menu bawah — tombol
+**Batal / Ganti bulan berjalan** tidak bisa ditekan. Penyebab: dialog dirender di dalam `<div class="isolate">`
+milik AppLayout. `isolate` membentuk stacking context baru, sehingga `z-50` dialog TIDAK bisa menimpa
+bilah menu bawah (`z-30`) yang berada di konteks akar — meskipun angkanya lebih besar.
+
+**Perbaikan:** satu komponen bersama **`src/components/DialogDasar.tsx`**:
+
+- **Portal ke `<body>`** (`createPortal`) — keluar dari konteks `isolate`, `z-50` kembali berlaku untuk
+  seluruh halaman, jadi dialog selalu di atas bilah menu bawah (`z-30`).
+- **Footer aksi tetap** (`data-dialog-aksi`, `shrink-0`) — tombol aksi tidak ikut tergulir; hanya
+  isian yang bisa digulir (`overflow-y-auto`), jadi dialog lebih tinggi dari layar tetap punya tombol
+  aksi yang selalu terlihat.
+- **Safe-area** — `max-h-[calc(100dvh_-_env(safe-area-inset-bottom))]` dan
+  `pb-[max(0.75rem,env(safe-area-inset-bottom))]`, jadi aman di HP berponi/notch.
+- **Lapisan** — dialog `z-50`, panel dropdown `z-60` (`LAPISAN_DROPDOWN`): dropdown di dalam dialog
+  tetap tampil di atas dialog.
+- Aksesibilitas: `role="dialog"`, `aria-modal="true"`, `aria-labelledby`/`aria-label`.
+
+**12 komponen yang kini memakai DialogDasar** (dulu masing-masing menyusun overlay `fixed inset-0`
+sendiri): `DialogAksiPaket`, `DialogAksiTarget`, `DialogGantiBulanBerjalan`, `DialogHapusCapaian`,
+`DialogHariEfektif`, `DialogKunciBulan`, `DialogRiwayatSantri`, `DialogRiwayatTarget`, `FormTarget`,
+`FormTargetPaket`, `KonfirmasiPutaran`, dan `TabelCapaian` (dialog detail capaian). **Pencarian ulang
+konfirmasi:** `fixed inset-0` dan `role="dialog"` kini HANYA ada di `DialogDasar.tsx` (satu-satunya
+fixed overlay selain bilah menu bawah `AppLayout.tsx` yang `lg:hidden`); panel dropdown tetap
+`DropdownCari` (portal `z-60`).
+
+**Uji baru `scripts/qa/test_t9_dialog_aman.py` (36/36 LULUS, 0 gagal):** untuk **9 dialog** —
+GantiBulanBerjalan, HariEfektif, KunciBulan, HapusCapaian, RiwayatSantri, FormTargetPaket, FormTarget,
+RiwayatTarget, DetailCapaian — pada **360 px (HP)** dan **1280 px (desktop)**:
+
+1. `document.elementFromPoint` di titik tengah SETIAP tombol footer mengembalikan **tombol itu sendiri**
+   (bukan bilah menu / elemen lain) — bukti tombol tidak tertutup;
+2. tinggi tombol **>= 44 px** dan seluruh kotaknya di dalam layar;
+3. **klik sungguhan** tombol tutup (Batal/Tutup) berhasil menutup dialog;
+4. pemeriksaan statis: tidak ada `role="dialog"` / `fixed inset-0` di luar `DialogDasar`;
+5. konsol browser bersih selama uji.
+
+Tidak menulis data: semua dialog ditutup dengan Batal/Tutup. Dialog HapusCapaian dan DetailCapaian
+dibuka pada lebar yang punya pemicunya (desktop / HP) lalu diperiksa ulang di kedua lebar.
+
+**Suite QA penuh: 24/24 LULUS** (24 berkas uji, termasuk `test_t9_dialog_aman.py` yang baru
+didaftarkan di `qa_test.py`). **Sidik jari:**
+
+- Produksi: **SAMA 16.505 baris / 19 tabel data**, `change_log` **4.063 / maks_id 6008** — sebelum &
+  sesudah seluruh rangkaian (diambil terpisah dengan `--env prod`). **0 perubahan produksi.**
+- QA: **SAMA 16.512 baris / 19 tabel data** — sebelum & sesudah suite.
+
+**Koreksi pelari QA (bug, bukan kebocoran):** `qa_test.py` memanggil `db_fingerprint.py` tanpa
+`--env`, sedangkan bawaannya `prod` — jadi pesan "Sidik jari QA: SAMA" selama ini sebenarnya
+membandingkan sidik jari **PRODUKSI**, bukan QA. Diperbaiki dengan menambah `--env qa` pada tiga
+pemanggilan (commit `faa2692`). Ini **tidak** berarti uji menulis ke produksi: uji tulis sudah
+dijaga `guard_target` dan server dist-qa sejak T8a; yang keliru hanya TARGET pemeriksaan sidik jari.
+Sesudah koreksi, sidik jari QA benar-benar terbaca (16.512/19) dan tetap SAMA sebelum/sesudah suite.
+Perbedaan QA vs produksi = **7 baris `attendance`** (QA 2.111 vs produksi 2.104), bagian dari seed
+QA, bukan residu uji; **tidak dibersihkan**.
+
+**Bukti tangkapan layar:** `docs/qa/t9/ganti-bulan-berjalan-360.png` — dialog "Ganti bulan berjalan"
+pada 360 px: kedua tombol aksi (`Batal`, `Ganti bulan berjalan`) berada di y 724–768 (tinggi 44 px),
+`elementFromPoint` = tombol itu sendiri (bukan bilah menu), meskipun bilah menu bawah berada di
+y >= 706. Tidak ada tangkapan layar "sebelum" di `docs/qa/t8a/` (yang ada hanya versi desktop 1280),
+jadi bukti perbaikan = uji `elementFromPoint` otomatis + tangkapan layar sesudah.
+
+**Docstring uji dirapikan** (commit `6bd47e9`): 5 berkas uji yang masih menulis
+`serve_dist.py 4173 &` (tanpa `qa`) dikoreksi menjadi `serve_dist.py qa 4173 &` — sesuai pengaman
+`serve_dist.py` yang menolak target selain QA.
+
+**Batas uji:** uji berjalan di Chrome headless (Playwright) pada viewport 360x780 dan 1280x900 —
+bukan perangkat HP fisik, bukan iOS Safari, bukan pembaca layar. Klaim "aman di HP" berdasarkan
+perilaku portal + z-index + safe-area pada viewport tersebut; perangkat fisik akan diverifikasi
+Mudir (lihat HANDOVER).
+
+**Status:** T9 (dialog) **SELESAI di QA + diterapkan ke produksi** (deploy frontend lewat push main,
+tanpa migrasi). **T8b TIDAK dikerjakan** di sesi ini (sesuai instruksi).
