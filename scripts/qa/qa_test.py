@@ -53,6 +53,7 @@ SUITE = [
     ("test_t8a_kalender.py", False, 600),
     ("test_t8a_ui.py", True, 900),
     ("test_t8a_pengingat.py", True, 900),
+    ("test_t9_dialog_aman.py", True, 900),
     ("test_t7c_target_tujuan.py", False, 600),
     ("test_t7c_simpan_gabungan.py", False, 600),
     ("test_t7h_target_usulan.py", False, 600),
