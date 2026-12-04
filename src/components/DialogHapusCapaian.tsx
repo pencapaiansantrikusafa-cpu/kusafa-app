@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import DialogDasar from "./DialogDasar";
 import { angka } from "../lib/laporan";
 
 /** Pratinjau hapus satu capaian dari RPC `hapus_capaian_info`. */
@@ -77,123 +78,118 @@ export default function DialogHapusCapaian({ info, massal, sedang, onBatal, onHa
     (!info.terkunci || setujuTerkunci) && (!info.perlu_setuju_lanjutan || setujuLanjutan);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/40 sm:items-center sm:justify-center" role="presentation">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="judul-hapus-capaian"
-        className="max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-lg sm:rounded-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 id="judul-hapus-capaian" className="text-base font-bold text-gray-900">
-          Hapus capaian
-        </h2>
-
-        <p className="mt-2 text-sm text-gray-800">
-          <strong>{info.mapel}</strong> · <strong>{info.bulan}</strong>
-          {massalInfo ? (
-            <>
-              {" "}
-              · <strong>{massalInfo.baris} santri</strong> di halaqah <strong>{massalInfo.halaqah}</strong>
-            </>
-          ) : (
-            <>
-              {" "}
-              · <strong>{String((info as InfoHapus).santri)}</strong>
-            </>
-          )}
-        </p>
-
-        {!massal && (
-          <p className="mt-1 text-sm text-gray-700">
-            Nilai sekarang: <strong>{String((info as InfoHapus).label ?? "—")}</strong>
-            {typeof (info as InfoHapus).pos === "number"
-              ? ` (posisi ${angka((info as InfoHapus).pos as number)})`
-              : ""}
-          </p>
-        )}
-
-        {massal && santriMassal.length > 0 && (
-          <div className="mt-3 max-h-56 overflow-y-auto rounded-lg bg-gray-50 p-3">
-            <p className="text-xs font-medium text-gray-700">
-              Santri terdampak ({massalInfo?.baris ?? 0}):
-              {"variasi_nilai" in info && info.variasi_nilai > 1
-                ? ` nilai berbeda antar santri (${info.variasi_nilai} nilai)`
-                : ""}
-            </p>
-            <ul className="mt-1 space-y-0.5 text-xs text-gray-700">
-              {santriMassal.map((s) => (
-                <li key={s.santri}>
-                  {s.santri} — <span className="text-gray-800">{s.label ?? "—"}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {(info.terkunci || info.perlu_setuju_lanjutan) && (
-          <div className="mt-3 space-y-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-            {info.terkunci && (
-              <label className="flex items-start gap-2">
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={setujuTerkunci}
-                  onChange={(e) => setSetujuTerkunci(e.target.checked)}
-                />
-                <span>
-                  Bulan ini <strong>sudah dikunci</strong>. Saya (Mudir/Admin) tetap ingin menghapus.
-                </span>
-              </label>
-            )}
-            {info.perlu_setuju_lanjutan && (
-              <label className="flex items-start gap-2">
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={setujuLanjutan}
-                  onChange={(e) => setSetujuLanjutan(e.target.checked)}
-                />
-                <span>
-                  Bulan sesudahnya <strong>sudah terisi</strong> ({bulanSesudah || "—"}).
-                  Menghapus bulan ini membuat selisih bulan sesudahnya tidak konsisten.
-                  Lebih aman hapus mulai dari bulan terakhir. Saya tetap ingin melanjutkan.
-                </span>
-              </label>
-            )}
-          </div>
-        )}
-
-        {mulaiBaru && (
-          <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-            Capaian ini tercatat <strong>khatam, mulai putaran baru</strong> (putaran {angka(putaran ?? 0)}
-            {putaranLalu !== null && putaranLalu !== undefined ? `, bulan lalu putaran ${angka(putaranLalu)}` : ""}).
-            Setelah dihapus, putaran bulan sesudahnya perlu ditinjau.
-          </p>
-        )}
-
-        <p className="mt-3 text-xs text-gray-600">
-          Tampilan akan kembali <strong>“belum diisi”</strong> (kosong, bukan 0). Penghapusan dicatat di
-          log perubahan (siapa, kapan, nilai lama).
-        </p>
-
-        <div className="mt-4 flex flex-wrap justify-end gap-2">
+    <DialogDasar
+      labelId="judul-hapus-capaian"
+      footer={
+        <>
           <button
             onClick={onBatal}
             disabled={sedang}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+            className="min-h-[44px] rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50"
           >
             Batal
           </button>
           <button
             onClick={() => onHapus({ setujuTerkunci, setujuLanjutan })}
             disabled={sedang || !bolehHapus}
-            className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+            className="min-h-[44px] rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
           >
             {sedang ? "Menghapus..." : massal ? `Hapus ${massalInfo?.baris ?? 0} capaian` : "Hapus capaian"}
           </button>
+        </>
+      }
+    >
+      <h2 id="judul-hapus-capaian" className="text-base font-bold text-gray-900">
+        Hapus capaian
+      </h2>
+
+      <p className="mt-2 text-sm text-gray-800">
+        <strong>{info.mapel}</strong> · <strong>{info.bulan}</strong>
+        {massalInfo ? (
+          <>
+            {" "}
+            · <strong>{massalInfo.baris} santri</strong> di halaqah <strong>{massalInfo.halaqah}</strong>
+          </>
+        ) : (
+          <>
+            {" "}
+            · <strong>{String((info as InfoHapus).santri)}</strong>
+          </>
+        )}
+      </p>
+
+      {!massal && (
+        <p className="mt-1 text-sm text-gray-700">
+          Nilai sekarang: <strong>{String((info as InfoHapus).label ?? "—")}</strong>
+          {typeof (info as InfoHapus).pos === "number"
+            ? ` (posisi ${angka((info as InfoHapus).pos as number)})`
+            : ""}
+        </p>
+      )}
+
+      {massal && santriMassal.length > 0 && (
+        <div className="mt-3 max-h-56 overflow-y-auto rounded-lg bg-gray-50 p-3">
+          <p className="text-xs font-medium text-gray-700">
+            Santri terdampak ({massalInfo?.baris ?? 0}):
+            {"variasi_nilai" in info && info.variasi_nilai > 1
+              ? ` nilai berbeda antar santri (${info.variasi_nilai} nilai)`
+              : ""}
+          </p>
+          <ul className="mt-1 space-y-0.5 text-xs text-gray-700">
+            {santriMassal.map((s) => (
+              <li key={s.santri}>
+                {s.santri} — <span className="text-gray-800">{s.label ?? "—"}</span>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
-    </div>
+      )}
+
+      {(info.terkunci || info.perlu_setuju_lanjutan) && (
+        <div className="mt-3 space-y-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          {info.terkunci && (
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={setujuTerkunci}
+                onChange={(e) => setSetujuTerkunci(e.target.checked)}
+              />
+              <span>
+                Bulan ini <strong>sudah dikunci</strong>. Saya (Mudir/Admin) tetap ingin menghapus.
+              </span>
+            </label>
+          )}
+          {info.perlu_setuju_lanjutan && (
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={setujuLanjutan}
+                onChange={(e) => setSetujuLanjutan(e.target.checked)}
+              />
+              <span>
+                Bulan sesudahnya <strong>sudah terisi</strong> ({bulanSesudah || "—"}).
+                Menghapus bulan ini membuat selisih bulan sesudahnya tidak konsisten.
+                Lebih aman hapus mulai dari bulan terakhir. Saya tetap ingin melanjutkan.
+              </span>
+            </label>
+          )}
+        </div>
+      )}
+
+      {mulaiBaru && (
+        <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          Capaian ini tercatat <strong>khatam, mulai putaran baru</strong> (putaran {angka(putaran ?? 0)}
+          {putaranLalu !== null && putaranLalu !== undefined ? `, bulan lalu putaran ${angka(putaranLalu)}` : ""}).
+          Setelah dihapus, putaran bulan sesudahnya perlu ditinjau.
+        </p>
+      )}
+
+      <p className="mt-3 text-xs text-gray-600">
+        Tampilan akan kembali <strong>“belum diisi”</strong> (kosong, bukan 0). Penghapusan dicatat di
+        log perubahan (siapa, kapan, nilai lama).
+      </p>
+    </DialogDasar>
   );
 }

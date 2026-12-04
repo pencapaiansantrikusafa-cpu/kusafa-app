@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import DialogDasar from "./DialogDasar";
 import PemilihTahunBulan, { type BulanData } from "./PemilihTahunBulan";
 import { supabase } from "../lib/supabase";
 import { labelBulan } from "../lib/bulan";
@@ -75,60 +76,10 @@ export default function DialogGantiBulanBerjalan({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/40 sm:items-center sm:justify-center" role="presentation">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="judul-bulan-berjalan"
-        className="max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-lg sm:rounded-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 id="judul-bulan-berjalan" className="text-base font-bold text-gray-900">
-          Ganti bulan berjalan
-        </h2>
-        <p className="mt-1 text-xs text-gray-600">
-          Bulan berjalan adalah penanda global untuk semua domain. Perubahan ini hanya untuk
-          Mudir/Admin.
-        </p>
-
-        <ul className="mt-3 space-y-1 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
-          <li>• Bulan sebelum bulan baru menjadi <strong>“lewat”</strong> untuk perubahan target.</li>
-          <li>• Bulan baru menjadi <strong>pilihan default</strong> di Capaian, Input, dan Target.</li>
-          <li>• Kotak <strong>“Data belum lengkap”</strong> memeriksa sampai bulan ini.</li>
-        </ul>
-
-        <div className="mt-3">
-          <PemilihTahunBulan
-            bulan={bulan}
-            tahun={tahun}
-            bulanId={bulanId}
-            onTahun={(t) => {
-              setTahun(t);
-              const pertama = bulan
-                .filter((b) => Number(b.hijri_year) === Number(t) && b.month_no > 0)
-                .sort((a, b) => a.month_no - b.month_no)[0];
-              if (pertama) setBulanId(pertama.id);
-            }}
-            onBulan={setBulanId}
-            idAwalan="ganti-bulan-berjalan"
-            tanpaDataAwal
-            domain={domain}
-          />
-        </div>
-
-        {pilihan && (
-          <p className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-800">
-            Bulan berjalan baru: <strong>{labelBulan(pilihan)}</strong>
-          </p>
-        )}
-
-        {galat && (
-          <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
-            {galat}
-          </p>
-        )}
-
-        <div className="mt-4 flex flex-wrap justify-end gap-2">
+    <DialogDasar
+      labelId="judul-bulan-berjalan"
+      footer={
+        <>
           <button
             type="button"
             onClick={onBatal}
@@ -145,8 +96,53 @@ export default function DialogGantiBulanBerjalan({
           >
             {sedang ? "Menyimpan..." : "Ganti bulan berjalan"}
           </button>
-        </div>
+        </>
+      }
+    >
+      <h2 id="judul-bulan-berjalan" className="text-base font-bold text-gray-900">
+        Ganti bulan berjalan
+      </h2>
+      <p className="mt-1 text-xs text-gray-600">
+        Bulan berjalan adalah penanda global untuk semua domain. Perubahan ini hanya untuk
+        Mudir/Admin.
+      </p>
+
+      <ul className="mt-3 space-y-1 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+        <li>• Bulan sebelum bulan baru menjadi <strong>“lewat”</strong> untuk perubahan target.</li>
+        <li>• Bulan baru menjadi <strong>pilihan default</strong> di Capaian, Input, dan Target.</li>
+        <li>• Kotak <strong>“Data belum lengkap”</strong> memeriksa sampai bulan ini.</li>
+      </ul>
+
+      <div className="mt-3">
+        <PemilihTahunBulan
+          bulan={bulan}
+          tahun={tahun}
+          bulanId={bulanId}
+          onTahun={(t) => {
+            setTahun(t);
+            const pertama = bulan
+              .filter((b) => Number(b.hijri_year) === Number(t) && b.month_no > 0)
+              .sort((a, b) => a.month_no - b.month_no)[0];
+            if (pertama) setBulanId(pertama.id);
+          }}
+          onBulan={setBulanId}
+          idAwalan="ganti-bulan-berjalan"
+          tanpaDataAwal
+          domain={domain}
+        />
       </div>
-    </div>
+
+      {pilihan && (
+        <p className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-800">
+          Bulan berjalan baru: <strong>{labelBulan(pilihan)}</strong>
+        </p>
+      )}
+
+      {galat && (
+        <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          {galat}
+        </p>
+      )}
+    </DialogDasar>
   );
 }

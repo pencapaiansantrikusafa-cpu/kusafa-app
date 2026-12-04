@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import DialogDasar from "./DialogDasar";
 import { supabase } from "../lib/supabase";
 import type { HasilKunci } from "../lib/kalender";
 import { DOMAIN_LABEL, type Domain } from "../lib/roles";
@@ -61,44 +62,10 @@ export default function DialogKunciBulan({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/40 sm:items-center sm:justify-center" role="presentation">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="judul-kunci-bulan"
-        className="max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-lg sm:rounded-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 id="judul-kunci-bulan" className="text-base font-bold text-gray-900">
-          {aksi === "kunci" ? "Kunci bulan" : "Buka kunci bulan"}
-        </h2>
-        <p className="mt-2 text-sm text-gray-800">
-          {label} · {DOMAIN_LABEL[domain]}
-        </p>
-
-        {aksi === "kunci" ? (
-          <div className="mt-3 rounded-lg bg-amber-50 px-3 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
-            <p className="font-semibold">Data belum lengkap: {jumlahBelumLengkap} halaqah</p>
-            <p className="mt-1 text-xs">
-              Dihitung dari halaqah aktif di domain ini yang masih punya santri aktif tanpa baris
-              kehadiran pada bulan tersebut. Setelah dikunci, pengampu tidak bisa mengisi capaian
-              bulan ini.
-            </p>
-          </div>
-        ) : (
-          <p className="mt-3 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-900 ring-1 ring-sky-200">
-            Membuka kunci membuat pengampu dapat mengisi kembali bulan ini. Tindakan ini dicatat di
-            log perubahan.
-          </p>
-        )}
-
-        {galat && (
-          <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
-            {galat}
-          </p>
-        )}
-
-        <div className="mt-4 flex flex-wrap justify-end gap-2">
+    <DialogDasar
+      labelId="judul-kunci-bulan"
+      footer={
+        <>
           <button
             type="button"
             onClick={onBatal}
@@ -118,8 +85,37 @@ export default function DialogKunciBulan({
           >
             {sedang ? "Memproses..." : aksi === "kunci" ? "Kunci bulan" : "Buka kunci"}
           </button>
+        </>
+      }
+    >
+      <h2 id="judul-kunci-bulan" className="text-base font-bold text-gray-900">
+        {aksi === "kunci" ? "Kunci bulan" : "Buka kunci bulan"}
+      </h2>
+      <p className="mt-2 text-sm text-gray-800">
+        {label} · {DOMAIN_LABEL[domain]}
+      </p>
+
+      {aksi === "kunci" ? (
+        <div className="mt-3 rounded-lg bg-amber-50 px-3 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
+          <p className="font-semibold">Data belum lengkap: {jumlahBelumLengkap} halaqah</p>
+          <p className="mt-1 text-xs">
+            Dihitung dari halaqah aktif di domain ini yang masih punya santri aktif tanpa baris
+            kehadiran pada bulan tersebut. Setelah dikunci, pengampu tidak bisa mengisi capaian
+            bulan ini.
+          </p>
         </div>
-      </div>
-    </div>
+      ) : (
+        <p className="mt-3 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-900 ring-1 ring-sky-200">
+          Membuka kunci membuat pengampu dapat mengisi kembali bulan ini. Tindakan ini dicatat di
+          log perubahan.
+        </p>
+      )}
+
+      {galat && (
+        <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          {galat}
+        </p>
+      )}
+    </DialogDasar>
   );
 }

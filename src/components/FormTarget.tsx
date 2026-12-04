@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import DropdownCari, { type OpsiCari } from "./DropdownCari";
 import PemilihHalaqah, { type HalaqahData } from "./PemilihHalaqah";
 import PemilihTahunBulan, { type BulanData } from "./PemilihTahunBulan";
+import DialogDasar from "./DialogDasar";
 import { supabase } from "../lib/supabase";
 import {
   ajukanTarget,
@@ -303,14 +304,30 @@ export default function FormTarget({
   const labelHalaqah = isAlquran ? "Halaqah" : domain === "wasilah" ? "Level" : "Kelompok";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/40 sm:items-center sm:justify-center" role="presentation">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="judul-form-target"
-        className="max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-xl sm:rounded-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <DialogDasar
+      labelId="judul-form-target"
+      lebar="xl"
+      footer={
+        <>
+          <button
+            type="button"
+            onClick={onBatal}
+            disabled={sedang}
+            className="min-h-[44px] rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={() => void simpan()}
+            disabled={sedang || !bisaSimpan}
+            className="min-h-[44px] rounded-lg bg-kusafa px-3 py-2 text-sm font-medium text-white hover:bg-kusafa/90 disabled:opacity-50"
+          >
+            {sedang ? "Menyimpan..." : modeUbah ? "Simpan perubahan target" : "Ajukan target"}
+          </button>
+        </>
+      }
+    >
         <h2 id="judul-form-target" className="text-base font-bold text-gray-900">
           {modeUbah ? "Ubah target" : "Ajukan target"} {DOMAIN_LABEL[domain]}
         </h2>
@@ -488,25 +505,6 @@ export default function FormTarget({
           )}
         </div>
 
-        <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
-            onClick={onBatal}
-            disabled={sedang}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            onClick={() => void simpan()}
-            disabled={sedang || !bisaSimpan}
-            className="rounded-lg bg-kusafa px-3 py-2 text-sm font-medium text-white hover:bg-kusafa/90 disabled:opacity-50"
-          >
-            {sedang ? "Menyimpan..." : modeUbah ? "Simpan perubahan target" : "Ajukan target"}
-          </button>
-        </div>
-      </div>
-    </div>
+    </DialogDasar>
   );
 }

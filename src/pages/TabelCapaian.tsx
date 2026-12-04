@@ -9,6 +9,7 @@ import { angka, type BarisLaporan } from "../lib/laporan";
 import TabelAlQuran from "./TabelAlQuran";
 import TabelWasilah, { type BarisHadir } from "./TabelWasilah";
 import DialogHapusCapaian, { type InfoHapus, type InfoHapusMassal } from "../components/DialogHapusCapaian";
+import DialogDasar from "../components/DialogDasar";
 import KotakBelumLengkap from "../components/KotakBelumLengkap";
 import { useAuth } from "../lib/auth-context";
 
@@ -550,18 +551,19 @@ function DialogDetail({
   }, [onTutup]);
 
   return (
-    <div
-      className="fixed inset-0 z-40 flex items-end bg-black/40 sm:items-center sm:justify-center"
-      onClick={onTutup}
-      role="presentation"
+    <DialogDasar
+      label={`Detail capaian ${santri.full_name}`}
+      lebar="md"
+      onTutupLatar={onTutup}
+      footer={
+        <button
+          onClick={onTutup}
+          className="min-h-[44px] rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+        >
+          Tutup
+        </button>
+      }
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Detail capaian ${santri.full_name}`}
-        className="max-h-[85vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-md sm:rounded-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-base font-bold text-gray-900">{santri.full_name}</h3>
@@ -569,12 +571,6 @@ function DialogDetail({
               {namaHalaqah} · Hadir/HE: <strong className="text-gray-800">{hadirTeks}</strong>
             </p>
           </div>
-          <button
-            onClick={onTutup}
-            className="rounded-lg border border-gray-300 px-2.5 py-1 text-sm text-gray-700"
-          >
-            Tutup
-          </button>
         </div>
 
         <Link
@@ -654,7 +650,6 @@ function DialogDetail({
             );
           })}
         </div>
-      </div>
-    </div>
+    </DialogDasar>
   );
 }

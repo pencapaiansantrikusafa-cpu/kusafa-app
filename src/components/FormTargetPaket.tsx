@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import DropdownCari from "./DropdownCari";
+import DialogDasar from "./DialogDasar";
 import PemilihTahunBulan, { type BulanData } from "./PemilihTahunBulan";
 import { supabase } from "../lib/supabase";
 import {
@@ -242,14 +243,30 @@ export default function FormTargetPaket({
     mode === "massal" ? "Isi massal paket target halaqah" : ubah ? "Ubah paket target santri" : "Ajukan paket target santri";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/40 sm:items-center sm:justify-center" role="presentation">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="judul-form-paket"
-        className="max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl sm:max-w-xl sm:rounded-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <DialogDasar
+      labelId="judul-form-paket"
+      lebar="xl"
+      footer={
+        <>
+          <button
+            type="button"
+            onClick={onBatal}
+            disabled={sedang}
+            className="min-h-[44px] rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={() => void simpan()}
+            disabled={sedang || !bisaSimpan}
+            className="min-h-[44px] rounded-lg bg-kusafa px-3 py-2 text-sm font-medium text-white hover:bg-kusafa/90 disabled:opacity-50"
+          >
+            {sedang ? "Menyimpan..." : massal ? "Isi paket massal" : ubah ? "Simpan paket" : "Ajukan paket"}
+          </button>
+        </>
+      }
+    >
         <h2 id="judul-form-paket" className="text-base font-bold text-gray-900">
           {judul}
         </h2>
@@ -404,25 +421,6 @@ export default function FormTargetPaket({
           )}
         </div>
 
-        <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
-            onClick={onBatal}
-            disabled={sedang}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            onClick={() => void simpan()}
-            disabled={sedang || !bisaSimpan}
-            className="rounded-lg bg-kusafa px-3 py-2 text-sm font-medium text-white hover:bg-kusafa/90 disabled:opacity-50"
-          >
-            {sedang ? "Menyimpan..." : massal ? "Isi paket massal" : ubah ? "Simpan paket" : "Ajukan paket"}
-          </button>
-        </div>
-      </div>
-    </div>
+    </DialogDasar>
   );
 }
