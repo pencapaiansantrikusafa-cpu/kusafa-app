@@ -1,0 +1,30 @@
+{
+  "qa": {
+    "baris": 0,
+    "checksum": "",
+    "kolom": [
+      "student_id",
+      "month_id",
+      "domain",
+      "note",
+      "entered_by",
+      "entered_at",
+      "updated_by",
+      "updated_at"
+    ]
+  },
+  "prod": {
+    "baris": 0,
+    "checksum": "",
+    "kolom": [
+      "student_id",
+      "month_id",
+      "domain",
+      "note",
+      "entered_by",
+      "entered_at",
+      "updated_by",
+      "updated_at"
+    ]
+  }
+}
