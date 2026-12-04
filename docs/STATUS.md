@@ -1,6 +1,10 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **4 Desember 2026 (sore)** — **T9 SELESAI: semua dialog aman dari
+**Sumber kebenaran status.** Diperbarui: **4 Desember 2026 (sore) — verifikasi kecil + baseline baru**
+— baseline produksi terbaru `docs/qa/db_fingerprint_prod_2026-12-04.json`: **16.505 baris / 19 tabel
+data**, `change_log` **4.065 / maks_id 6.010**; tindakan sah Mudir 4 Des 10:27 WIB tercatat `change_log`
+**6009-6010** (bulan 7 → 6 → 7), `app_settings` kini bulan 7 `bd12b879`, `updated_by` Mudir. Produksi
+**tidak diubah** (baca saja; rincian bagian atas). Sebelumnya, **T9 SELESAI: semua dialog aman dari
 bilah menu bawah di HP**. Satu komponen bersama `src/components/DialogDasar.tsx` (portal ke `<body>`, footer
 aksi tetap + safe-area, `z-50` di atas bilah bawah `z-30`) dipakai oleh **12 komponen dialog/halaman** — bug
 dialog "Ganti bulan berjalan" tertutup bilah menu di HP **DIPERBAIKI**. Uji baru `test_t9_dialog_aman.py`:
@@ -8,6 +12,19 @@ dialog "Ganti bulan berjalan" tertutup bilah menu di HP **DIPERBAIKI**. Uji baru
 **SAMA 16.505 / 19, change_log 4.063 / maks 6008** dan QA **SAMA 16.512 / 19** sebelum & sesudah seluruh
 rangkaian. Koreksi penting: `qa_test.py` kini membandingkan sidik jari **QA** (`--env qa`); sebelumnya tanpa
 `--env` ia membandingkan sidik jari **PRODUKSI** (bug pelari, bukan kebocoran data). Rincian bagian 2an.
+
+### Verifikasi kecil + baseline baru (4 Desember 2026, sore) — BACA SAJA, produksi tidak diubah
+
+| Butir | Hasil | Bukti |
+|---|---|---|
+| 1. `change_log` 6009 & 6010 | **6009** 4 Des **10:27:49 WIB**: `update` `app_settings`, bulan 7 `bd12b879` → bulan 6 Rabiul Awwal `9f8ecb75`; aktor **Mudir** (`mudir`); sumber `aplikasi`. **6010** 4 Des **10:27:56 WIB**: `update` `app_settings`, `9f8ecb75` → `bd12b879`; aktor **Mudir**; sumber `aplikasi`. Urutan **bulan 7 → bulan 6 → bulan 7** — cocok penjelasan Mudir (mencoba dialog "Ganti bulan berjalan" lalu mengembalikan ke bulan 7) | query `change_log` + `hijri_months` |
+| 2. `app_settings` kini | `bulan_berjalan_month_id` = **`bd12b879-0f83-5ac5-b050-e42555236e61`** = **bulan 7, Rabiul Akhir 1447** ✓; `updated_at` = **2026-12-04 10:27:56 WIB**; `updated_by` = **Mudir** (`9706094f-61c4-4578-ad63-37565653c0c2`) — BUKAN bulan lain, tidak diubah | query `app_settings` |
+| 3. Sidik jari produksi baru | **16.505 baris / 19 tabel data**; `change_log` **4.065 / maks_id 6.010**. Banding vs `db_fingerprint_t7h_prod_sebelum.json`: hanya **`app_settings`** berbeda (baris 1→1; checksum `9e25f0f5b831dabb73ddc261ba5d25f6` → `ff50eb7df3833e181aaaacbef6830999`); **18 tabel lain identik**; `change_log` hanya tumbuh (baris lama utuh). Perbedaan `app_settings` dijelaskan tindakan sah Mudir (6009-6010); pembersihan residu 05:48 (id 6008, `skrip:postgres`) juga menyentuh baris yang sama (bulan tetap 7) | `docs/qa/db_fingerprint_prod_2026-12-04.json`; `--banding` |
+| 4. Pekerjaan 1 (dialog HP) terbit | Vercel menyajikan **`index-CCrVOuMg.js`**; **md5 `39b913b4a0e4cb52382b12a8af5b8332`** = **identik** `dist/` lokal (unduh + `cmp`); memuat kode `DialogDasar` (portal dialog: `rounded-t-2xl`, `aria-modal`, `data-dialog-aksi`, `max-h-[calc(100dvh…` — nama komponen diminifikasi); **tanpa ref QA** (`dist-qa`/`QA_TARGET`/`127.0.0.1:4173` = 0) | curl Vercel + `md5` + `grep` bundel |
+
+Catatan: hanya dokumen + baseline baru (`docs/qa/db_fingerprint_prod_2026-12-04.json`) yang ditulis sesi ini;
+tidak ada perubahan kode, tidak ada uji tulis, produksi tidak disentuh. **T8b TIDAK dikerjakan** (sesuai
+instruksi); komit + push dokumen+basis hanya, `check_repo_safety.py` lolos.
 
 **Sebelumnya (4 Desember 2026, siang)** — **UJI ISOLASI QA LULUS**: klaim
 "QA terpisah dari produksi" kini punya bukti lewat UI, bukan hanya pemindaian bundel. Rincian & berkas

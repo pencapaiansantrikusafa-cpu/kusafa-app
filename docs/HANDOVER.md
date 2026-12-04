@@ -1,5 +1,19 @@
 # HANDOVER - serah terima KUSAFA
 
+**Verifikasi kecil + baseline baru (4 Desember 2026, sore; BACA SAJA, produksi tidak diubah).**
+- `change_log` **6009** (10:27:49 WIB) = `app_settings` bulan 7 `bd12b879` → bulan 6 Rabiul Awwal
+  `9f8ecb75`, aktor **Mudir**, sumber `aplikasi`; **6010** (10:27:56 WIB) = `9f8ecb75` → `bd12b879`.
+  Urutan **7 → 6 → 7**, cocok penjelasan Mudir (mencoba "Ganti bulan berjalan" lalu mengembalikan ke bulan 7).
+- `app_settings` kini: `bulan_berjalan_month_id` = `bd12b879` (**bulan 7, Rabiul Akhir 1447**),
+  `updated_at` 2026-12-04 10:27:56 WIB, `updated_by` **Mudir**. Produksi tidak diubah.
+- Baseline produksi terbaru: **`docs/qa/db_fingerprint_prod_2026-12-04.json`** = **16.505 baris / 19 tabel
+  data**, `change_log` **4.065 / maks_id 6.010**. Banding vs `db_fingerprint_t7h_prod_sebelum.json`: hanya
+  `app_settings` berbeda (checksum `9e25f0f5…` → `ff50eb7d…`, baris tetap 1; dijelaskan tindakan sah Mudir
+  6009-6010); **18 tabel lain identik**; `change_log` hanya tumbuh, baris lama utuh.
+- Pekerjaan 1 (dialog HP) **terbit**: Vercel menyajikan `index-CCrVOuMg.js`, **md5
+  `39b913b4a0e4cb52382b12a8af5b8332`** identik `dist/` lokal, memuat `DialogDasar`, tanpa ref QA.
+- **T8b TIDAK dikerjakan.**
+
 **Terakhir diperbarui**: 4 Desember 2026 (sore), **PEKERJAAN 1 (T9 dialog) SELESAI** — bug dialog "Ganti
 bulan berjalan" tertutup bilah menu bawah di HP **DIPERBAIKI**. Penyebab: dialog dirender di dalam
 `<div class="isolate">` milik AppLayout, sehingga `z-50` dialog kalah dari bilah bawah `z-30` yang ada di
