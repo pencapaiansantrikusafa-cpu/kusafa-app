@@ -5,6 +5,22 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 4 Desember 2026 - T8b [1/2] BAGIAN 2: tadabbur Al Qur'an (QA saja; produksi tidak disentuh)
+
+- **Migrasi `000050`** (hanya QA; `schema_migrations` QA = 50): kolom `tadabbur text` (nullable) di
+  `monthly_notes` + CHECK `monthly_notes_tadabbur_alquran` (tadabbur non-NULL hanya untuk domain `alquran`);
+  `input_alquran_data` menyertakan kunci `tadabbur` pada objek `catatan`. Skrip pemulihan:
+  `scripts/db/fixes/2026-12-04_t8b_pulihkan_tadabbur.sql`. RLS `notes_*` dan aturan tulis Catatan
+  (Mudir/Admin; Masul domain; pengampu di bulan terbuka) otomatis berlaku untuk tadabbur (kolom pada tabel
+  sama), **tanpa pelonggaran / fungsi DEFINER baru**.
+- **Uji baru `test_t8b_tadabbur.py` 16/16 LULUS** (masuk suite): pengampu isi & mengosongkan
+  (`note=''`, `tadabbur=NULL`) di bulan terbuka; bulan terkunci & bulan 0 DITOLAK; halaqah lain DITOLAK;
+  Masul Al Quran DITERIMA & Masul Wasilah DITOLAK; Mudir pada bulan terkunci DITERIMA; anon DITOLAK;
+  CHECK domain; `input_alquran_data` memuat `tadabbur`. Sidik jari QA SAMA 16.512/20 & produksi SAMA
+  16.505/20. Langkah 0 run #2 `test_t6b_e2e` 16/16 (wasilah 1.40s, ghayah 0.87s).
+
+---
+
 ## 4 Desember 2026 - T8b [1/2] SESI B: usulan & penetapan mapel halaqah (QA saja)
 
 - **Migrasi `000049`** (hanya QA; `schema_migrations` QA = 49): tabel `halaqah_mapel_proposals` +

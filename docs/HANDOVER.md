@@ -1,5 +1,35 @@
 # HANDOVER - serah terima KUSAFA
 
+**T8b [1/2] BAGIAN 2 bagian database/QA SELESAI (4 Desember 2026; produksi TIDAK disentuh).**
+- Migrasi **`000050`** (kolom `tadabbur text` nullable di `monthly_notes` + CHECK
+  `monthly_notes_tadabbur_alquran` yang menolak tadabbur non-NULL untuk domain selain `alquran`;
+  `input_alquran_data` menyertakan kunci `tadabbur` pada objek `catatan`) diterapkan **hanya ke QA**
+  (`schema_migrations` QA = **50**). Skrip pemulihan:
+  `scripts/db/fixes/2026-12-04_t8b_pulihkan_tadabbur.sql` (definisi lama `000012` verbatim +
+  drop CHECK/kolom + delete schema_migrations 000050). **Produksi belum punya `000050`.**
+- Uji baru **`scripts/qa/test_t8b_tadabbur.py` 16/16 LULUS** (masuk suite `qa_test.py`,
+  `butuh_server=False`, batas 600s; berjalan 22s): pengampu santri isi & **mengosongkan**
+  (`note=''`, `tadabbur=NULL`) di bulan terbuka dengan jejak `entered_by` terisi otomatis (trigger
+  `catat_jejak`); pengampu pada bulan **terkunci** dan bulan **0 (Data Awal)** DITOLAK; pengampu halaqah
+  **lain** DITOLAK; **Masul Al Quran** menulis domainnya DITERIMA & **Masul Wasilah** DITOLAK; **Mudir**
+  pada bulan terkunci DITERIMA (`is_full_access`); **anon** baca/tulis DITOLAK (tak punya GRANT);
+  CHECK `monthly_notes_tadabbur_alquran` menolak tadabbur untuk domain `wasilah` & membolehkan `NULL`;
+  `input_alquran_data` memuat kunci `tadabbur`.
+- **Sidik jari QA SAMA 16.512 / 20** dan **produksi SAMA 16.505 / 20** (baseline 2026-12-04) sebelum/sesudah.
+- **Langkah 0 run #2 (`test_t6b_e2e`) LULUS 16/16** di akhir sesi: wasilah **1.40s**, ghayah **0.87s**
+  (keduanya < 1.5s) — flake timing sesi B **sudah hijau** pada run ini.
+- **Catatan:** run pertama `test_t8b_tadabbur.py` (versi awal skrip) sempat meninggalkan 1 baris
+  `monthly_notes` karena `commit` pada blok penyiapan; baris itu **dibersihkan** dan skrip dirombak ke
+  pola "satu transaksi: tulis + verifikasi + rollback". QA kembali **0 baris** `monthly_notes`.
+- **BERIKUTNYA: Bagian 2B = UI tadabbur** (FormInputAlQuran + TabelAlQuran; isi/kosongkan/bulan tertutup/
+  tampil 1280 & 360px/Masul domain) — **wajib di cabang lokal `t8b-tadabbur-ui`**, JANGAN push/merge ke
+  main. Setelah UI: jalankan seluruh suite QA, bandingkan sidik jari, lalu laporkan ke Mudir untuk izin
+  penerapan `000050` ke **produksi** (sesi E). **Produksi belum disentuh** (menunggu sesi A–E hijau + izin Mudir).
+- **Pertanyaan terbuka untuk Mudir:** apakah rancangan ini sudah sesuai — tadabbur disimpan sebagai kolom
+  `tadabbur text` di `monthly_notes` (bukan tabel baru), tampil di TabelAlQuran, dan pengosongan dilakukan
+  lewat **pembaruan ke kosong** (`note=''`, `tadabbur=NULL`) tanpa RPC baru? (Saat ini tidak ada tafsir
+  rancangan yang menunggu selain ini.)
+
 **T8b [1/2] SESI B SELESAI di QA (4 Desember 2026; produksi TIDAK disentuh).**
 - Migrasi **`000049`** (tabel `halaqah_mapel_proposals` + `halaqah_mapel_proposal_items` + enum
   `halaqah_usulan_status`; helper `pengampu_utama_halaqah`, `target_cek_mapel_aktif`,

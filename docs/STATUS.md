@@ -1,18 +1,16 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **4 Desember 2026, T8b [1/2] SESI B SELESAI di QA
-(produksi TIDAK disentuh)**. Migrasi `000049` (tabel usulan mapel `halaqah_mapel_proposals` +
-`halaqah_mapel_proposal_items` + enum `halaqah_usulan_status`; RPC usul/setujui/tolak/batalkan/tetap +
-`usul_mapel_matriks`/`riwayat_mapel_halaqah`; helper `pengampu_utama_halaqah`/`target_cek_mapel_aktif`/
-`target_mapel_diblokir`; trigger `target_cek_mapel_aktif_trg` pada `targets` hanya INSERT; sinkron cermin
-`halaqah_subjects` dalam transaksi yang sama) **hanya diterapkan ke QA** (`schema_migrations` QA kini **49**).
-Uji baru `test_t8b_mapel_usulan.py` **48/48 LULUS** (matriks role, bulan berlaku, atomik, cermin, target
-terblokir); `test_t8b_mapel_aktif_identik.py` **532/532 sel** tetap LULUS; **suite QA 26/27** (satu flake
-timing `test_t6b_e2e` "halaman siap < 1,5 s", terukur 2,3-3,9 s, juga gagal saat sendiri; lingkungan,
-bukan regresi; **BELUM DIVERIFIKASI hijau**). Sidik jari QA **SAMA 16.512 / 19** dan produksi **SAMA
-16.505 / 19, change_log 4.065 / maks 6.010** (identik baseline 2026-12-04). Rincian bagian **2ap**.
-Sebelumnya **T8b [1/2] SESI A** (bagian **2ao**), lalu **T9 SELESAI: semua dialog aman dari bilah menu
-bawah di HP**. Satu komponen bersama `src/components/DialogDasar.tsx` (portal ke `<body>`, footer
+**Sumber kebenaran status.** Diperbarui: **4 Desember 2026, T8b [1/2] BAGIAN 2 (tadabbur Al Qur'an)
+bagian database/QA SELESAI di QA (produksi TIDAK disentuh)**. Migrasi `000050` (kolom `tadabbur text`
+di `monthly_notes` + CHECK `monthly_notes_tadabbur_alquran`; `input_alquran_data` menyertakan
+`tadabbur` pada `catatan`) **hanya diterapkan ke QA** (`schema_migrations` QA kini **50**).
+Uji baru `test_t8b_tadabbur.py` **16/16 LULUS** (pengampu isi/kosongkan di bulan terbuka, bulan terkunci &
+bulan 0 DITOLAK, halaqah lain DITOLAK, Masul Al Quran DITERIMA & Masul Wasilah DITOLAK, Mudir pada bulan
+terkunci DITERIMA, anon DITOLAK, CHECK domain, `input_alquran_data` memuat `tadabbur`); masuk suite dan
+berjalan **22s** LULUS. Sidik jari QA **SAMA 16.512 / 20** dan produksi **SAMA 16.505 / 20** (identik
+baseline 2026-12-04). Langkah 0 run #2 `test_t6b_e2e` **16/16** (wasilah 1.40s, ghayah 0.87s, < 1.5s).
+Sebelumnya **T8b [1/2] SESI B** (bagian **2ap**), lalu **T8b [1/2] SESI A** (bagian **2ao**), lalu **T9
+SELESAI**. Satu komponen bersama `src/components/DialogDasar.tsx` (portal ke `<body>`, footer
 aksi tetap + safe-area, `z-50` di atas bilah bawah `z-30`) dipakai oleh **12 komponen dialog/halaman** — bug
 dialog "Ganti bulan berjalan" tertutup bilah menu di HP **DIPERBAIKI**. Uji baru `test_t9_dialog_aman.py`:
 **36/36 LULUS** untuk 9 dialog pada 360 px dan 1280 px. **Suite QA 24/24 LULUS**. Sidik jari: produksi
@@ -2418,3 +2416,26 @@ Mudir (lihat HANDOVER).
 
 **Status:** T9 (dialog) **SELESAI di QA + diterapkan ke produksi** (deploy frontend lewat push main,
 tanpa migrasi). **T8b TIDAK dikerjakan** di sesi ini (sesuai instruksi).
+
+### 2aq. T8b [1/2] BAGIAN 2: tadabbur Al Qur'an (QA saja; produksi tidak disentuh), 4 Desember 2026
+
+Keputusan Mudir: tadabbur = isian terpisah khusus domain Al Qur'an, per santri per bulan, boleh kosong;
+tampil di TabelAlQuran; pengampu boleh mengosongkan (hapus baris nyata hanya Mudir/Admin); Masul domain
+boleh menulis. Implementasi: kolom `tadabbur text` (nullable) di `monthly_notes` + CHECK
+`monthly_notes_tadabbur_alquran` (tadabbur non-NULL hanya untuk domain `alquran`); pengosongan lewat
+pembaruan ke `note=''`, `tadabbur=NULL` (jalur upsert RLS, tanpa RPC baru); `input_alquran_data`
+menyertakan kunci `tadabbur` pada objek `catatan`.
+
+| Butir | Hasil | Bukti |
+| --- | --- | --- |
+| Migrasi `000050` diterapkan QA | OK | `schema_migrations` QA = **50** (maks 20261204000050); kolom `tadabbur text` nullable; CHECK `monthly_notes_tadabbur_alquran` ada; RLS aktif; policies `notes_*` tetap; grants: authenticated semua, service_role TRUNCATE/REFERENCES/TRIGGER, **anon tidak ada**; `monthly_notes` **0 baris** |
+| Uji per role `test_t8b_tadabbur.py` | **16/16 LULUS** | pengampu isi & kosongkan (`note=''`, `tadabbur=NULL`) di bulan terbuka, jejak `entered_by` terisi otomatis; bulan terkunci & bulan 0 DITOLAK; halaqah lain DITOLAK; Masul Al Quran DITERIMA & Masul Wasilah DITOLAK; Mudir pada bulan terkunci DITERIMA; anon baca/tulis DITOLAK; CHECK domain wasilah DITOLAK & `tadabbur NULL` dibolehkan; `input_alquran_data` memuat `tadabbur` |
+| Suite QA | LULUS | `test_t8b_tadabbur.py` terdaftar di `qa_test.py` (`butuh_server=False`, batas 600s); berjalan **22s**; sidik jari QA SAMA 16.512/20 sebelum & sesudah |
+| Sidik jari QA akhir | SAMA | **16.512 baris / 20** (19 tabel data + `_log_change_log`) identik `/tmp/t8b_qa_awal_sesi.json` |
+| Sidik jari produksi | SAMA | **16.505 baris / 20** identik `docs/qa/db_fingerprint_prod_2026-12-04.json` (produksi hanya dibaca) |
+| Langkah 0 run #2 | LULUS | `test_t6b_e2e` **16/16**; wasilah **1.40s**, ghayah **0.87s** (keduanya < 1.5s); sidik jari QA SAMA |
+
+**Status:** T8b [1/2] **BAGIAN 2 bagian database/QA SELESAI** (migrasi `000050` di QA; uji per role 16/16;
+suite; sidik jari SAMA; t6b hijau di run #2). **Bagian 2B (UI: FormInputAlQuran + TabelAlQuran) BELUM
+dikerjakan** — wajib di cabang lokal `t8b-tadabbur-ui`, JANGAN push/merge ke main. **Produksi masih
+TIDAK memiliki migrasi `000050`** (menunggu seluruh sesi hijau + izin Mudir).
