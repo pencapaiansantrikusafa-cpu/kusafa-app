@@ -1,9 +1,8 @@
 # T8b [1/2] — RENCANA TEKNIS BACKEND (halaqah, mapel, anggota)
 
-**Tanggal:** 4 Desember 2026
-**Sesi:** `[1/2]` — **HANYA RENCANA**. Tidak ada kode, migrasi, uji, atau tulisan ke database yang dibuat/dijalankan di sesi ini. Sesi hanya membaca dokumen + repo lalu menyusun dokumen ini.
-**Status dokumen:** RENCANA, menunggu persetujuan Mudir sebelum implementasi `[1/2]`.
-**Keluaran sesi:** hanya berkas ini (`docs/qa/T8B-RENCANA-1-2.md`), lalu `check_repo_safety.py` lolos, commit, push, **BERHENTI**.
+**Tanggal:** 4 Desember 2026 (diperbarui setelah keputusan Mudir)
+**Status dokumen:** **DISETUJUI** 4 Desember 2026. Implementasi dibagi per sesi (§11A); sesi A = migrasi `000048`.
+**Catatan:** rencana awal hanya dokumen. Sejak keputusan, sesi A mengerjakan `000048` **hanya di QA**; produksi tidak disentuh.
 
 > Aturan kerja yang mengikat sesi ini (dari perintah Mudir): jangan menulis ke produksi; jangan menulis kode/migrasi/menjalankan suite; tanpa data dummy; jika ada yang janggal, tanya dulu.
 
@@ -225,11 +224,11 @@ Konvensi: semua fungsi `SECURITY DEFINER`, `set search_path = public, pg_temp`, 
 
 | RPC | Tujuan | Pengampu | Masul domain | Mudir/Admin | Aturan inti |
 |---|---|---|---|---|---|
-| `usul_mapel_halaqah(p_halaqah, p_bulan, p_subject_ids uuid[], p_catatan text default null)` | Ajukan daftar mapel halaqah mulai bulan X | ✅ (halaqah diampu) | ✅ (langsung jadi `disetujui` bila memakai RPC ini? lihat catatan) | ✅ | Hanya `wasilah`/`ghayah` (lihat Q1). Bulan ∈ {berjalan, mendatang}; **bulan lalu ditolak di sini** (hanya `tetap_mapel_halaqah` Mudir/Admin). Atomik; ganti usulan `diajukan` lama |
+| `usul_mapel_halaqah(p_halaqah, p_bulan, p_subject_ids uuid[], p_catatan text default null)` | Ajukan daftar mapel halaqah mulai bulan X | ✅ (pengampu UTAMA halaqah, Q6) | ✅ (langsung jadi `disetujui` bila memakai RPC ini? lihat catatan) | ✅ | Hanya `wasilah`/`ghayah` (**domain `alquran` ditolak**, Q1). Bulan ∈ {berjalan, mendatang}; **bulan lalu ditolak di sini** (hanya `tetap_mapel_halaqah` Mudir/Admin). Atomik; ganti usulan `diajukan` lama |
 | `setujui_usul_mapel(p_proposal_id)` | Tetapkan usulan (atomik) | ❌ | ✅ (domainnya) | ✅ | Terapkan: tutup periode lama pada bulan sebelum X, buka periode baru mulai X, sinkron `halaqah_subjects`; **tidak menyentuh `targets`** |
 | `tolak_usul_mapel(p_proposal_id, p_alasan text)` | Tolak usulan | ❌ | ✅ (domainnya) | ✅ | `alasan` wajib; tidak menghapus usulan (status `ditolak`) |
 | `batalkan_usul_mapel(p_proposal_id)` | Batalkan usulan sendiri | ✅ (pengusul) | ✅ | ✅ | Hanya status `diajukan` |
-| `tetap_mapel_halaqah(p_halaqah, p_bulan, p_subject_ids uuid[], p_setuju boolean default false)` | Tetapkan langsung tanpa usulan | ❌ | ✅ (domainnya) | ✅ | Bulan lalu hanya Mudir/Admin + `p_setuju=true` (konfirmasi); bulan mendatang: **hanya Mudir/Admin**? (lihat Q2) |
+| `tetap_mapel_halaqah(p_halaqah, p_bulan, p_subject_ids uuid[], p_setuju boolean default false)` | Tetapkan langsung tanpa usulan | ❌ | ✅ (domainnya) | ✅ | **Masul hanya bulan berjalan**; bulan mendatang **hanya Mudir/Admin**; bulan lalu **hanya Mudir/Admin + `p_setuju=true`** (Q2) |
 | `usul_mapel_matriks(p_domain)` (baca) | Daftar usulan menunggu + riwayat per domain | lihat | ✅ | ✅ | Satu panggilan; tanpa fungsi per baris (pelajaran `000037`); pengampu hanya halaqahnya |
 | `riwayat_mapel_halaqah(p_halaqah)` (baca) | Riwayat periode + usulan halaqah | ✅ (diampu) | ✅ | ✅ | Urut bulan; menampilkan berlaku mulai/berhenti |
 | `target_cek_mapel_aktif(p_halaqah, p_subject, p_bulan)` (helper, baca) | Apakah mapel aktif untuk halaqah di bulan itu | — | — | — | Dipakai validasi target & UI (pesan "mapel sudah dihentikan") |
@@ -340,6 +339,8 @@ Semua uji baru: `env_db.guard_target(..., menulis=True)`, `QA_TARGET=qa`, transa
 
 Setiap langkah: **selesai & terverifikasi** sebelum langkah berikutnya. Ikuti aturan AGENTS: berkas migrasi di-commit **sebelum** diterapkan; migrasi ke QA dulu, produksi belakangan.
 
+> **Pembagian sesi ada di §11A.** Sesi A (ini) hanya menjalankan langkah 1-4 lalu 10-11 untuk `000048` (termasuk uji cermin & sidik jari); langkah 5-7 dikerjakan sesi B, C, D. Gate keras tetap: `000048` lulus 38×13 sebelum `000049` ditulis.
+
 1. **Siapkan baseline QA & produksi.** `db_fingerprint.py --env qa --simpan /tmp/qa_awal.json`; `db_fingerprint.py --env prod --simpan /tmp/prod_awal.json`. Catat `schema_migrations` (QA 47? periksa; produksi 47) dan jumlah `halaqah_subjects` (harus 78).
 2. **Tangkap bukti 38×13 SEBELUM** (QA): jalankan skrip pembanding mengisi `docs/qa/t8b_mapel_baseline_<tgl>.json` dari `halaqah_subjects`/`halaqah_mapel_aktif` lama.
 3. **Tulis `000048`** (tabel periode + backfill + rewrite `halaqah_mapel_aktif`/`halaqah_tanpa_mapel`) **dan** skrip pemulihan `..._t8b_pulihkan_mapel_periode.sql` (definisi lama persis). `npm run typecheck` tidak berubah (backend). **Commit + push** dua berkas ini.
@@ -376,16 +377,34 @@ Setiap langkah: **selesai & terverifikasi** sebelum langkah berikutnya. Ikuti at
 
 ---
 
-## 11. Butir yang butuh keputusan Mudir
+## 11. Keputusan Mudir (4 Desember 2026): MENGIKAT
 
-1. **Q1 — Cakupan mapel yang bisa diusul/diubah.** Usul: **hanya Ilmu Wasilah & Ilmu Ghayah** (sesuai SPEC §3.2a "pergantian mapel halaqah"); **Al Qur'an tetap 3 bidang baku** (Tilawah/Tahfidz/Kitabah) dan **tidak** lewat alur usulan. Setuju?
-2. **Q2 — Batas bulan untuk penetapan langsung oleh Masul.** Usul: `tetap_mapel_halaqah` oleh Masul dibatasi **bulan berjalan** (bulan mendatang hanya Mudir/Admin; bulan lalu hanya Mudir/Admin + konfirmasi). Atau Masul boleh bulan mendatang juga? (Keputusan #4 hanya menyebut "Masul menetapkan"; #6 menyebut bulan lalu khusus Mudir/Admin.)
-3. **Q3 — Koreksi "bulan lalu" untuk pindah/keluar anggota.** Usul: **hanya Mudir/Admin + konfirmasi** (mencerminkan #6), Masul/pengampu hanya bulan berjalan. Setuju?
-4. **Q4 — Bentuk "blokir" target mapel berhenti.** Usul: `targets` **tidak diubah**; blokir = (a) RPC target baru untuk mapel tak-aktif **ditolak** dengan pesan ("Mapel sudah dihentikan sejak <bulan>"), (b) target lama tetap tampil dengan penanda **"terblokir"** di daftar/notifikasi. Setuju (bukan auto-batal)?
-5. **Q5 — Status `halaqah_subjects` ke depan.** Usul: **tetap dipelihara sebagai cermin "kondisi sekarang"** oleh RPC T8b (pembaca lama aman), sementara `halaqah_mapel_aktif` (periode) jadi **sumber kebenaran per bulan**. 78 baris **tidak disentuh** migrasi ini. Setuju?
-6. **Q6 — Siapa "pengampu" yang boleh mengusulkan mapel.** Usul: **pengampu utama** halaqah (siapa pun mapelnya di halaqah itu) + Masul/Mudir/Admin; **pendamping tidak** mengusulkan (tetapi tetap bisa input capaian sesuai haknya). Setuju?
+Semua Q1-Q6 **DISETUJUI** dengan klarifikasi berikut. Rencana diperbarui mengikuti keputusan ini; perubahan rancangan dicatat di kolom terakhir.
 
-> Bila ada jawaban yang mengubah rancangan (mis. Q1 menyertakan Al Qur'an, Q2/Q3 melonggarkan bulan), sesuaikan daftar migrasi/RPC sebelum implementasi. Rencana ini **tidak** mengasumsikan jawaban; butir di atas ditandai agar tidak ditebak.
+| # | Keputusan Mudir | Dampak pada rancangan (yang berubah) |
+|---|---|---|
+| Q1 | Mapel yang boleh diusul/diubah **hanya Ilmu Wasilah dan Ilmu Ghayah**. **Al Qur'an tetap 3 bidang baku** (Tilawah, Tahfidz, Kitabah) di **SETIAP** halaqah, tanpa mapel tambahan atau pengurangan per halaqah. Materi **tadabbur bersifat insidental** (tidak rutin) dan **BUKAN** mapel/bidang; hanya **catatan di pencapaian bulanan**. | RPC usulan/penetapan **menolak domain `alquran`** dengan pesan jelas. 42 baris `halaqah_subjects` Al Qur'an tidak pernah diubah RPC. Tidak ada tabel/kolom mapel Al Qur'an baru. Catatan tadabbur = pekerjaan terpisah, **bukan** bagian T8b (laporan baca-saja di Langkah 3). |
+| Q2 | `tetap_mapel_halaqah` oleh Masul domain: **hanya bulan berjalan**. Bulan **mendatang**: hanya **Mudir/Admin**. Bulan **lalu**: hanya **Mudir/Admin + konfirmasi** (`p_setuju=true`). | Validasi bulan di RPC §6.1 dipertegas (bukan lagi "lihat Q2"). |
+| Q3 | Koreksi **bulan lalu** untuk pindah/keluar anggota: **hanya Mudir/Admin + konfirmasi**. Masul/pengampu hanya bulan berjalan. | Validasi bulan di RPC §6.2 dipertegas. |
+| Q4 | Target mapel yang berhenti **TIDAK dibatalkan otomatis**. RPC target baru untuk mapel tak-aktif **ditolak + pesan jelas**. Target lama tetap tampil dengan penanda **"terblokir"**. | Aksi berhenti mapel tidak menyentuh `targets`. Blokir = validasi tulis + helper baca `target_mapel_diblokir`; penanda tampilan dikerjakan di `[2/2]` UI. |
+| Q5 | `halaqah_subjects` tetap **cermin "kondisi sekarang"**; **78 baris tidak disentuh**. **SYARAT:** cermin diperbarui dalam **transaksi yang SAMA** dengan tabel periode, **dan** ada uji yang membuktikan isi cermin **selalu sama** dengan hasil fungsi periode untuk **bulan berjalan** (semua halaqah). | Penetapan mapel (`setujui_usul_mapel` / `tetap_mapel_halaqah`) menulis periode + cermin dalam satu transaksi. Uji kesetaraan cermin vs fungsi **wajib** (sudah ada di sesi A, diulang di sesi B). |
+| Q6 | **MENGUSULKAN** perubahan mapel: **pengampu utama** + Mudir/Admin. **Pendamping tidak.** **MENETAPKAN**: Masul domain dan Mudir/Admin (boleh langsung tanpa usulan). | `usul_mapel_halaqah` hanya menerima `halaqah_teachers.teacher_role='utama'` (atau full access). Bila kode menyiratkan Masul **wajib** mengusulkan, **dilaporkan**, tidak ditebak. |
+
+> Perubahan rancangan akibat keputusan ini: (a) Q1 menambah penolakan eksplisit domain `alquran` dan menegaskan tidak ada perubahan model data Al Qur'an; (b) Q2/Q3 mengisi tanda tanya bulan menjadi aturan tegas; (c) Q5 menambah syarat transaksi-tunggal cermin + uji kesetaraan; (d) Q6 mengunci peran pengusul ke pengampu **utama** saja.
+
+## 11A. Pembagian sesi implementasi (berdasarkan 4 migrasi 000048-000051)
+
+Satu sesi = satu migrasi = satu gate QA. Tiap sesi **berhenti** setelah gate hijau + dokumen + commit + push. Produksi hanya disentuh pada sesi izin terpisah.
+
+| Sesi | Migrasi | Isi sesi | Titik berhenti (gate) |
+|---|---|---|---|
+| **A (sesi ini)** | `000048` | Tabel `halaqah_subject_periods` + trigger urutan + RLS/GRANT; backfill 78 periode terbuka; `halaqah_mapel_aktif` sadar bulan (`p_bulan NULL` = berlaku sekarang); `halaqah_tanpa_mapel` baca periode; uji 38×13 identik + cermin == fungsi bulan berjalan; skrip pemulihan. | QA: **494/494 identik**, cermin 78 utuh, backfill 78, RLS/anon/guard A3 lulus, suite QA hijau, sidik jari QA & prod SAMA. **Produksi belum disentuh.** |
+| B | `000049` | Tabel usulan + RPC usul/setujui/tolak/batal/tetap + validasi target + sinkron cermin dalam transaksi yang sama + helper target terblokir. Uji per role dan per bulan (Q2/Q4/Q6). | Uji usulan/penetapan/target terblokir hijau; cermin tersinkron; suite hijau; sidik jari SAMA. |
+| C | `000050` | Kolom bulan anggota + RPC pindah/keluar/batal + helper anggota per bulan. Uji bulan berjalan/lalu/mendatang, per role, tanpa DELETE. | Uji anggota hijau; unique index aktif terjaga; suite hijau; sidik jari SAMA. |
+| D | `000051` | Kolom `is_active` pengampu + RPC buat/ubah halaqah + RPC pengampu + filter `is_active` di fungsi lama. Uji 55 baris utuh (25/30) + per role. | Uji pengampu hijau; 25 terisi/30 kosong tidak berubah; suite hijau; sidik jari SAMA. |
+| E (terpisah, butuh izin) | penerapan produksi | Terapkan `000048`-`000051` ke produksi setelah izin Mudir, lalu verifikasi `schema_migrations`, GRANT, sidik jari prod SAMA, smoke baca-saja. | **Izin Mudir** + semua gate QA hijau. |
+
+> Sesi A **tidak** menunggu sesi lain: `000048` berdiri sendiri dan lulus bukti 38×13 sebelum `000049` ditulis. Sesi B tidak boleh dimulai sebelum gate A hijau.
 
 ---
 
