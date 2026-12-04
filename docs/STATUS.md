@@ -1,6 +1,6 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **4 Desember 2026 (malam) — T8b [1/2] SESI A SELESAI di QA
+**Sumber kebenaran status.** Diperbarui: **4 Desember 2026 (malam), T8b [1/2] SESI A SELESAI di QA
 (produksi TIDAK disentuh)**. Migrasi `000048` (tabel `halaqah_subject_periods` + backfill 78 periode
 terbuka + `halaqah_mapel_aktif` sadar bulan + `halaqah_tanpa_mapel` baca periode) **hanya diterapkan ke
 QA**. Bukti: `halaqah_mapel_aktif` **38 halaqah x 13 bulan + NULL = 532/532 sel IDENTIK** dengan baseline

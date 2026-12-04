@@ -12,7 +12,7 @@
   LULUS dan run ulang suite penuh **26/26** (halaman `/target/wasilah` membaca `targets` langsung, tidak
   menyentuh fungsi yang diubah sesi ini).
 - **Keputusan Mudir Q1-Q6 disetujui**; implementasi dibagi sesi A-E (§11A). **Berikutnya: sesi B**
-  (migrasi `000049` — usulan/penetapan mapel + validasi target + sinkron cermin satu transaksi + helper
+  (migrasi `000049`: usulan/penetapan mapel + validasi target + sinkron cermin satu transaksi + helper
   target terblokir) setelah izin Mudir membuka sesi baru. **Produksi belum disentuh** (menunggu seluruh
   sesi A-D hijau + izin Mudir).
 
