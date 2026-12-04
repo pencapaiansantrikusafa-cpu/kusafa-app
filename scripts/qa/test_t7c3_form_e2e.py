@@ -19,7 +19,7 @@ Yang diperiksa:
 
 Pakai:
   npm run build
-  python3 scripts/qa/serve_dist.py 4173 &
+  python3 scripts/qa/serve_dist.py qa 4173 &
   BASE_URL=http://localhost:4173 .venv-qa/bin/python scripts/qa/test_t7c3_form_e2e.py
 """
 from __future__ import annotations
