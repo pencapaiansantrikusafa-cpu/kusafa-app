@@ -160,7 +160,8 @@ def main():
     # sidik jari QA sebelum
     fp_sebelum = pathlib.Path("/tmp/qa_fp_sebelum.json")
     fp_sesudah = pathlib.Path("/tmp/qa_fp_sesudah.json")
-    subprocess.run([PY, str(ROOT / "scripts/qa/db_fingerprint.py"), "--simpan", str(fp_sebelum)],
+    subprocess.run([PY, str(ROOT / "scripts/qa/db_fingerprint.py"), "--env", "qa",
+                    "--simpan", str(fp_sebelum)],
                    cwd=ROOT, env=ling)
 
     server = None
@@ -192,10 +193,12 @@ def main():
                 os.killpg(os.getpgid(server.pid), signal.SIGTERM)
             except Exception:
                 pass
-        subprocess.run([PY, str(ROOT / "scripts/qa/db_fingerprint.py"), "--simpan", str(fp_sesudah)],
+        subprocess.run([PY, str(ROOT / "scripts/qa/db_fingerprint.py"), "--env", "qa",
+                        "--simpan", str(fp_sesudah)],
                        cwd=ROOT, env=ling)
         banding = subprocess.run([PY, str(ROOT / "scripts/qa/db_fingerprint.py"),
-                                  "--banding", str(fp_sebelum)], cwd=ROOT, env=ling,
+                                  "--env", "qa", "--banding", str(fp_sebelum)],
+                                 cwd=ROOT, env=ling,
                                  capture_output=True, text=True)
         sidik = banding.stdout.strip().splitlines()[-1] if banding.stdout else "?"
 
