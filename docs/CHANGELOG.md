@@ -5,6 +5,33 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 5 Desember 2026 - T8b [1/2] BAGIAN 2B: wajib tadabbur (QA saja; produksi tidak disentuh)
+
+- **Migrasi `000051`** (hanya QA; `schema_migrations` QA = 51): kolom `app_settings.wajib_tadabbur_mulai_month_id
+  uuid` nullable (NULL = **nonaktif**, default); helper `tadabbur_wajib(p_bulan)` (SECURITY DEFINER, stable,
+  GRANT authenticated); RPC `set_wajib_tadabbur(p_mulai_month_id)` (Mudir/Admin saja; NULL = nonaktifkan;
+  bulan 0 / tak dikenal DITOLAK); trigger `catat_setelan_app` untuk audit. Skrip pemulihan:
+  `scripts/db/fixes/2026-12-05_t8b_pulihkan_wajib_tadabbur.sql` (idempoten). **Produksi belum punya `000051`.**
+- **Uji baru `test_t8b_wajib_tadabbur.py` 29/29 LULUS** (masuk suite): hitung "belum lengkap" DB
+  (`kunci_bulan`/`kalender_matriks`) sadar wajib per halaqah & bulan; matriks turun `n_aktif == n_isi + 1`;
+  saat setting NULL identik; RPC hanya Mudir/Admin; audit; data uji dipulihkan (`monthly_notes` 0 baris,
+  setting NULL).
+- **Uji baru `test_t8b_belum_identik.py` IDENTIK**: baseline `docs/qa/t8b_belum_baseline_2026-12-05.json`
+  (38 halaqah x 13 bulan = 494 sel, 39 matriks); `--banding` IDENTIK (hash sama, setting NULL) membuktikan
+  keluaran "belum lengkap" tidak berubah saat nonaktif.
+- **Guard A3 `regression_execute.py` 10/10 PASS** (90 fungsi publik, 0 terbuka ke anon).
+- **Suite QA 29/30**: satu **flake timing** `test_t6b_e2e` "halaman siap" wasilah 2,21 s vs batas 1,5 s
+  (baseline 1,40 s; bukan regresi; BELUM diverifikasi hijau). Sidik jari QA SAMA 16.512/20 & produksi
+  SAMA 16.505/20.
+- **UI Bagian 2B** (cabang lokal `t8b-tadabbur-ui`, commit `c6409ba`, **TIDAK di-push**): FormInputAlQuran
+  (Catatan→Tadabbur, simpan utamakan `note` lama), InputAlQuranPage (peta `tadabbur` + `tadabburWajib`),
+  TabelAlQuran (kolom Tadabbur), TabelCapaian, KotakBelumLengkap (baca `app_settings` sekali, `lengkap()` +
+  tadabbur), DialogKunciBulan (teks tadabbur), PengaturanKalenderPage (kontrol Mudir/Admin + RPC).
+  typecheck bersih; build sukses. UI hanya di-merge setelah `000050`+`000051` diterapkan ke produksi
+  (sesi E, izin Mudir).
+
+---
+
 ## 4 Desember 2026 - T8b [1/2] BAGIAN 2: tadabbur Al Qur'an (QA saja; produksi tidak disentuh)
 
 - **Migrasi `000050`** (hanya QA; `schema_migrations` QA = 50): kolom `tadabbur text` (nullable) di

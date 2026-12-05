@@ -1,0 +1,83 @@
+{
+  "academic_years": {
+    "baris": 1,
+    "checksum": "efc95b02b704d93ce85d81cc0f6f81a8"
+  },
+  "hijri_months": {
+    "baris": 13,
+    "checksum": "658d942a91ec0e3209fa320f3df67c32"
+  },
+  "subjects": {
+    "baris": 9,
+    "checksum": "d3247ab6cb5b0c161bead888ff9ff679"
+  },
+  "books": {
+    "baris": 158,
+    "checksum": "2f44f7f4324b03f80b407bfdd6cf0bb8"
+  },
+  "curriculum_items": {
+    "baris": 10954,
+    "checksum": "4574f20cf728f5a1793894d754b80990"
+  },
+  "students": {
+    "baris": 109,
+    "checksum": "4a62ce83621c682f7865c568f1236872"
+  },
+  "guardians": {
+    "baris": 0,
+    "checksum": ""
+  },
+  "student_levels": {
+    "baris": 217,
+    "checksum": "85d884b511d5a4e03d0887336b53c86f"
+  },
+  "halaqahs": {
+    "baris": 38,
+    "checksum": "e1d3a009ecb2e521eddffc6b6506420c"
+  },
+  "halaqah_members": {
+    "baris": 324,
+    "checksum": "f7d8b83f58f12c4f396a80dbba5df105"
+  },
+  "halaqah_teachers": {
+    "baris": 55,
+    "checksum": "e44ee0add218c015e94f86407db1d53f"
+  },
+  "halaqah_subjects": {
+    "baris": 78,
+    "checksum": "6e10599acf53a979c828c8ae7da60a49"
+  },
+  "targets": {
+    "baris": 363,
+    "checksum": "4ef2476c225c06d04c28ce4452fd7b49"
+  },
+  "progress_entries": {
+    "baris": 2036,
+    "checksum": "3708c4913be8e85e73d8368fb709f544"
+  },
+  "attendance": {
+    "baris": 2111,
+    "checksum": "151e41e30e8685f9ba6ba001db239ea6"
+  },
+  "monthly_notes": {
+    "baris": 0,
+    "checksum": ""
+  },
+  "month_domain_settings": {
+    "baris": 21,
+    "checksum": "83e711f4ea3afe5f9688485dc5fcadaf"
+  },
+  "app_settings": {
+    "baris": 1,
+    "checksum": "06d216ed7a25b61506de57a5292ab583"
+  },
+  "profiles": {
+    "baris": 24,
+    "checksum": "ca5fcc1973f0529265d6f51ed9da8904"
+  },
+  "_log_change_log": {
+    "baris": 6939,
+    "maks_id": 9865,
+    "checksum_sampai_maks": "4c9e23fae3d478651c94a93a59fa280f"
+  }
+}

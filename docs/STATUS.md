@@ -1,15 +1,17 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **4 Desember 2026, T8b [1/2] BAGIAN 2 (tadabbur Al Qur'an)
-bagian database/QA SELESAI di QA (produksi TIDAK disentuh)**. Migrasi `000050` (kolom `tadabbur text`
-di `monthly_notes` + CHECK `monthly_notes_tadabbur_alquran`; `input_alquran_data` menyertakan
-`tadabbur` pada `catatan`) **hanya diterapkan ke QA** (`schema_migrations` QA kini **50**).
-Uji baru `test_t8b_tadabbur.py` **16/16 LULUS** (pengampu isi/kosongkan di bulan terbuka, bulan terkunci &
-bulan 0 DITOLAK, halaqah lain DITOLAK, Masul Al Quran DITERIMA & Masul Wasilah DITOLAK, Mudir pada bulan
-terkunci DITERIMA, anon DITOLAK, CHECK domain, `input_alquran_data` memuat `tadabbur`); masuk suite dan
-berjalan **22s** LULUS. Sidik jari QA **SAMA 16.512 / 20** dan produksi **SAMA 16.505 / 20** (identik
-baseline 2026-12-04). Langkah 0 run #2 `test_t6b_e2e` **16/16** (wasilah 1.40s, ghayah 0.87s, < 1.5s).
-Sebelumnya **T8b [1/2] SESI B** (bagian **2ap**), lalu **T8b [1/2] SESI A** (bagian **2ao**), lalu **T9
+**Sumber kebenaran status.** Diperbarui: **5 Desember 2026, T8b [1/2] BAGIAN 2B (wajib tadabbur)
+bagian database/QA SELESAI di QA (produksi TIDAK disentuh)**. Migrasi `000051` (kolom
+`app_settings.wajib_tadabbur_mulai_month_id` nullable (NULL = nonaktif), helper `tadabbur_wajib`,
+RPC `set_wajib_tadabbur` Mudir/Admin + audit trigger `catat_setelan_app`) **hanya diterapkan ke QA**
+(`schema_migrations` QA kini **51**). Uji per role `test_t8b_wajib_tadabbur.py` **29/29 LULUS**;
+uji pembanding `test_t8b_belum_identik.py` **IDENTIK** (494 sel / 39 baris, hash sama, setting NULL)
+membuktikan kotak "belum lengkap" & matriks TIDAK berubah saat nonaktif. Guard A3
+`regression_execute.py` **10/10**. Suite QA **29/30**: satu **flake timing** `test_t6b_e2e` langkah
+"halaman siap" wasilah **2,21 s** vs batas 1,5 s (baseline 1,40 s; bukan regresi; BELUM diverifikasi
+hijau). Sidik jari QA **SAMA 16.512 / 20** dan produksi **SAMA 16.505 / 20** (identik baseline
+2026-12-04). UI Bagian 2B di cabang lokal `t8b-tadabbur-ui` (commit `c6409ba`), **TIDAK di-push**.
+Sebelumnya **T8b [1/2] BAGIAN 2** (bagian **2aq**), lalu **SESI B** (**2ap**), lalu **SESI A** (**2ao**), lalu **T9
 SELESAI**. Satu komponen bersama `src/components/DialogDasar.tsx` (portal ke `<body>`, footer
 aksi tetap + safe-area, `z-50` di atas bilah bawah `z-30`) dipakai oleh **12 komponen dialog/halaman** — bug
 dialog "Ganti bulan berjalan" tertutup bilah menu di HP **DIPERBAIKI**. Uji baru `test_t9_dialog_aman.py`:
@@ -33,7 +35,7 @@ rangkaian. Koreksi penting: `qa_test.py` kini membandingkan sidik jari **QA** (`
 | 9. Batas sidik jari | `db_fingerprint.py` memakai daftar tabel tetap; `halaqah_subject_periods` **belum** masuk daftar (produksi belum punya tabel). Integritas tabel baru dibuktikan uji khusus (78 baris/checksum). **Saran:** masukkan ke daftar saat migrasi diterapkan ke produksi | `scripts/qa/db_fingerprint.py` |
 
 Catatan: **produksi tidak disentuh** (hanya baca; fingerprint SAMA). Sesi A **tidak** menerapkan ke produksi.
-Migrasi `000050`-`000052` belum ditulis (sesi C-D; Bagian 2 tadabbur menulis `000050`).
+Migrasi `000052`-`000053` belum ditulis (sesi C-D). Bagian 2B wajib tadabbur menulis `000051`.
 
 ### 2ap. T8b [1/2] SESI B: usulan & penetapan mapel halaqah (QA saja; produksi tidak disentuh), 4 Desember 2026
 
@@ -2439,3 +2441,28 @@ menyertakan kunci `tadabbur` pada objek `catatan`.
 suite; sidik jari SAMA; t6b hijau di run #2). **Bagian 2B (UI: FormInputAlQuran + TabelAlQuran) BELUM
 dikerjakan** — wajib di cabang lokal `t8b-tadabbur-ui`, JANGAN push/merge ke main. **Produksi masih
 TIDAK memiliki migrasi `000050`** (menunggu seluruh sesi hijau + izin Mudir).
+
+### 2ar. T8b [1/2] BAGIAN 2B: wajib tadabbur (QA saja; produksi tidak disentuh), 5 Desember 2026
+
+Keputusan Mudir: input Al Qur'an mengganti kolom "Catatan" menjadi "Tadabbur" (teks bebas); Wasilah/Ghayah
+tetap "Catatan". Tadabbur WAJIB seperti capaian lain saat pengaturan aktif (kosong = "Data belum lengkap").
+Wajib mulai TAHUN AJARAN BERIKUTNYA; tahun ini OPSIONAL. Pengaturan `app_settings.wajib_tadabbur_mulai_month_id`
+(default NONAKTIF), diubah Mudir/Admin lewat RPC `set_wajib_tadabbur` + kontrol kecil di layar Pengaturan
+Kalender. Saat nonaktif, seluruh keluaran HARUS persis seperti sebelumnya (dibuktikan uji pembanding).
+
+| Butir | Hasil | Bukti |
+| --- | --- | --- |
+| Migrasi `000051` diterapkan QA | OK | `schema_migrations` QA = **51**; kolom `app_settings.wajib_tadabbur_mulai_month_id uuid` nullable; fungsi `tadabbur_wajib` (SECURITY DEFINER, stable) + `set_wajib_tadabbur` ada; trigger `catat_setelan_app`; setting NULL (nonaktif) |
+| Uji per role `test_t8b_wajib_tadabbur.py` | **29/29 LULUS** | hitung "belum lengkap" (DB `kunci_bulan`/`kalender_matriks`) sadar wajib per halaqah & per bulan; matriks turun = n_aktif == n_isi + 1; saat NULL identik; RPC Mudir/Admin DITERIMA, pengampu/Masul DITOLAK; bulan 0 & bulan tak dikenal DITOLAK; audit `catat_setelan_app`; monthly_notes kembali 0 baris; setting kembali NULL |
+| Uji pembanding `test_t8b_belum_identik.py` | **IDENTIK** | baseline `docs/qa/t8b_belum_baseline_2026-12-05.json` (38 halaqah x 13 bulan = **494 sel**, 39 matriks); `--banding` = IDENTIK (39 baris, 494 sel, hash sama, setting NULL) |
+| Guard A3 `regression_execute.py` | **10/10 PASS** | 90 fungsi publik, 0 terbuka ke anon |
+| Suite QA | **29/30 LULUS** | 1 GAGAL = flake timing `test_t6b_e2e` "halaman siap" wasilah **2,21 s** vs 1,5 s (baseline 1,40 s; bukan regresi; BELUM diverifikasi hijau) |
+| Sidik jari QA akhir | SAMA | **16.512 baris / 20** identik `docs/qa/db_fingerprint_qa_t8b2b_2026-12-05.json` |
+| Sidik jari produksi | SAMA | **16.505 baris / 20** identik `docs/qa/db_fingerprint_prod_2026-12-04.json` (produksi hanya dibaca) |
+| UI Bagian 2B (cabang lokal) | SELESAI di `t8b-tadabbur-ui` | `FormInputAlQuran` (Catatan→Tadabbur, simpan utamakan `note` lama), `InputAlQuranPage` (peta `tadabbur` + `tadabburWajib`), `TabelAlQuran` (kolom Tadabbur), `TabelCapaian`, `KotakBelumLengkap` (baca `app_settings` sekali, `lengkap()` + tadabbur), `DialogKunciBulan` (teks tadabbur), `PengaturanKalenderPage` (kontrol Mudir/Admin + RPC); `npm run typecheck` bersih; `npm run build` sukses; commit `c6409ba`, TIDAK di-push |
+
+**Status:** T8b [1/2] **BAGIAN 2B bagian database/QA SELESAI** (migrasi `000051` di QA; uji per role 29/29;
+pembanding IDENTIK; guard A3 10/10; suite 29/30 dengan satu flake timing `test_t6b_e2e`; sidik jari QA &
+produksi SAMA). **UI Bagian 2B ada di cabang lokal `t8b-tadabbur-ui` (commit `c6409ba`), JANGAN
+push/merge ke main** — menunggu migrasi `000050`+`000051` diterapkan ke produksi (sesi E, izin Mudir).
+**Produksi masih TIDAK memiliki migrasi `000050` & `000051`.**

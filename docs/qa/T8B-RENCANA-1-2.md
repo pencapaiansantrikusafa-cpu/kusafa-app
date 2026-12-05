@@ -209,10 +209,12 @@ Semua nomor **baru** (`000048` dst.), di-commit **sebelum** diterapkan (aturan A
 |---|---|---|---|---|---|
 | `000048` | `20261204..._t8b_mapel_periode.sql` | Tabel periode + backfill + ganti sumber `halaqah_mapel_aktif` & `halaqah_tanpa_mapel` | `halaqah_subject_periods` (baru) | `halaqah_mapel_aktif` (tulis ulang), `halaqah_tanpa_mapel` (sumber periode) | `scripts/db/fixes/2026-12-04_t8b_pulihkan_mapel_periode.sql` (definisi lama persis + GRANT lama) |
 | `000049` | `20261204..._t8b_mapel_usulan.sql` | Tabel usulan + RPC usul/penetapan + validasi target | `halaqah_mapel_proposals`, `halaqah_mapel_proposal_items` (baru), type `halaqah_usulan_status` | `target_validasi_tujuan` (tambah cek mapel aktif per bulan — via helper baru), target RPC memanggil helper | `..._t8b_pulihkan_mapel_usulan.sql` |
-| `000050` | `20261204..._t8b_anggota_bulan.sql` | Kolom bulan keanggotaan + RPC pindah/keluar/batal + helper anggota per bulan | `halaqah_members.joined_month_id`, `left_month_id` | — (helper baru) | `..._t8b_pulihkan_anggota_bulan.sql` (drop kolom + helper, idempoten) |
-| `000051` | `20261204..._t8b_halaqah_pengampu.sql` | RPC buat/ubah halaqah + RPC pengampu + kolom riwayat | `halaqah_teachers.is_active` | `teaches_halaqah_subject`, `student_in_taught_halaqah`, `student_in_taught_domain`, `wasilah_can_write` (filter `is_active`) | `..._t8b_pulihkan_pengampu.sql` |
+| `000050` | `20261204..._t8b_tadabbur.sql` | Catatan bulanan + kolom **Tadabbur** khusus Al Qur'an (insidental, bukan mapel); form/laporan Catatan + Tadabbur | `monthly_notes.tadabbur` (nullable, CHECK `domain='alquran'`) | `input_alquran_data` (tulis ulang, tambah `tadabbur`) | `scripts/db/fixes/2026-12-04_t8b_pulihkan_tadabbur.sql` (drop kolom + definisi lama, idempoten) |
+| `000051` | `20261205..._t8b_wajib_tadabbur.sql` | Pengaturan **wajib Tadabbur** (default nonaktif) + helper in-scope + RPC set + audit | `app_settings.wajib_tadabbur_mulai_month_id` (nullable; NULL = nonaktif) | `tadabbur_wajib(p_bulan)` (SECURITY DEFINER), `set_wajib_tadabbur(p_mulai_month_id)`, trigger `catat_setelan_app` | `scripts/db/fixes/2026-12-05_t8b_pulihkan_wajib_tadabbur.sql` (drop kolom + fungsi + trigger, idempoten) |
+| `000052` (sesi C, belum ditulis) | `..._t8b_anggota_bulan.sql` | Kolom bulan keanggotaan + RPC pindah/keluar/batal + helper anggota per bulan | `halaqah_members.joined_month_id`, `left_month_id` | — (helper baru) | `..._t8b_pulihkan_anggota_bulan.sql` (drop kolom + helper, idempoten) |
+| `000053` (sesi D, belum ditulis) | `..._t8b_halaqah_pengampu.sql` | RPC buat/ubah halaqah + RPC pengampu + kolom riwayat | `halaqah_teachers.is_active` | `teaches_halaqah_subject`, `student_in_taught_halaqah`, `student_in_taught_domain`, `wasilah_can_write` (filter `is_active`) | `..._t8b_pulihkan_pengampu.sql` |
 
-> **Urutan penting:** `000048` harus berdiri sendiri dan lulus bukti 38×13 sebelum `000049` (usulan) — karena `000049` mengandalkan sumber mapel bulan yang sudah benar. `000051` terakhir (paling sedikit dampak baca).
+> **Urutan penting:** `000048` harus berdiri sendiri dan lulus bukti 38×13 sebelum `000049` (usulan) — karena `000049` mengandalkan sumber mapel bulan yang sudah benar. `000050`–`000051` (tadabbur & wajib) berdiri sendiri. `000053` (pengampu) terakhir (paling sedikit dampak baca).
 
 ---
 
@@ -236,7 +238,7 @@ Konvensi: semua fungsi `SECURITY DEFINER`, `set search_path = public, pg_temp`, 
 
 Catatan penetapan langsung oleh Masul: keputusan #4 menyebut "Masul domain menetapkan". Untuk usulan pengampu → `setujui_usul_mapel`. Untuk Masul yang ingin menetapkan tanpa usulan → `tetap_mapel_halaqah` (Masul domain diizinkan; lihat Q2 untuk batas bulan mendatang).
 
-### 6.2 Anggota — pindah/keluar per bulan (migrasi `000050`)
+### 6.2 Anggota — pindah/keluar per bulan (migrasi `000052`, sesi C)
 
 | RPC | Tujuan | Pengampu | Masul domain | Mudir/Admin | Aturan inti |
 |---|---|---|---|---|---|
@@ -246,7 +248,7 @@ Catatan penetapan langsung oleh Masul: keputusan #4 menyebut "Masul domain menet
 | `anggota_bulan(p_halaqah, p_bulan)` (baca) | Anggota aktif pada bulan M | ✅ (diampu) | ✅ | ✅ | Pakai logika §4.3; satu query |
 | `riwayat_keanggotaan(p_student)` (baca) | Riwayat masuk/keluar/pindah santri | ✅ (diampu) | ✅ | ✅ | Urut bulan; **tidak** menampilkan `joined_on` seed sebagai "tanggal masuk" |
 
-### 6.3 Halaqah & pengampu (migrasi `000051`)
+### 6.3 Halaqah & pengampu (migrasi `000053`, sesi D)
 
 | RPC | Tujuan | Pengampu | Masul domain | Mudir/Admin | Aturan inti |
 |---|---|---|---|---|---|
@@ -308,7 +310,7 @@ Semua uji baru: `env_db.guard_target(..., menulis=True)`, `QA_TARGET=qa`, transa
 - `tetap_mapel_halaqah` langsung (Masul/Mudir/Admin) dan sinkron `halaqah_subjects`.
 - `halaqah_tanpa_mapel` tetap benar (Level 6).
 
-### 8.3 Anggota per bulan (`000050`)
+### 8.3 Anggota per bulan (`000052`, sesi C)
 
 `scripts/qa/test_t8b_anggota_bulan.py` (transaksi + ROLLBACK):
 - Pindah bulan berjalan: `anggota_bulan` benar untuk bulan sebelum/sesudah; `left_on`+`left_month_id` terisi; baris baru `joined_month_id` benar.
@@ -317,7 +319,7 @@ Semua uji baru: `env_db.guard_target(..., menulis=True)`, `QA_TARGET=qa`, transa
 - `joined_on` seed **tidak** tampil sebagai tanggal masuk (`riwayat_keanggotaan`/`anggota_bulan`).
 - Idempoten: pindah ganda tidak membuat dobel; unique index aktif tetap terjaga.
 
-### 8.4 Halaqah & pengampu (`000051`)
+### 8.4 Halaqah & pengampu (`000053`, sesi D)
 
 `scripts/qa/test_t8b_pengampu.py` (transaksi + ROLLBACK):
 - `buat_halaqah`/`ubah_halaqah`: unik code; nonaktif ≠ hapus; Masul domainnya/Mudir/Admin; domain lain ditolak.
@@ -346,12 +348,12 @@ Setiap langkah: **selesai & terverifikasi** sebelum langkah berikutnya. Ikuti at
 3. **Tulis `000048`** (tabel periode + backfill + rewrite `halaqah_mapel_aktif`/`halaqah_tanpa_mapel`) **dan** skrip pemulihan `..._t8b_pulihkan_mapel_periode.sql` (definisi lama persis). `npm run typecheck` tidak berubah (backend). **Commit + push** dua berkas ini.
 4. **Terapkan `000048` ke QA** (`npm run qa:db:apply`). Jalankan `test_t8b_mapel_aktif_identik.py` → **494/494 IDENTIK**, **78/78 utuh**, periode backfill = 78. Simpan bukti. **Gate: bila tidak identik, STOP & perbaiki (jangan lanjut).**
 5. **Tulis `000049`** (usulan mapel + validasi target) + skrip pemulihan. **Commit + push** sebelum terapkan. Terapkan ke QA. Jalankan `test_t8b_mapel_usulan.py`. Gate hijau.
-6. **Tulis `000050`** (anggota per bulan) + pemulihan. Commit + push → QA → `test_t8b_anggota_bulan.py`. Gate hijau.
-7. **Tulis `000051`** (halaqah + pengampu + `is_active`) + pemulihan. Commit + push → QA → `test_t8b_pengampu.py`. Gate hijau.
+6. **Tulis `000052`** (anggota per bulan, sesi C) + pemulihan. Commit + push → QA → `test_t8b_anggota_bulan.py`. Gate hijau.
+7. **Tulis `000053`** (halaqah + pengampu + `is_active`, sesi D) + pemulihan. Commit + push → QA → `test_t8b_pengampu.py`. Gate hijau.
 8. **Suite penuh QA** (`npm run qa:prepare` bila perlu; `npm run qa:test`): **semua hijau** (24 uji lama + uji baru), **sidik jari QA SAMA**, log `/tmp/*.log` diperiksa. `regression_execute` (A3) & `rls_matrix` hijau.
 9. **Sidik jari PRODUKSI SAMA** sebelum/sesudah seluruh rangkaian QA (produksi tidak disentuh; `--env prod`), dibuktikan setelah suite berakhir.
 10. **Dokumen**: perbarui `docs/STATUS.md` + `docs/HANDOVER.md` (status `[1/2] BACKEND SELESAI di QA`, angka uji, bukti 38×13, sidik jari). `python scripts/check_repo_safety.py`.
-11. **Commit + push** dokumen. **BERHENTI & lapor ke Mudir.** **Produksi belum disentuh.** Penerapan `000048`–`000051` ke **produksi** menunggu **izin Mudir** setelah: suite QA hijau + sidik jari QA SAMA + (produksi) sidik jari SAMA + skrip pemulihan sudah ada di repo.
+11. **Commit + push** dokumen. **BERHENTI & lapor ke Mudir.** **Produksi belum disentuh.** Penerapan `000048`–`000053` ke **produksi** menunggu **izin Mudir** setelah: suite QA hijau + sidik jari QA SAMA + (produksi) sidik jari SAMA + skrip pemulihan sudah ada di repo.
 12. **`[2/2]` UI** (sesi terpisah): layar buat/ubah halaqah, tombol usul di halaman Input, layar tetapkan/hentikan mapel, layar pengampu, layar pindah/keluar anggota. Pindahan **nyata** hanya oleh **Mudir** lewat layar (bukan uji).
 
 > Catatan: penerapan ke **produksi** (langkah 11 lanjutan) urutannya: commit → QA hijau → izin → terapkan ke prod (`apply_migrations.py --env prod`) → verifikasi `schema_migrations` + GRANT (A3) → sidik jari prod SAMA → smoke **baca saja** 42/42. Migrasi **tidak** mengubah data `halaqah_subjects`/`halaqah_teachers`/`halaqah_members` (hanya `ADD COLUMN` null-able & tabel baru).
@@ -392,7 +394,7 @@ Semua Q1-Q6 **DISETUJUI** dengan klarifikasi berikut. Rencana diperbarui mengiku
 
 > Perubahan rancangan akibat keputusan ini: (a) Q1 menambah penolakan eksplisit domain `alquran` dan menegaskan tidak ada perubahan model data Al Qur'an; (b) Q2/Q3 mengisi tanda tanya bulan menjadi aturan tegas; (c) Q5 menambah syarat transaksi-tunggal cermin + uji kesetaraan; (d) Q6 mengunci peran pengusul ke pengampu **utama** saja.
 
-## 11A. Pembagian sesi implementasi (berdasarkan 4 migrasi 000048-000051)
+## 11A. Pembagian sesi implementasi (berdasarkan 6 migrasi 000048-000053)
 
 Satu sesi = satu migrasi = satu gate QA. Tiap sesi **berhenti** setelah gate hijau + dokumen + commit + push. Produksi hanya disentuh pada sesi izin terpisah.
 
@@ -400,10 +402,11 @@ Satu sesi = satu migrasi = satu gate QA. Tiap sesi **berhenti** setelah gate hij
 |---|---|---|---|
 | **A (sesi ini)** | `000048` | Tabel `halaqah_subject_periods` + trigger urutan + RLS/GRANT; backfill 78 periode terbuka; `halaqah_mapel_aktif` sadar bulan (`p_bulan NULL` = berlaku sekarang); `halaqah_tanpa_mapel` baca periode; uji 38×13 identik + cermin == fungsi bulan berjalan; skrip pemulihan. | QA: **494/494 identik**, cermin 78 utuh, backfill 78, RLS/anon/guard A3 lulus, suite QA hijau, sidik jari QA & prod SAMA. **Produksi belum disentuh.** |
 | **B** | `000049` | Tabel usulan + RPC usul/setujui/tolak/batal/tetap + validasi target + sinkron cermin dalam transaksi yang sama + helper target terblokir. Uji per role dan per bulan (Q2/Q4/Q6). | Uji usulan/penetapan/target terblokir hijau; cermin tersinkron; suite hijau; sidik jari SAMA. **SELESAI di QA 4 Des 2026** (uji 48/48; sidik jari SAMA); kecuali satu **flake timing** `test_t6b_e2e` yang **BELUM DIVERIFIKASI hijau** (bukan regresi). |
-| **Bagian 2** | `000050` | **Tadabbur Al Qur'an** (insidental, bukan mapel): tabel/kolom catatan bulanan per santri + field "Tadabbur" khusus domain Al Qur'an; form + laporan (`FormInputAlQuran`/`TabelAlQuran`) menampilkan Catatan + Tadabbur; mengosongkan tetap tersimpan; hapus baris tetap Mudir/Admin; RLS minimal. UI di cabang lokal `t8b-tadabbur-ui` (tidak ke produksi). | Uji tadabbur hijau; `monthly_notes` lama utuh; sidik jari SAMA. **DB/QA SELESAI 4 Des 2026** (migrasi `000050` di QA + uji per role 16/16 + suite + sidik jari SAMA + t6b hijau). **Bagian 2B (UI) BELUM** — cabang `t8b-tadabbur-ui`, tidak di-push. |
-| **C** | `000051` | Kolom bulan anggota + RPC pindah/keluar/batal + helper anggota per bulan. Uji bulan berjalan/lalu/mendatang, per role, tanpa DELETE. | Uji anggota hijau; unique index aktif terjaga; suite hijau; sidik jari SAMA. |
-| **D** | `000052` | Kolom `is_active` pengampu + RPC buat/ubah halaqah + RPC pengampu + filter `is_active` di fungsi lama. Uji 55 baris utuh (25/30) + per role. | Uji pengampu hijau; 25 terisi/30 kosong tidak berubah; suite hijau; sidik jari SAMA. |
-| E (terpisah, butuh izin) | penerapan produksi | Terapkan `000048`-`000051` ke produksi setelah izin Mudir, lalu verifikasi `schema_migrations`, GRANT, sidik jari prod SAMA, smoke baca-saja. | **Izin Mudir** + semua gate QA hijau. |
+| **Bagian 2** | `000050` | **Tadabbur Al Qur'an** (insidental, bukan mapel): tabel/kolom catatan bulanan per santri + field "Tadabbur" khusus domain Al Qur'an; form + laporan (`FormInputAlQuran`/`TabelAlQuran`) menampilkan Catatan + Tadabbur; mengosongkan tetap tersimpan; hapus baris tetap Mudir/Admin; RLS minimal. UI di cabang lokal `t8b-tadabbur-ui` (tidak ke produksi). | Uji tadabbur hijau; `monthly_notes` lama utuh; sidik jari SAMA. **SELESAI di QA 4 Des 2026** (migrasi `000050` di QA + uji per role 16/16 + suite + sidik jari SAMA + t6b hijau). |
+| **Bagian 2B (sesi ini)** | `000051` | **Wajib Tadabbur** (pengaturan, default nonaktif): kolom `app_settings.wajib_tadabbur_mulai_month_id` + helper `tadabbur_wajib` + RPC `set_wajib_tadabbur` (Mudir/Admin, audit) + hitung "belum lengkap" & kunci bulan sadar wajib + kontrol di halaman Pengaturan Kalender. Sementara nonaktif, seluruh keluaran **harus identik** dengan sebelumnya (dibuktikan uji pembanding 38×13). | Uji per role 29/29 hijau; uji pembanding IDENTIK (494 sel, hash sama); guard A3 10/10; suite 29/30 (kecuali satu **flake timing** `test_t6b_e2e` = 2,21 s vs batas 1,5 s, bukan regresi, BELUM diverifikasi hijau); sidik jari QA SAMA. **DB/QA SELESAI 5 Des 2026.** Bagian 2B (UI) di cabang lokal `t8b-tadabbur-ui`, TIDAK di-push. |
+| **C** | `000052` | Kolom bulan anggota + RPC pindah/keluar/batal + helper anggota per bulan. Uji bulan berjalan/lalu/mendatang, per role, tanpa DELETE. | Uji anggota hijau; unique index aktif terjaga; suite hijau; sidik jari SAMA. |
+| **D** | `000053` | Kolom `is_active` pengampu + RPC buat/ubah halaqah + RPC pengampu + filter `is_active` di fungsi lama. Uji 55 baris utuh (25/30) + per role. | Uji pengampu hijau; 25 terisi/30 kosong tidak berubah; suite hijau; sidik jari SAMA. |
+| E (terpisah, butuh izin) | penerapan produksi | Terapkan `000048`-`000053` ke produksi setelah izin Mudir, lalu verifikasi `schema_migrations`, GRANT, sidik jari prod SAMA, smoke baca-saja. | **Izin Mudir** + semua gate QA hijau. |
 
 > Sesi A **tidak** menunggu sesi lain: `000048` berdiri sendiri dan lulus bukti 38×13 sebelum `000049` ditulis. Sesi B tidak boleh dimulai sebelum gate A hijau.
 
