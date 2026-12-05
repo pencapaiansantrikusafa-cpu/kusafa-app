@@ -17,13 +17,27 @@
 - **Suite QA 29/30**: satu **flake timing** `test_t6b_e2e` langkah "halaman siap" wasilah **2,21 s** vs batas
   1,5 s (baseline 1,40 s; bukan regresi; **BELUM diverifikasi hijau**). Sidik jari QA **SAMA 16.512 / 20**;
   produksi **SAMA 16.505 / 20**.
-- **UI Bagian 2B SELESAI di cabang lokal `t8b-tadabbur-ui` (commit `c6409ba`, TIDAK di-push):**
+- **UI Bagian 2B SELESAI di cabang lokal `t8b-tadabbur-ui` (commit `c6409ba` + perbaikan `45ac783`,
+  TIDAK di-push):**
   `FormInputAlQuran` (Catatan→Tadabbur, simpan utamakan `note` lama), `InputAlQuranPage` (peta `tadabbur` +
   `tadabburWajib`), `TabelAlQuran` (kolom Tadabbur), `TabelCapaian`, `KotakBelumLengkap` (baca `app_settings`
   sekali, `lengkap()` + tadabbur), `DialogKunciBulan` (teks tadabbur), `PengaturanKalenderPage` (kontrol
   Mudir/Admin + RPC `set_wajib_tadabbur`). `npm run typecheck` bersih; `npm run build` sukses.
-- **BERIKUTNYA: E2E UI tadabbur di cabang lokal + verifikasi flake `test_t6b_e2e`**, lalu lapor ke Mudir untuk
+  Perbaikan `45ac783`: (1) nama RPC diperbaiki `set_wajib_tadabur` → `set_wajib_tadabbur` (dua huruf b,
+  sesuai migrasi `000051`; sebelumnya UI memanggil nama salah sehingga kontrol Pengaturan pasti gagal);
+  (2) pengosongan tadabbur tetap tersimpan (baris `monthly_notes` lama di-upsert walau tadabbur & note
+  kosong, memakai flag `adaCatatan`) — sebelumnya mengosongkan tadabbur saat `note` juga kosong tidak
+  menghapus `tadabbur` di DB.
+- **E2E UI `test_t8b_wajib_tadabbur_ui.py` 16/16 LULUS** (di cabang, dist-qa cabang): nonaktif = label tanpa
+  "(wajib)" + badge terbaca; aktivasi lewat kontrol UI = setting non-NULL, label "(wajib)", badge
+  "belum lengkap" BERTAMBAH, kartu "Aktif mulai"; matikan = kembali nonaktif; Mudir isi + `note`
+  DIPERTAHANKAN + kosongkan → NULL; Masul Al Quran menulis; laporan kolom TADABBUR; elementFromPoint OK;
+  konsol bersih; data & setting dipulihkan persis.
+- **BERIKUTNYA: verifikasi flake `test_t6b_e2e`**, lalu lapor ke Mudir untuk
   izin penerapan `000050`+`000051` ke produksi (sesi E). **Produksi belum disentuh.**
+- **Urutan merge UI (HANYA setelah izin Mudir):** terapkan migrasi `000050` + `000051` ke produksi
+  dulu (sesi E), baru merge cabang `t8b-tadabbur-ui` ke `main` (menggabungkan `c6409ba` + `45ac783`).
+  JANGAN merge UI ke `main` sebelum migrasinya ada di produksi.
 - **Pertanyaan terbuka untuk Mudir:** apakah "wajib mulai tahun ajaran berikutnya, default nonaktif (NULL)" dan
   UI tetap di cabang sampai izin Mudir sudah sesuai? (Tidak ada rancangan lain yang menunggu selain ini.)
 

@@ -23,12 +23,19 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 - **Suite QA 29/30**: satu **flake timing** `test_t6b_e2e` "halaman siap" wasilah 2,21 s vs batas 1,5 s
   (baseline 1,40 s; bukan regresi; BELUM diverifikasi hijau). Sidik jari QA SAMA 16.512/20 & produksi
   SAMA 16.505/20.
-- **UI Bagian 2B** (cabang lokal `t8b-tadabbur-ui`, commit `c6409ba`, **TIDAK di-push**): FormInputAlQuran
-  (Catatan→Tadabbur, simpan utamakan `note` lama), InputAlQuranPage (peta `tadabbur` + `tadabburWajib`),
-  TabelAlQuran (kolom Tadabbur), TabelCapaian, KotakBelumLengkap (baca `app_settings` sekali, `lengkap()` +
-  tadabbur), DialogKunciBulan (teks tadabbur), PengaturanKalenderPage (kontrol Mudir/Admin + RPC).
-  typecheck bersih; build sukses. UI hanya di-merge setelah `000050`+`000051` diterapkan ke produksi
-  (sesi E, izin Mudir).
+- **UI Bagian 2B** (cabang lokal `t8b-tadabbur-ui`, commit `c6409ba` + perbaikan `45ac783`, **TIDAK
+  di-push**): FormInputAlQuran (Catatan→Tadabbur, simpan utamakan `note` lama), InputAlQuranPage
+  (peta `tadabbur` + `tadabburWajib`), TabelAlQuran (kolom Tadabbur), TabelCapaian, KotakBelumLengkap
+  (baca `app_settings` sekali, `lengkap()` + tadabbur), DialogKunciBulan (teks tadabbur),
+  PengaturanKalenderPage (kontrol Mudir/Admin + RPC). typecheck bersih; build sukses.
+  Perbaikan `45ac783`: nama RPC `set_wajib_tadabur` → `set_wajib_tadabbur` (dua b, sesuai migrasi) dan
+  pengosongan tadabbur tetap tersimpan (flag `adaCatatan`).
+- **E2E UI `test_t8b_wajib_tadabbur_ui.py` 16/16 LULUS** (di cabang): nonaktif = label tanpa "(wajib)";
+  aktivasi lewat kontrol UI (RPC) = label "(wajib)", badge "belum lengkap" BERTAMBAH, kartu "Aktif mulai";
+  Mudir isi + `note` DIPERTAHANKAN + kosongkan → NULL; Masul Al Quran menulis; laporan kolom TADABBUR;
+  elementFromPoint OK; data & setting dipulihkan persis.
+- **Urutan merge UI (HANYA setelah izin Mudir):** terapkan migrasi `000050` + `000051` ke produksi dulu
+  (sesi E), baru merge `t8b-tadabbur-ui` ke `main`. JANGAN merge UI sebelum migrasinya ada di produksi.
 
 ---
 
