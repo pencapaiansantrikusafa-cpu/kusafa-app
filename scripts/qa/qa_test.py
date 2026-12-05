@@ -58,6 +58,8 @@ SUITE = [
     ("test_t8b_mapel_periode_roles.py", False, 300),
     ("test_t8b_mapel_usulan.py", False, 600),
     ("test_t8b_tadabbur.py", False, 600),
+    ("test_t8b_wajib_tadabbur.py", False, 300),
+    ("test_t8b_belum_identik.py", False, 300),
     ("test_t7c_target_tujuan.py", False, 600),
     ("test_t7c_simpan_gabungan.py", False, 600),
     ("test_t7h_target_usulan.py", False, 600),

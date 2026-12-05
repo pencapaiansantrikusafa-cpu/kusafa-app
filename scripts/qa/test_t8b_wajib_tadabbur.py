@@ -321,12 +321,13 @@ def skenario_matriks_naik():
 
 
 def skenario_matriks_turun():
-    """Setelah tadabbur diisi, kalender_matriks kembali ke nilai NULL."""
-    siapkan_tx()
+    """Mengisi tadabbur halaqah uji mengurangi hitungan matriks aktif tepat 1."""
+    siapkan_tx()  # kehadiran lengkap, tadabbur kosong, pengaturan = m_start (aktif)
     c.execute("update public.app_settings set wajib_tadabbur_mulai_month_id=null where id=1")
     n_null = matriks_belum(m_id, "alquran")
     c.execute("update public.app_settings set wajib_tadabbur_mulai_month_id=%s::uuid "
               "where id=1", (m_start,))
+    n_aktif = matriks_belum(m_id, "alquran")
     c.execute("""
       insert into public.monthly_notes (student_id, month_id, domain, note, tadabbur)
       select hm.student_id, %s::uuid, 'alquran', '', 'isi'
@@ -334,7 +335,7 @@ def skenario_matriks_turun():
       where hm.halaqah_id=%s and hm.left_on is null
       on conflict (student_id, month_id, domain) do update set tadabbur='isi'""", (m_id, hh_id))
     n_isi = matriks_belum(m_id, "alquran")
-    return n_isi == n_null, f"NULL={n_null} isi={n_isi}"
+    return n_aktif == n_isi + 1, f"NULL={n_null} aktif={n_aktif} isi={n_isi}"
 
 
 def skenario_kunci():
@@ -369,7 +370,7 @@ for nama, fn in [
     ("wajib aktif: wasilah tidak terpengaruh", skenario_wasilah_aman),
     ("wajib aktif: ghayah tidak terpengaruh", skenario_ghayah_aman),
     ("wajib aktif: kalender_matriks alquran naik", skenario_matriks_naik),
-    ("wajib aktif: tadabbur isian mengembalikan matriks", skenario_matriks_turun),
+    ("wajib aktif: isi tadabbur mengurangi matriks tepat 1", skenario_matriks_turun),
     ("wajib aktif: kunci_bulan sama dengan kalender_matriks", skenario_kunci),
     ("pengaturan NULL: identik perilaku lama", skenario_null_identik),
 ]:
