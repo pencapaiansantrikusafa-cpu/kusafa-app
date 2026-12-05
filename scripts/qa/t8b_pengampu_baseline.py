@@ -241,9 +241,14 @@ def utama() -> int:
     # ---- banding ----
     base = json.loads(pathlib.Path(a.banding).read_text(encoding="utf-8"))
     beda: list[str] = []
-    for k in ("jumlah_pengampu", "jumlah_halaqah", "jumlah_bulan", "hash_total"):
+    # hash_total sengaja TIDAK dibandingkan: ia memuat hash_per_baris yang
+    # memakai md5(t::text) -> berubah wajar saat kolom is_active ditambahkan.
+    # Yang dibandingkan: seluruh komponen fungsional + checksum kolom lama.
+    for k in ("jumlah_pengampu", "jumlah_halaqah", "jumlah_bulan"):
         if base.get(k) != hasil.get(k):
             beda.append(f"{k}: {base.get(k)} -> {hasil.get(k)}")
+    if base.get("fungsi_baca_pengampu") != hasil["fungsi_baca_pengampu"]:
+        beda.append("fungsi_baca_pengampu (wasilah_input_boot) berubah")
     if base.get("status_halaqah") != hasil["status_halaqah"]:
         beda.append("status_halaqah berubah")
     if base.get("halaqah_teachers", {}).get("jumlah") != n_teachers:
@@ -267,7 +272,8 @@ def utama() -> int:
             print("  -", x)
         return 1
     print(f"IDENTIK dengan baseline: {len(akses)} pengampu, {n_sel} sel mapel per pengampu, "
-          f"{n_teachers} baris halaqah_teachers (kolom lama utuh), hash_total sama.")
+          f"{n_teachers} baris halaqah_teachers (kolom lama utuh), "
+          f"fungsi baca pengampu (wasilah_input_boot) sama.")
     return 0
 
 
