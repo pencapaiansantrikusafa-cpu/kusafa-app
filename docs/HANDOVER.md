@@ -32,7 +32,8 @@
   "(wajib)" + badge terbaca; aktivasi lewat kontrol UI = setting non-NULL, label "(wajib)", badge
   "belum lengkap" BERTAMBAH, kartu "Aktif mulai"; matikan = kembali nonaktif; Mudir isi + `note`
   DIPERTAHANKAN + kosongkan → NULL; Masul Al Quran menulis; laporan kolom TADABBUR; elementFromPoint OK;
-  konsol bersih; data & setting dipulihkan persis.
+  konsol bersih; data & setting dipulihkan persis. Sanity 360px: label "Tadabbur" ada + textarea bisa
+  diklik (setelah scroll).
 - **BERIKUTNYA: verifikasi flake `test_t6b_e2e`**, lalu lapor ke Mudir untuk
   izin penerapan `000050`+`000051` ke produksi (sesi E). **Produksi belum disentuh.**
 - **Urutan merge UI (HANYA setelah izin Mudir):** terapkan migrasi `000050` + `000051` ke produksi
