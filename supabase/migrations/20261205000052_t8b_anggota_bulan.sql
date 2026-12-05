@@ -172,20 +172,20 @@ declare
   v_domain public.domain_kind;
   v_domain_tujuan public.domain_kind;
 begin
-  select hm.halaqah_id, h.domain into v_halaqah_lama, v_domain
-  from public.halaqah_members hm
-  join public.halaqahs h on h.id = hm.halaqah_id
-  where hm.student_id = p_student and hm.left_on is null
-  order by hm.id limit 1;
-  if v_halaqah_lama is null then
-    raise exception 'Santri tidak memiliki keanggotaan aktif.';
-  end if;
-  if p_halaqah_tujuan = v_halaqah_lama then
-    raise exception 'Halaqah tujuan sama dengan halaqah saat ini.';
-  end if;
   select domain into v_domain_tujuan from public.halaqahs where id = p_halaqah_tujuan;
   if v_domain_tujuan is null then
     raise exception 'Halaqah tujuan tidak ditemukan.';
+  end if;
+  select hm.halaqah_id, h.domain into v_halaqah_lama, v_domain
+  from public.halaqah_members hm
+  join public.halaqahs h on h.id = hm.halaqah_id
+  where hm.student_id = p_student and h.domain = v_domain_tujuan and hm.left_on is null
+  order by hm.id limit 1;
+  if v_halaqah_lama is null then
+    raise exception 'Santri tidak memiliki keanggotaan aktif di domain halaqah tujuan.';
+  end if;
+  if p_halaqah_tujuan = v_halaqah_lama then
+    raise exception 'Halaqah tujuan sama dengan halaqah saat ini.';
   end if;
   if v_domain_tujuan <> v_domain then
     raise exception 'Pindah hanya boleh dilakukan di dalam domain yang sama.';
