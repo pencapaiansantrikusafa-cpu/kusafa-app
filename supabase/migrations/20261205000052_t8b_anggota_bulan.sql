@@ -580,7 +580,7 @@ begin
     'kini', v_kini,
     'setelah', v_setelah
   );
-end $function$
+end $function$;
 
 
 CREATE OR REPLACE FUNCTION public.wasilah_input_form(p_halaqah uuid, p_bulan uuid)
@@ -804,7 +804,7 @@ begin
     'bulan_depan', v_bulan_depan,
     'tanpa_mapel', v_tanpa_mapel
   );
-end $function$
+end $function$;
 
 
 CREATE OR REPLACE FUNCTION public.wasilah_simpan_gabungan(p_halaqah uuid, p_bulan uuid, p_capaian jsonb, p_target jsonb, p_konfirmasi boolean DEFAULT false)
@@ -1072,7 +1072,7 @@ begin
     'target_disetujui_tetap', v_target_tetap,
     'di_bawah_capaian', v_bawah
   );
-end $function$
+end $function$;
 
 
 -- ----------------------------------------------------------------------------
