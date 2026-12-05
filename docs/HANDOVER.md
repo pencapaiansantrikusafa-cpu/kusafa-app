@@ -1,6 +1,30 @@
 # HANDOVER - serah terima KUSAFA
 
-**T8b [1/2] BAGIAN 2B (wajib tadabbur) bagian database/QA SELESAI di QA (5 Desember 2026; produksi TIDAK disentuh).**
+**T8b [1/2] SESI C (anggota halaqah per bulan) bagian database/QA DIJALANKAN DI QA (5 Desember 2026; produksi TIDAK disentuh).**
+- Migrasi **`000052`** (kolom `halaqah_members.joined_month_id`/`left_month_id`; trigger
+  `halaqah_members_satu_aktif`; helper `anggota_boleh_ubah`; RPC `pindah_santri`/`keluar_anggota`/
+  `batalkan_keluar`/`anggota_bulan`/`riwayat_keanggotaan`; `mapel_tuntas`+`input_alquran_data`+
+  `wasilah_input_form`+`wasilah_simpan_gabungan` sadar bulan) diterapkan **hanya ke QA**
+  (`schema_migrations` QA = **52**). Skrip pemulihan: `scripts/db/fixes/2026-12-05_t8b_pulihkan_anggota_bulan.sql`
+  (idempoten). **Produksi belum punya `000052`.**
+- Uji **`scripts/qa/test_t8b_anggota_bulan.py` 22/22 LULUS** (masuk suite): hak per role, bulan
+  berjalan/lalu/mendatang, semantic bulan, trigger satu-aktif, atomik. Data uji dipulihkan (sidik jari
+  SAMA, `halaqah_members` tetap 324 baris).
+- Bukti identik: `docs/qa/t8b_anggota_baseline_2026-12-05.json` (38 halaqah × 324 anggota; `mapel_tuntas`
+  1014 sel hash `82393a5ba479fc1197c79ddd8921c072`); setelah migrasi `anggota_bulan(h,m)` == baseline untuk
+  semua halaqah × bulan; `mapel_tuntas` hash SAMA; 324 baris & checksum kolom lama utuh. **0 riwayat pindah
+  di produksi** → perilaku fungsi identik.
+- Guard A3 **`regression_execute.py` 10/10 PASS** (0 fungsi publik terbuka ke anon; RLS aktif).
+- Perbaikan `pindah_santri`: keanggotaan aktif dicari di **domain halaqah tujuan** (ditemukan uji).
+- Sidik jari: QA **16.512 / 20** (satu selisih dijelaskan: checksum `halaqah_members` berubah karena 2
+  kolom baru, baris tetap 324); produksi **SAMA 16.505 / 20** (baseline 2026-12-04).
+- **Suite QA penuh 31/31 LULUS** (percobaan pertama: 8 E2E gagal karena server dist-qa mati di tengah
+  suite; ulang bersih 31/31; bukan regresi). Sidik jari QA **SAMA 16.512 / 20**; produksi **SAMA 16.505 / 20**.
+- **BERIKUTNYA:** lapor ke Mudir. Sesi C diikuti **SESI D** (`000053` pengampu/halaqah).
+  **Produksi belum disentuh.**
+- (Bagian 2B wajib-tadabbur tetap di cabang `t8b-tadabbur-ui`, TIDAK di-push; menunggu sesi E.)
+
+
 - Migrasi **`000051`** (kolom `app_settings.wajib_tadabbur_mulai_month_id uuid` nullable, NULL = nonaktif;
   helper `tadabbur_wajib(p_bulan)` SECURITY DEFINER stable; RPC `set_wajib_tadabbur(p_mulai_month_id)`
   Mudir/Admin; trigger audit `catat_setelan_app`) diterapkan **hanya ke QA** (`schema_migrations` QA = **51**).

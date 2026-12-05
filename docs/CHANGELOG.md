@@ -5,6 +5,32 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 5 Desember 2026 - T8b [1/2] SESI C: anggota halaqah per bulan (QA saja; produksi tidak disentuh)
+
+- **Migrasi `000052`** (hanya QA; `schema_migrations` QA = 52): kolom `halaqah_members.joined_month_id` /
+  `left_month_id` (uuid, FK `hijri_months`, NULL = sejak awal / masih aktif); backfill TANPA mengubah baris
+  lama (324 baris = sejak awal, `joined_month_id` NULL; `left_on` 0 baris → `left_month_id` NULL);
+  trigger `halaqah_members_satu_aktif` (satu keanggotaan aktif per santri per domain per bulan, interval
+  setengah-terbuka [ord(masuk), ord(keluar))); helper `anggota_boleh_ubah(domain, bulan, setuju)` (bulan
+  berjalan = Masul domain/Mudir-Admin; bulan lalu = Mudir-Admin + konfirmasi; mendatang DITOLAK semua);
+  RPC `pindah_santri` / `keluar_anggota` / `batalkan_keluar` (tanpa DELETE, atomik, domain sama);
+  RPC baca `anggota_bulan` / `riwayat_keanggotaan`; `mapel_tuntas`, `input_alquran_data`,
+  `wasilah_input_form`, `wasilah_simpan_gabungan` dibuat **sadar bulan** (create or replace, GRANT terjaga).
+  Skrip pemulihan: `scripts/db/fixes/2026-12-05_t8b_pulihkan_anggota_bulan.sql` (idempoten).
+  **Produksi belum punya `000052`.**
+- **Uji baru `test_t8b_anggota_bulan.py` 22/22 LULUS** (masuk suite): hak per role (Masul domain BOLEH,
+  domain lain/Musyrif/Mudarris/anon DITOLAK; Mudir/Admin BOLEH); bulan lalu hanya Mudir-Admin + konfirmasi;
+  bulan mendatang DITOLAK semua; semantic bulan (pindah: baris lama `left_on`+`left_month_id` terisi,
+  tidak dihapus, baris baru `joined_month_id`; `anggota_bulan` bulan lalu masih memuat santri di halaqah
+  lama, bulan berjalan di halaqah baru); capaian lama (progress_entries) tetap di halaqah lama; keluar lalu
+  `batalkan_keluar` mengembalikan; trigger menolak dua keanggotaan aktif tumpang tindih; atomik.
+- **Perbaikan `pindah_santri`** (ditemukan uji): keanggotaan aktif dicari **di domain halaqah tujuan**
+  (sebelumnya `order by id limit 1` bisa memilih domain lain → "domain sama" keliru).
+- **Guard A3 `regression_execute.py` 10/10 PASS** (0 fungsi publik terbuka ke anon; RLS aktif).
+- **Bukti identik**: baseline `docs/qa/t8b_anggota_baseline_2026-12-05.json` (38 halaqah × 324 anggota;
+  `mapel_tuntas` 1014 sel hash `82393a5b...`); setelah migrasi `anggota_bulan(h,m)` == baseline untuk semua
+  halaqah × bulan; `mapel_tuntas` hash SAMA; 324 baris & checksum kolom lama utuh.
+
 ## 5 Desember 2026 - T8b [1/2] BAGIAN 2B: wajib tadabbur (QA saja; produksi tidak disentuh)
 
 - **Migrasi `000051`** (hanya QA; `schema_migrations` QA = 51): kolom `app_settings.wajib_tadabbur_mulai_month_id

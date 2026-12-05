@@ -1,0 +1,410 @@
+{
+  "anggota_per_halaqah": {
+    "HLQ-PA-1": [
+      "5a25ab5f-3fc6-5516-b65c-be5ec0fd10be",
+      "5acc11bd-9e96-5855-b9c4-e421cb9e3c62",
+      "8bffa922-05dc-5f7e-8227-7bfa258e63c6",
+      "8fcc3fe2-0db0-546f-ba3a-94753077a0b8",
+      "e61e4132-44b6-5511-86e1-a5a0acb04179",
+      "edb843a0-2413-5dad-a358-cf5b09416fb3",
+      "f08b69f4-91c7-5782-80c6-2a0f9c57146b"
+    ],
+    "HLQ-PA-2": [
+      "2edd050b-07e2-569a-8ff2-69147ce2f826",
+      "35293b78-70c9-51b4-a142-7b0a31336b3d",
+      "4b970187-cdbe-55a6-9dc3-d965c01368f7",
+      "899224c3-c788-55f8-a6f0-6cef948aecb8",
+      "8d221959-f1e7-591c-ab9f-8d2b413ae7e8",
+      "90f7c0ba-3c81-5622-bff0-ebce7c5d9822",
+      "ac185359-7d16-567c-bb4c-60c188a3985e",
+      "d10602e3-c2f1-5c36-8dfa-e9a5a132bb4a",
+      "eaab5744-32c3-50f5-a1c3-9ba22c04af13"
+    ],
+    "HLQ-PA-3": [
+      "30abe651-9e49-5ec7-a5af-8374c2156c95",
+      "30d62cbd-1d4f-5443-8ac8-1c4ddd650fba",
+      "702cdabc-c4ce-5f20-97b8-39142d8887df",
+      "758582fe-7b3a-5a44-b280-83881fbf7c4b",
+      "8449287f-4770-5862-bdb5-fbbbd6bc52aa",
+      "b99c37f1-4b2e-5230-a564-9cac7345508c",
+      "bf915bcc-b474-5908-8ade-13a26c3f1c8e",
+      "d75fe949-0676-52df-bf9d-55d8895977ff",
+      "ecf12eaf-b565-5b7e-8fd8-cc4fcfd04a1c"
+    ],
+    "HLQ-PA-4": [
+      "2a588807-ef41-5515-a5cf-b7219fe898fd",
+      "2d0fb3c2-a5bc-50a7-a1e4-32e1d807ed73",
+      "470c17bb-234b-539a-bd08-5d49444e792b",
+      "4eb73143-3079-57e3-a386-7745d8628b9e",
+      "75adb78c-be33-586f-b8d9-94b96fb0e6f5",
+      "98abc923-3836-5340-b1bc-77a0509ddeff",
+      "e5b27c83-200d-5a28-966b-07442ffe368f",
+      "e5e59fd3-2315-51c9-a60a-be7ffe075d7f",
+      "f6cd21c4-0e98-5d9f-a72a-1f32c43caa43",
+      "f864d605-fb87-5954-a602-0e245ba008cd"
+    ],
+    "HLQ-PA-5": [
+      "3b3ae7e7-88f6-580f-810b-efb1513439a5",
+      "43d3caf8-03ad-5bf2-a1ae-9a2fe4067b6f",
+      "48c78488-95d1-5edd-a98e-50d9f4a2ed43",
+      "5165a751-ff73-52a7-aced-208f6a45e8a1",
+      "5881c231-1533-5f8d-98b0-fbb35957d46a",
+      "796573b8-48be-535f-8b07-28d7fefc5d08",
+      "a9b4094e-1125-5399-9a3e-09fa803c8402",
+      "c1aa8018-4b8e-5ffa-a763-bc634c9ec1b6"
+    ],
+    "HLQ-PA-6": [
+      "0184bcba-c2a3-50db-8f3f-08c23788c210",
+      "484e4188-412d-59e2-99ed-015e42282e47",
+      "4e4d93f6-11ad-5a76-b56a-edda7d06f606",
+      "9250a4e4-8354-5ee7-b81a-82a9b30ad944",
+      "9484d82a-e04d-5b41-bb47-7df477d8a0d4",
+      "b2623662-0aa9-5479-b6de-bcf9fdeb7724",
+      "d57b4c93-f515-5423-95ff-9a9618b0731d",
+      "da38d6c7-b834-5b09-a335-da3b9c57d792"
+    ],
+    "HLQ-PA-7": [
+      "0367284b-fd41-5de3-a3e4-f562f8395775",
+      "787687c8-98a5-5826-b965-b03b463cd035",
+      "8befbeab-c27e-5b41-af48-0a8ba8612792",
+      "9bafff0a-81a9-5ff9-b17a-c33d00537adf",
+      "a8b359aa-db5c-532e-918c-d78302ae7573",
+      "bc9fad53-2851-50df-867a-83157332a8cc",
+      "e9f5b36a-b5ad-533c-915f-3f162f1454e8",
+      "fa760dd4-9b4a-517a-b4b5-c2af88ecf596",
+      "faf24b64-7460-5a40-8d2a-caf935c557bd"
+    ],
+    "HLQ-PI-1": [
+      "1ef6c87f-61a0-59fe-87c2-608eebe679fd",
+      "4783aeb9-6f9d-5d6d-b848-e3b0cdfe1fd9",
+      "56f1529d-913c-5d3b-93c7-2adadd5d9970",
+      "75536d5b-8fb1-52c1-afc1-cad528410bd1",
+      "ac53ffef-9444-5753-97bf-f899960e1838"
+    ],
+    "HLQ-PI-2": [
+      "2a8e31ca-8e1a-52f2-b441-b6f6a23b98d4",
+      "5dd8ca0c-47e5-507e-ba7a-97aedb9b38e8",
+      "6d199a90-2e21-597f-abc0-a05dd223c791",
+      "8b74f06b-dac3-59a0-8431-727426b1dcd3",
+      "a9d53bba-7042-56a4-8e45-d4be1537eb34",
+      "c74a5a69-e952-5a05-9d2b-5dd63477c049",
+      "f1ae3887-717a-5962-84c4-32617044fcf3",
+      "f76ea566-3c78-503e-9cc1-eea4a48aeb26"
+    ],
+    "HLQ-PI-3": [
+      "0159f490-a1ca-52b6-aecd-a58a18ddd4e3",
+      "6b1b9ce8-e026-5544-bb67-f45dc4517ba8",
+      "83e2bf7f-a94a-55d6-8bd5-b1d86cb1bcfd",
+      "8dbc77c6-a7aa-5b51-99d3-d2d95e6c2285",
+      "d7aafd02-3e6c-5494-acba-531b1c1a7409",
+      "dcb1f7d0-d697-5548-8a54-809d823dabeb",
+      "e5d59d52-1994-5b0a-83d0-99d5f884bfaa",
+      "eade3afd-64de-50be-83e6-11242d0cbe55"
+    ],
+    "HLQ-PI-4": [
+      "016be5e1-40fc-5d65-ae67-bdb9bbf0f827",
+      "06892343-4a3a-565b-8c4b-0003590d0edc",
+      "1bad7b64-9d17-552a-97fd-58ad846e4bd2",
+      "221cc804-b91d-5aa7-b41e-081476d03314",
+      "36805f93-fbc2-56c1-97c3-866c1929584b",
+      "433afcab-bc63-58fb-9d7f-44423d010f5d",
+      "756ecef6-f3c0-5888-8821-54990f587aed",
+      "9aa7b0ec-c757-5121-afcb-7f368d848365"
+    ],
+    "HLQ-PI-5": [
+      "19808623-ab7c-5d77-8db5-696903daa36d",
+      "3c414119-bd11-5f21-9e65-b80fee59d93a",
+      "42dcbf2c-b12b-552e-98cb-790a4970cc24",
+      "90cabcbf-8cee-5ca3-9814-74a6fcc3e66e",
+      "9166ad42-7ce2-59c7-a3ef-751abd626030",
+      "fa04b223-24bf-5a45-a93f-d922e42a19ab"
+    ],
+    "HLQ-PI-6": [
+      "033159d1-190f-5222-b29a-99a24c1cef8d",
+      "34b75848-74fc-5de1-af51-5a602879034d",
+      "60cff205-c297-51a5-9da6-71b03ed9cc05",
+      "85e7daff-99d7-569f-9a7c-a026704a3535",
+      "bff03964-1bb7-5a74-8442-1fee6be6cc6f",
+      "eeb30512-4dd4-59f2-b59d-71d71137b4db",
+      "f9355ec6-433c-5498-96c1-f2f04ffc803a"
+    ],
+    "HLQ-PI-7": [
+      "1ba98ce1-bfdb-5c27-bd38-a7168b256ec0",
+      "4c353f77-7b8f-501b-bdf2-5c11eb69c24b",
+      "669bd1f0-fb60-5482-a5ff-62630471619c",
+      "b72042e9-3b53-53d6-91e6-f4abb692956f",
+      "c5139b3e-968d-5b16-bc83-2514b2041246",
+      "c72d9e52-837f-5c9f-b57d-e6cefb134cd4",
+      "f3884309-5e2e-5241-85c3-dee1f2cc4ed1"
+    ],
+    "Kelompok 1": [
+      "30abe651-9e49-5ec7-a5af-8374c2156c95",
+      "30d62cbd-1d4f-5443-8ac8-1c4ddd650fba",
+      "48c78488-95d1-5edd-a98e-50d9f4a2ed43",
+      "4e4d93f6-11ad-5a76-b56a-edda7d06f606",
+      "5165a751-ff73-52a7-aced-208f6a45e8a1",
+      "758582fe-7b3a-5a44-b280-83881fbf7c4b",
+      "796573b8-48be-535f-8b07-28d7fefc5d08",
+      "8449287f-4770-5862-bdb5-fbbbd6bc52aa",
+      "a9b4094e-1125-5399-9a3e-09fa803c8402",
+      "b99c37f1-4b2e-5230-a564-9cac7345508c",
+      "bf915bcc-b474-5908-8ade-13a26c3f1c8e",
+      "d75fe949-0676-52df-bf9d-55d8895977ff",
+      "ecf12eaf-b565-5b7e-8fd8-cc4fcfd04a1c"
+    ],
+    "Kelompok 10": [
+      "016be5e1-40fc-5d65-ae67-bdb9bbf0f827",
+      "1bad7b64-9d17-552a-97fd-58ad846e4bd2",
+      "1ef6c87f-61a0-59fe-87c2-608eebe679fd",
+      "221cc804-b91d-5aa7-b41e-081476d03314",
+      "36805f93-fbc2-56c1-97c3-866c1929584b",
+      "4783aeb9-6f9d-5d6d-b848-e3b0cdfe1fd9",
+      "756ecef6-f3c0-5888-8821-54990f587aed"
+    ],
+    "Kelompok 11": [
+      "1ba98ce1-bfdb-5c27-bd38-a7168b256ec0",
+      "4c353f77-7b8f-501b-bdf2-5c11eb69c24b",
+      "56f1529d-913c-5d3b-93c7-2adadd5d9970",
+      "669bd1f0-fb60-5482-a5ff-62630471619c",
+      "75536d5b-8fb1-52c1-afc1-cad528410bd1",
+      "b72042e9-3b53-53d6-91e6-f4abb692956f",
+      "c5139b3e-968d-5b16-bc83-2514b2041246",
+      "c72d9e52-837f-5c9f-b57d-e6cefb134cd4",
+      "f3884309-5e2e-5241-85c3-dee1f2cc4ed1"
+    ],
+    "Kelompok 2": [
+      "3b3ae7e7-88f6-580f-810b-efb1513439a5",
+      "5a25ab5f-3fc6-5516-b65c-be5ec0fd10be",
+      "5acc11bd-9e96-5855-b9c4-e421cb9e3c62",
+      "702cdabc-c4ce-5f20-97b8-39142d8887df",
+      "9250a4e4-8354-5ee7-b81a-82a9b30ad944",
+      "9484d82a-e04d-5b41-bb47-7df477d8a0d4",
+      "c1aa8018-4b8e-5ffa-a763-bc634c9ec1b6",
+      "edb843a0-2413-5dad-a358-cf5b09416fb3",
+      "f08b69f4-91c7-5782-80c6-2a0f9c57146b"
+    ],
+    "Kelompok 3": [
+      "0184bcba-c2a3-50db-8f3f-08c23788c210",
+      "43d3caf8-03ad-5bf2-a1ae-9a2fe4067b6f",
+      "484e4188-412d-59e2-99ed-015e42282e47",
+      "5881c231-1533-5f8d-98b0-fbb35957d46a",
+      "b2623662-0aa9-5479-b6de-bcf9fdeb7724",
+      "da38d6c7-b834-5b09-a335-da3b9c57d792",
+      "e9f5b36a-b5ad-533c-915f-3f162f1454e8"
+    ],
+    "Kelompok 4": [
+      "0367284b-fd41-5de3-a3e4-f562f8395775",
+      "787687c8-98a5-5826-b965-b03b463cd035",
+      "8befbeab-c27e-5b41-af48-0a8ba8612792",
+      "8bffa922-05dc-5f7e-8227-7bfa258e63c6",
+      "8fcc3fe2-0db0-546f-ba3a-94753077a0b8",
+      "9bafff0a-81a9-5ff9-b17a-c33d00537adf",
+      "a8b359aa-db5c-532e-918c-d78302ae7573",
+      "d57b4c93-f515-5423-95ff-9a9618b0731d",
+      "e5e59fd3-2315-51c9-a60a-be7ffe075d7f",
+      "fa760dd4-9b4a-517a-b4b5-c2af88ecf596"
+    ],
+    "Kelompok 5": [
+      "35293b78-70c9-51b4-a142-7b0a31336b3d",
+      "4b970187-cdbe-55a6-9dc3-d965c01368f7",
+      "899224c3-c788-55f8-a6f0-6cef948aecb8",
+      "8d221959-f1e7-591c-ab9f-8d2b413ae7e8",
+      "90f7c0ba-3c81-5622-bff0-ebce7c5d9822",
+      "ac185359-7d16-567c-bb4c-60c188a3985e",
+      "d10602e3-c2f1-5c36-8dfa-e9a5a132bb4a",
+      "eaab5744-32c3-50f5-a1c3-9ba22c04af13",
+      "faf24b64-7460-5a40-8d2a-caf935c557bd"
+    ],
+    "Kelompok 6": [
+      "2a588807-ef41-5515-a5cf-b7219fe898fd",
+      "2d0fb3c2-a5bc-50a7-a1e4-32e1d807ed73",
+      "2edd050b-07e2-569a-8ff2-69147ce2f826",
+      "470c17bb-234b-539a-bd08-5d49444e792b",
+      "4eb73143-3079-57e3-a386-7745d8628b9e",
+      "75adb78c-be33-586f-b8d9-94b96fb0e6f5",
+      "98abc923-3836-5340-b1bc-77a0509ddeff",
+      "bc9fad53-2851-50df-867a-83157332a8cc",
+      "f6cd21c4-0e98-5d9f-a72a-1f32c43caa43",
+      "f864d605-fb87-5954-a602-0e245ba008cd"
+    ],
+    "Kelompok 7": [
+      "0159f490-a1ca-52b6-aecd-a58a18ddd4e3",
+      "033159d1-190f-5222-b29a-99a24c1cef8d",
+      "6b1b9ce8-e026-5544-bb67-f45dc4517ba8",
+      "83e2bf7f-a94a-55d6-8bd5-b1d86cb1bcfd",
+      "8dbc77c6-a7aa-5b51-99d3-d2d95e6c2285",
+      "bff03964-1bb7-5a74-8442-1fee6be6cc6f",
+      "c74a5a69-e952-5a05-9d2b-5dd63477c049",
+      "d7aafd02-3e6c-5494-acba-531b1c1a7409",
+      "e5d59d52-1994-5b0a-83d0-99d5f884bfaa",
+      "eade3afd-64de-50be-83e6-11242d0cbe55",
+      "eeb30512-4dd4-59f2-b59d-71d71137b4db",
+      "f76ea566-3c78-503e-9cc1-eea4a48aeb26"
+    ],
+    "Kelompok 8": [
+      "19808623-ab7c-5d77-8db5-696903daa36d",
+      "2a8e31ca-8e1a-52f2-b441-b6f6a23b98d4",
+      "34b75848-74fc-5de1-af51-5a602879034d",
+      "60cff205-c297-51a5-9da6-71b03ed9cc05",
+      "6d199a90-2e21-597f-abc0-a05dd223c791",
+      "85e7daff-99d7-569f-9a7c-a026704a3535",
+      "8b74f06b-dac3-59a0-8431-727426b1dcd3",
+      "a9d53bba-7042-56a4-8e45-d4be1537eb34",
+      "dcb1f7d0-d697-5548-8a54-809d823dabeb",
+      "f1ae3887-717a-5962-84c4-32617044fcf3",
+      "f9355ec6-433c-5498-96c1-f2f04ffc803a"
+    ],
+    "Kelompok 9": [
+      "06892343-4a3a-565b-8c4b-0003590d0edc",
+      "3c414119-bd11-5f21-9e65-b80fee59d93a",
+      "42dcbf2c-b12b-552e-98cb-790a4970cc24",
+      "433afcab-bc63-58fb-9d7f-44423d010f5d",
+      "5dd8ca0c-47e5-507e-ba7a-97aedb9b38e8",
+      "90cabcbf-8cee-5ca3-9814-74a6fcc3e66e",
+      "9166ad42-7ce2-59c7-a3ef-751abd626030",
+      "9aa7b0ec-c757-5121-afcb-7f368d848365",
+      "ac53ffef-9444-5753-97bf-f899960e1838",
+      "fa04b223-24bf-5a45-a93f-d922e42a19ab"
+    ],
+    "Level 1A": [
+      "2edd050b-07e2-569a-8ff2-69147ce2f826",
+      "4b970187-cdbe-55a6-9dc3-d965c01368f7",
+      "56f1529d-913c-5d3b-93c7-2adadd5d9970",
+      "75adb78c-be33-586f-b8d9-94b96fb0e6f5",
+      "b72042e9-3b53-53d6-91e6-f4abb692956f",
+      "bc9fad53-2851-50df-867a-83157332a8cc"
+    ],
+    "Level 2A": [
+      "35293b78-70c9-51b4-a142-7b0a31336b3d",
+      "899224c3-c788-55f8-a6f0-6cef948aecb8",
+      "8befbeab-c27e-5b41-af48-0a8ba8612792",
+      "9bafff0a-81a9-5ff9-b17a-c33d00537adf",
+      "a8b359aa-db5c-532e-918c-d78302ae7573",
+      "ac185359-7d16-567c-bb4c-60c188a3985e",
+      "d10602e3-c2f1-5c36-8dfa-e9a5a132bb4a",
+      "d57b4c93-f515-5423-95ff-9a9618b0731d",
+      "e61e4132-44b6-5511-86e1-a5a0acb04179",
+      "faf24b64-7460-5a40-8d2a-caf935c557bd"
+    ],
+    "Level 2B": [
+      "1ef6c87f-61a0-59fe-87c2-608eebe679fd",
+      "221cc804-b91d-5aa7-b41e-081476d03314",
+      "36805f93-fbc2-56c1-97c3-866c1929584b",
+      "433afcab-bc63-58fb-9d7f-44423d010f5d"
+    ],
+    "Level 3A": [
+      "0184bcba-c2a3-50db-8f3f-08c23788c210",
+      "4e4d93f6-11ad-5a76-b56a-edda7d06f606",
+      "702cdabc-c4ce-5f20-97b8-39142d8887df",
+      "758582fe-7b3a-5a44-b280-83881fbf7c4b",
+      "787687c8-98a5-5826-b965-b03b463cd035",
+      "8bffa922-05dc-5f7e-8227-7bfa258e63c6",
+      "8fcc3fe2-0db0-546f-ba3a-94753077a0b8",
+      "e9f5b36a-b5ad-533c-915f-3f162f1454e8",
+      "fa760dd4-9b4a-517a-b4b5-c2af88ecf596"
+    ],
+    "Level 3B": [
+      "06892343-4a3a-565b-8c4b-0003590d0edc",
+      "2a8e31ca-8e1a-52f2-b441-b6f6a23b98d4",
+      "34b75848-74fc-5de1-af51-5a602879034d",
+      "60cff205-c297-51a5-9da6-71b03ed9cc05",
+      "8b74f06b-dac3-59a0-8431-727426b1dcd3",
+      "9166ad42-7ce2-59c7-a3ef-751abd626030",
+      "e5d59d52-1994-5b0a-83d0-99d5f884bfaa",
+      "f1ae3887-717a-5962-84c4-32617044fcf3",
+      "fa04b223-24bf-5a45-a93f-d922e42a19ab"
+    ],
+    "Level 3C": [
+      "016be5e1-40fc-5d65-ae67-bdb9bbf0f827",
+      "1bad7b64-9d17-552a-97fd-58ad846e4bd2",
+      "3c414119-bd11-5f21-9e65-b80fee59d93a",
+      "42dcbf2c-b12b-552e-98cb-790a4970cc24",
+      "756ecef6-f3c0-5888-8821-54990f587aed",
+      "90cabcbf-8cee-5ca3-9814-74a6fcc3e66e",
+      "9aa7b0ec-c757-5121-afcb-7f368d848365",
+      "ac53ffef-9444-5753-97bf-f899960e1838"
+    ],
+    "Level 3D": [
+      "0367284b-fd41-5de3-a3e4-f562f8395775",
+      "484e4188-412d-59e2-99ed-015e42282e47",
+      "5a25ab5f-3fc6-5516-b65c-be5ec0fd10be",
+      "9250a4e4-8354-5ee7-b81a-82a9b30ad944",
+      "b2623662-0aa9-5479-b6de-bcf9fdeb7724",
+      "b99c37f1-4b2e-5230-a564-9cac7345508c",
+      "c1aa8018-4b8e-5ffa-a763-bc634c9ec1b6",
+      "da38d6c7-b834-5b09-a335-da3b9c57d792"
+    ],
+    "Level 4A": [
+      "30abe651-9e49-5ec7-a5af-8374c2156c95",
+      "30d62cbd-1d4f-5443-8ac8-1c4ddd650fba",
+      "3b3ae7e7-88f6-580f-810b-efb1513439a5",
+      "43d3caf8-03ad-5bf2-a1ae-9a2fe4067b6f",
+      "5881c231-1533-5f8d-98b0-fbb35957d46a",
+      "796573b8-48be-535f-8b07-28d7fefc5d08",
+      "8449287f-4770-5862-bdb5-fbbbd6bc52aa",
+      "9484d82a-e04d-5b41-bb47-7df477d8a0d4",
+      "bf915bcc-b474-5908-8ade-13a26c3f1c8e",
+      "ecf12eaf-b565-5b7e-8fd8-cc4fcfd04a1c",
+      "edb843a0-2413-5dad-a358-cf5b09416fb3",
+      "f08b69f4-91c7-5782-80c6-2a0f9c57146b"
+    ],
+    "Level 4B": [
+      "19808623-ab7c-5d77-8db5-696903daa36d",
+      "5dd8ca0c-47e5-507e-ba7a-97aedb9b38e8",
+      "6d199a90-2e21-597f-abc0-a05dd223c791",
+      "85e7daff-99d7-569f-9a7c-a026704a3535",
+      "a9d53bba-7042-56a4-8e45-d4be1537eb34",
+      "bff03964-1bb7-5a74-8442-1fee6be6cc6f",
+      "c74a5a69-e952-5a05-9d2b-5dd63477c049",
+      "dcb1f7d0-d697-5548-8a54-809d823dabeb",
+      "eeb30512-4dd4-59f2-b59d-71d71137b4db",
+      "f9355ec6-433c-5498-96c1-f2f04ffc803a"
+    ],
+    "Level 5": [
+      "0159f490-a1ca-52b6-aecd-a58a18ddd4e3",
+      "033159d1-190f-5222-b29a-99a24c1cef8d",
+      "5165a751-ff73-52a7-aced-208f6a45e8a1",
+      "5acc11bd-9e96-5855-b9c4-e421cb9e3c62",
+      "6b1b9ce8-e026-5544-bb67-f45dc4517ba8",
+      "83e2bf7f-a94a-55d6-8bd5-b1d86cb1bcfd",
+      "d75fe949-0676-52df-bf9d-55d8895977ff",
+      "d7aafd02-3e6c-5494-acba-531b1c1a7409",
+      "f76ea566-3c78-503e-9cc1-eea4a48aeb26"
+    ],
+    "Level 6": [
+      "48c78488-95d1-5edd-a98e-50d9f4a2ed43",
+      "8dbc77c6-a7aa-5b51-99d3-d2d95e6c2285",
+      "a9b4094e-1125-5399-9a3e-09fa803c8402",
+      "eade3afd-64de-50be-83e6-11242d0cbe55"
+    ],
+    "Level Dasar A": [
+      "2a588807-ef41-5515-a5cf-b7219fe898fd",
+      "2d0fb3c2-a5bc-50a7-a1e4-32e1d807ed73",
+      "4c353f77-7b8f-501b-bdf2-5c11eb69c24b",
+      "4eb73143-3079-57e3-a386-7745d8628b9e",
+      "8d221959-f1e7-591c-ab9f-8d2b413ae7e8",
+      "90f7c0ba-3c81-5622-bff0-ebce7c5d9822",
+      "c5139b3e-968d-5b16-bc83-2514b2041246",
+      "c72d9e52-837f-5c9f-b57d-e6cefb134cd4",
+      "eaab5744-32c3-50f5-a1c3-9ba22c04af13",
+      "f864d605-fb87-5954-a602-0e245ba008cd"
+    ],
+    "Level Dasar B": [
+      "1ba98ce1-bfdb-5c27-bd38-a7168b256ec0",
+      "470c17bb-234b-539a-bd08-5d49444e792b",
+      "4783aeb9-6f9d-5d6d-b848-e3b0cdfe1fd9",
+      "669bd1f0-fb60-5482-a5ff-62630471619c",
+      "75536d5b-8fb1-52c1-afc1-cad528410bd1",
+      "98abc923-3836-5340-b1bc-77a0509ddeff",
+      "e5e59fd3-2315-51c9-a60a-be7ffe075d7f",
+      "f3884309-5e2e-5241-85c3-dee1f2cc4ed1",
+      "f6cd21c4-0e98-5d9f-a72a-1f32c43caa43"
+    ]
+  },
+  "mapel_tuntas": {
+    "jumlah_sel": 1014,
+    "hash": "82393a5ba479fc1197c79ddd8921c072"
+  },
+  "jumlah_halaqah": 38,
+  "jumlah_baris_members": 324
+}

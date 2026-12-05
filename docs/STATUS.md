@@ -1,10 +1,15 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
 **Sumber kebenaran status.** Diperbarui: **5 Desember 2026, pembenahan pasca mati listrik + T8b [1/2] SESI C
-(migrasi 000052 anggota halaqah per bulan) dijalankan di QA (produksi TIDAK disentuh)**. Migrasi `000051`
-(kolom `app_settings.wajib_tadabbur_mulai_month_id` nullable (NULL = nonaktif), helper `tadabbur_wajib`,
-RPC `set_wajib_tadabbur` Mudir/Admin + audit trigger `catat_setelan_app`) **hanya diterapkan ke QA**
-(`schema_migrations` QA kini **51**). Uji per role `test_t8b_wajib_tadabbur.py` **29/29 LULUS**;
+(migrasi 000052 anggota halaqah per bulan) SELESAI di QA (produksi TIDAK disentuh)**. Migrasi `000052`
+(kolom `halaqah_members.joined_month_id`/`left_month_id`, trigger satu-keanggotaan-aktif-per-domain-per-bulan,
+RPC pindah/keluar/batalkan/anggota_bulan/riwayat_keanggotaan, fungsi sadar bulan) **hanya diterapkan ke QA**
+(`schema_migrations` QA kini **52**). Uji per role `test_t8b_anggota_bulan.py` **22/22 LULUS**; bukti identik
+baseline `t8b_anggota_baseline_2026-12-05.json` (38 halaqah × 324 anggota, `mapel_tuntas` 1014 sel hash sama);
+guard A3 **10/10**; **suite QA penuh 31/31 LULUS** (satu kali mati server dist-qa di tengah suite — penyebab
+dilaporkan; ulang bersih 31/31); sidik jari QA **SAMA 16.512 / 20** dan produksi **SAMA 16.505 / 20**.
+Sebelumnya pembenahan pasca mati listrik (0A-0E), lalu **T8b [1/2] BAGIAN 2B** (wajib tadabbur, QA saja),
+lalu **BAGIAN 2**, **2aq**, **2ap** (SESI B), **2ao** (SESI A), lalu **T9 SELESAI**. Uji per role `test_t8b_wajib_tadabbur.py` **29/29 LULUS**;
 uji pembanding `test_t8b_belum_identik.py` **IDENTIK** (494 sel / 39 baris, hash sama, setting NULL)
 membuktikan kotak "belum lengkap" & matriks TIDAK berubah saat nonaktif. Guard A3
 `regression_execute.py` **10/10**. Suite QA **29/30**: satu **flake timing** `test_t6b_e2e` langkah
@@ -30,6 +35,19 @@ rangkaian. Koreksi penting: `qa_test.py` kini membandingkan sidik jari **QA** (`
 | 0D. Commit lepas (git fsck) | `800dbef` (stash "t5c-wip", 24 Nov), `d652676` (stash "t7e-verify", 30 Nov), `7fbd48e` (stash "t7e-wip", 30 Nov) — semuanya **stash WIP lama**; isinya sudah terserap/digantikan evolusi berikutnya di main (file-file itu terus berubah di commit resmi setelah tanggal stash). fsck juga menemukan `32ed8cf` (T7c3b, sudah ada di main) dan `f56fcc4` (commit awal, sudah ada). **Tidak ada pekerjaan yang hilang.** Tidak di-gc, tidak dihapus | `git fsck --lost-found`; `git show --stat`; `git diff <commit> main` |
 | 0E. Cabang | Pindah ke `main` (working tree bersih, `up to date with origin/main`); cabang `t8b-tadabbur-ui` tidak diubah | `git switch main` |
 | Sidik jari produksi | **SAMA** dengan baseline `db_fingerprint_prod_2026-12-04.json` (16.505 / 19 tabel, change_log 4.065 / maks 6.010) sebelum kerja apa pun | `db_fingerprint --env prod --banding` |
+
+### 2c. T8b [1/2] SESI C: anggota halaqah per bulan (QA saja; produksi tidak disentuh), 5 Desember 2026
+
+| Butir | Hasil | Bukti |
+|---|---|---|
+| 1. Migrasi `000052` + pemulihan | Ditulis + di-commit **sebelum** diterapkan; diterapkan **hanya QA** (`schema_migrations` QA kini **52**). Kolom `joined_month_id`/`left_month_id`, trigger `halaqah_members_satu_aktif`, helper `anggota_boleh_ubah`, RPC `pindah_santri`/`keluar_anggota`/`batalkan_keluar`/`anggota_bulan`/`riwayat_keanggotaan`, `mapel_tuntas`+`input_alquran_data`+`wasilah_input_form`+`wasilah_simpan_gabungan` sadar bulan | `supabase/migrations/20261205000052_t8b_anggota_bulan.sql`; `scripts/db/fixes/2026-12-05_t8b_pulihkan_anggota_bulan.sql` |
+| 2. Baseline pembanding (1B) | **DIBUAT SEBELUM migrasi**: anggota aktif per halaqah (38 halaqah, 324 baris) + `mapel_tuntas` semua halaqah×mapel×bulan (1014 sel, hash `82393a5ba479fc1197c79ddd8921c072`) | `docs/qa/t8b_anggota_baseline_2026-12-05.json` |
+| 3. Identik setelah migrasi (1D) | `anggota_bulan(h,m)` == baseline untuk **semua halaqah × 13 bulan**; `mapel_tuntas` hash **SAMA**; 324 baris & checksum kolom lama utuh; backfill no-op (0 riwayat pindah) | uji verifikasi; `--banding` |
+| 4. RLS/GRANT/anon/A3 | RLS `halaqah_members` aktif; semua fungsi baru: `anon` EXECUTE **False**, `authenticated`/`service_role` **True**; guard A3 **10/10 PASS** | query katalog; `/tmp/guard_a3.log` |
+| 5. Uji per role (1E) | **22/22 LULUS**: Masul domain BOLEH / domain lain DITOLAK; Musyrif/Mudarris/anon DITOLAK; Mudir/Admin BOLEH; bulan lalu hanya Mudir-Admin+konfirmasi; mendatang DITOLAK semua; pindah (baris lama left terisi, baru joined, bulan lama masih di halaqah lama); capaian lama tetap; keluar+batal pulih; trigger duplikat DITOLAK; atomik | `scripts/qa/test_t8b_anggota_bulan.py` |
+| 6. Suite QA penuh (1F) | **31/31 LULUS**. Catatan jujur: percobaan pertama **8 E2E GAGAL** karena **server dist-qa `127.0.0.1:4173` mati di tengah suite** (`net::ERR_CONNECTION_REFUSED`; 3 E2E awal LULUS); bukan regresi (migrasi murni DB). Ulang bersih (port kosong) = **31/31**, sidik jari QA **SAMA** | `/tmp/qa_suite_c.log`, `/tmp/qa_suite_c2.log` |
+| 7. Sidik jari | QA **SAMA 16.512 / 20** (dibanding pasca-migrasi; selisih vs baseline hanya checksum `halaqah_members` karena 2 kolom baru, baris tetap 324); produksi **SAMA 16.505 / 20** | `--env qa/prod --banding` |
+| 8. Perbaikan ditemukan uji | `pindah_santri` mencari keanggotaan di **domain halaqah tujuan** (sebelumnya `order by id limit 1` bisa salah domain) | commit `b216aa4` |
 
 ### 2ao. T8b [1/2] SESI A: periode mapel per halaqah (QA saja; produksi tidak disentuh), 4 Desember 2026
 
