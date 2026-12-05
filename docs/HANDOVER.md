@@ -17,8 +17,8 @@
 - **Suite QA 29/30**: satu **flake timing** `test_t6b_e2e` langkah "halaman siap" wasilah **2,21 s** vs batas
   1,5 s (baseline 1,40 s; bukan regresi; **BELUM diverifikasi hijau**). Sidik jari QA **SAMA 16.512 / 20**;
   produksi **SAMA 16.505 / 20**.
-- **UI Bagian 2B SELESAI di cabang lokal `t8b-tadabbur-ui` (commit `c6409ba` + perbaikan `45ac783`,
-  TIDAK di-push):**
+- **UI Bagian 2B SELESAI di cabang lokal `t8b-tadabbur-ui` (commit `c6409ba` + perbaikan `45ac783` +
+  `f13742b`, TIDAK di-push):**
   `FormInputAlQuran` (Catatan→Tadabbur, simpan utamakan `note` lama), `InputAlQuranPage` (peta `tadabbur` +
   `tadabburWajib`), `TabelAlQuran` (kolom Tadabbur), `TabelCapaian`, `KotakBelumLengkap` (baca `app_settings`
   sekali, `lengkap()` + tadabbur), `DialogKunciBulan` (teks tadabbur), `PengaturanKalenderPage` (kontrol

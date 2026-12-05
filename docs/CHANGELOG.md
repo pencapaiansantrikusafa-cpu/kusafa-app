@@ -35,7 +35,8 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
   Mudir isi + `note` DIPERTAHANKAN + kosongkan → NULL; Masul Al Quran menulis; laporan kolom TADABBUR;
   elementFromPoint OK; data & setting dipulihkan persis.
 - **Urutan merge UI (HANYA setelah izin Mudir):** terapkan migrasi `000050` + `000051` ke produksi dulu
-  (sesi E), baru merge `t8b-tadabbur-ui` ke `main`. JANGAN merge UI sebelum migrasinya ada di produksi.
+  (sesi E), baru merge `t8b-tadabbur-ui` ke `main` (`c6409ba` + `45ac783` + `f13742b`). JANGAN merge UI
+  sebelum migrasinya ada di produksi.
 
 ---
 
