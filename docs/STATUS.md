@@ -1,8 +1,8 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **5 Desember 2026, T8b [1/2] BAGIAN 2B (wajib tadabbur)
-bagian database/QA SELESAI di QA (produksi TIDAK disentuh)**. Migrasi `000051` (kolom
-`app_settings.wajib_tadabbur_mulai_month_id` nullable (NULL = nonaktif), helper `tadabbur_wajib`,
+**Sumber kebenaran status.** Diperbarui: **5 Desember 2026, pembenahan pasca mati listrik + T8b [1/2] SESI C
+(migrasi 000052 anggota halaqah per bulan) dijalankan di QA (produksi TIDAK disentuh)**. Migrasi `000051`
+(kolom `app_settings.wajib_tadabbur_mulai_month_id` nullable (NULL = nonaktif), helper `tadabbur_wajib`,
 RPC `set_wajib_tadabbur` Mudir/Admin + audit trigger `catat_setelan_app`) **hanya diterapkan ke QA**
 (`schema_migrations` QA kini **51**). Uji per role `test_t8b_wajib_tadabbur.py` **29/29 LULUS**;
 uji pembanding `test_t8b_belum_identik.py` **IDENTIK** (494 sel / 39 baris, hash sama, setting NULL)
@@ -19,6 +19,17 @@ dialog "Ganti bulan berjalan" tertutup bilah menu di HP **DIPERBAIKI**. Uji baru
 **SAMA 16.505 / 19, change_log 4.063 / maks 6008** dan QA **SAMA 16.512 / 19** sebelum & sesudah seluruh
 rangkaian. Koreksi penting: `qa_test.py` kini membandingkan sidik jari **QA** (`--env qa`); sebelumnya tanpa
 `--env` ia membandingkan sidik jari **PRODUKSI** (bug pelari, bukan kebocoran data). Rincian bagian 2an.
+
+### 0. Pembenahan pasca mati listrik (5 Desember 2026)
+
+| Butir | Hasil | Bukti |
+|---|---|---|
+| 0A. ZIP cadangan 2026-12-03 | **DITEMUKAN utuh di OneDrive** (bukan placeholder; sudah terunduh): jalur `~/Library/CloudStorage/OneDrive-Personal/Backup Kusafa-APP/backup-produksi-2026-12-03.zip`, ukuran **443.692 byte** ✓, sha256 **ef7df067...f4b1c** ✓ (cocok nilai acuan). Tidak perlu ZIP pengganti | `shasum -a 256`; `ls -l` |
+| 0B. Salinan ke OneDrive | Bundle `t8b-tadabbur-ui-main-2026-12-05.bundle` **DISALIN** (bukan dipindah) ke `Backup Kusafa-APP/`; sha256 salinan **7e7b48b9...68b79** ✓ cocok aslinya. ZIP tidak disalin ulang (sudah ada di sana) | `shasum -a 256` salinan |
+| 0C. Baseline sidik jari QA | **DIBUAT ULANG** setelah mati listrik: `docs/qa/db_fingerprint_qa_t8b2b_2026-12-05.json` = **16.512 baris / 19 tabel data** + change_log; migrasi QA = **51**. Catatan: bukti sedikit lebih lemah daripada baseline yang diambil sesaat setelah uji (kondisi QA direkam ulang, bukan dibekukan saat uji) | berkas baseline; `db_fingerprint --env qa` |
+| 0D. Commit lepas (git fsck) | `800dbef` (stash "t5c-wip", 24 Nov), `d652676` (stash "t7e-verify", 30 Nov), `7fbd48e` (stash "t7e-wip", 30 Nov) — semuanya **stash WIP lama**; isinya sudah terserap/digantikan evolusi berikutnya di main (file-file itu terus berubah di commit resmi setelah tanggal stash). fsck juga menemukan `32ed8cf` (T7c3b, sudah ada di main) dan `f56fcc4` (commit awal, sudah ada). **Tidak ada pekerjaan yang hilang.** Tidak di-gc, tidak dihapus | `git fsck --lost-found`; `git show --stat`; `git diff <commit> main` |
+| 0E. Cabang | Pindah ke `main` (working tree bersih, `up to date with origin/main`); cabang `t8b-tadabbur-ui` tidak diubah | `git switch main` |
+| Sidik jari produksi | **SAMA** dengan baseline `db_fingerprint_prod_2026-12-04.json` (16.505 / 19 tabel, change_log 4.065 / maks 6.010) sebelum kerja apa pun | `db_fingerprint --env prod --banding` |
 
 ### 2ao. T8b [1/2] SESI A: periode mapel per halaqah (QA saja; produksi tidak disentuh), 4 Desember 2026
 
