@@ -1,5 +1,5 @@
 -- ============================================================================
--- Pemulihan migrasi 000051 (wajib-tadabbur) — kembalikan keadaan 000050.
+-- Pemulihan migrasi 000051 (wajib-tadabbur): kembalikan keadaan 000050.
 --
 -- Diekstrak dari definisi yang berlaku SEBELUM 000051 (migrasi 000042 untuk
 -- `kunci_bulan` dan `kalender_matriks`; definisi dipakai verbatim, bukan
@@ -7,7 +7,7 @@
 --   - `monthly_notes` (termasuk kolom `tadabbur` 000050) TIDAK diubah.
 --   - `app_settings` hanya kehilangan kolom pengaturan (nilainya memang NULL
 --     bila belum pernah diaktifkan; jika sudah pernah diaktifkan, nilainya
---     hilang bersama kolom — sesuai tujuan pemulihan ke keadaan 000050).
+--     hilang bersama kolom (sesuai tujuan pemulihan ke keadaan 000050).
 --
 -- Isi:
 --   1. `kunci_bulan` kembali ke definisi 000042 (tanpa kondisi tadabbur).
@@ -18,7 +18,7 @@
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
--- 1. kunci_bulan — definisi PERSIS migrasi 000042 (verbatim).
+-- 1. kunci_bulan: definisi PERSIS migrasi 000042 (verbatim).
 -- ----------------------------------------------------------------------------
 create or replace function public.kunci_bulan(p_bulan uuid, p_domain public.domain_kind)
 returns jsonb
@@ -74,7 +74,7 @@ revoke execute on function public.kunci_bulan(uuid, public.domain_kind) from pub
 grant execute on function public.kunci_bulan(uuid, public.domain_kind) to authenticated, service_role;
 
 -- ----------------------------------------------------------------------------
--- 2. kalender_matriks — definisi PERSIS migrasi 000042 (verbatim).
+-- 2. kalender_matriks: definisi PERSIS migrasi 000042 (verbatim).
 -- ----------------------------------------------------------------------------
 create or replace function public.kalender_matriks()
 returns jsonb

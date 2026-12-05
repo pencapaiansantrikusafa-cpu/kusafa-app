@@ -36,7 +36,7 @@
 -- 1. Pengaturan wajib-tadabbur (nullable; NULL = belum aktif).
 -- ----------------------------------------------------------------------------
 alter table public.app_settings
-  add column if not exists wajib_tadabbur_mulai_month_id
+  add column if not exists wajib_tadabbur_mulai_month_id uuid
   references public.hijri_months (id);
 
 -- ----------------------------------------------------------------------------
