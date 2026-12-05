@@ -1,14 +1,15 @@
 # STATUS - kondisi nyata proyek KUSAFA
 
-**Sumber kebenaran status.** Diperbarui: **5 Desember 2026, pembenahan pasca mati listrik + T8b [1/2] SESI C
-(migrasi 000052 anggota halaqah per bulan) SELESAI di QA (produksi TIDAK disentuh)**. Migrasi `000052`
-(kolom `halaqah_members.joined_month_id`/`left_month_id`, trigger satu-keanggotaan-aktif-per-domain-per-bulan,
-RPC pindah/keluar/batalkan/anggota_bulan/riwayat_keanggotaan, fungsi sadar bulan) **hanya diterapkan ke QA**
-(`schema_migrations` QA kini **52**). Uji per role `test_t8b_anggota_bulan.py` **22/22 LULUS**; bukti identik
-baseline `t8b_anggota_baseline_2026-12-05.json` (38 halaqah × 324 anggota, `mapel_tuntas` 1014 sel hash sama);
-guard A3 **10/10**; **suite QA penuh 31/31 LULUS** (satu kali mati server dist-qa di tengah suite — penyebab
-dilaporkan; ulang bersih 31/31); sidik jari QA **SAMA 16.512 / 20** dan produksi **SAMA 16.505 / 20**.
-Sebelumnya pembenahan pasca mati listrik (0A-0E), lalu **T8b [1/2] BAGIAN 2B** (wajib tadabbur, QA saja),
+**Sumber kebenaran status.** Diperbarui: **5 Desember 2026, T8b [1/2] SESI D (migrasi 000053: pengampu per
+mapel, hari/sesi, halaqah) SELESAI di QA (produksi TIDAK disentuh)**. Migrasi `000053` (kolom
+`halaqah_teachers.is_active` untuk riwayat pengampu, filter `is_active` pada fungsi hak pengampu, trigger
+audit `catat_perubahan_halaqah`, RPC `buat_halaqah`/`ubah_halaqah` + `tetap_pengampu`/`hentikan_pengampu`)
+**hanya diterapkan ke QA** (`schema_migrations` QA kini **53**). Uji per role `test_t8b_pengampu.py` **48/48
+LULUS**; bukti identik baseline `t8b_pengampu_baseline_2026-12-05.json` (19 pengampu × 1014 sel, 55 baris,
+checksum kolom lama utuh, fungsi baca pengampu sama); guard A3 **LULUS** (`regression_execute.py`);
+**suite QA penuh 32/32 LULUS**; sidik jari QA **SAMA 16.512 / 20** dan produksi **SAMA 16.505 / 20**.
+Sebelumnya **T8b [1/2] SESI C** (anggota halaqah per bulan, `000052`, QA saja),
+lalu pembenahan pasca mati listrik (0A-0E), lalu **T8b [1/2] BAGIAN 2B** (wajib tadabbur, QA saja),
 lalu **BAGIAN 2**, **2aq**, **2ap** (SESI B), **2ao** (SESI A), lalu **T9 SELESAI**. Uji per role `test_t8b_wajib_tadabbur.py` **29/29 LULUS**;
 uji pembanding `test_t8b_belum_identik.py` **IDENTIK** (494 sel / 39 baris, hash sama, setting NULL)
 membuktikan kotak "belum lengkap" & matriks TIDAK berubah saat nonaktif. Guard A3
@@ -48,6 +49,19 @@ rangkaian. Koreksi penting: `qa_test.py` kini membandingkan sidik jari **QA** (`
 | 6. Suite QA penuh (1F) | **31/31 LULUS**. Catatan jujur: percobaan pertama **8 E2E GAGAL** karena **server dist-qa `127.0.0.1:4173` mati di tengah suite** (`net::ERR_CONNECTION_REFUSED`; 3 E2E awal LULUS); bukan regresi (migrasi murni DB). Ulang bersih (port kosong) = **31/31**, sidik jari QA **SAMA** | `/tmp/qa_suite_c.log`, `/tmp/qa_suite_c2.log` |
 | 7. Sidik jari | QA **SAMA 16.512 / 20** (dibanding pasca-migrasi; selisih vs baseline hanya checksum `halaqah_members` karena 2 kolom baru, baris tetap 324); produksi **SAMA 16.505 / 20** | `--env qa/prod --banding` |
 | 8. Perbaikan ditemukan uji | `pindah_santri` mencari keanggotaan di **domain halaqah tujuan** (sebelumnya `order by id limit 1` bisa salah domain) | commit `b216aa4` |
+
+### 2d. T8b [1/2] SESI D: pengampu per mapel, hari/sesi, halaqah (QA saja; produksi tidak disentuh), 5 Desember 2026
+
+| Butir | Hasil | Bukti |
+|---|---|---|
+| 1. Migrasi `000053` + pemulihan | Ditulis + di-commit **sebelum** diterapkan (commit `7bae077`); diterapkan **hanya QA** (`schema_migrations` QA kini **53**). Kolom `halaqah_teachers.is_active` (default true, 55 baris lama TIDAK berubah), filter `is_active` pada `teaches_halaqah_subject`/`student_in_taught_halaqah`/`student_in_taught_domain`/`pengampu_utama_halaqah`/`wasilah_input_boot`, trigger audit `catat_perubahan_halaqah` (halaqahs/members/teachers/subjects), RPC `buat_halaqah`/`ubah_halaqah`/`pengampu_boleh_ubah`/`tetap_pengampu`/`hentikan_pengampu`/`pengampu_halaqah`; hari/sesi boleh NULL semua domain; tanpa DELETE (nonaktif = `is_active=false`) | `supabase/migrations/20261205000053_t8b_halaqah_pengampu.sql`; `scripts/db/fixes/2026-12-05_t8b_pulihkan_pengampu.sql` (valid: semua statement OK diuji dlm transaksi + rollback) |
+| 2. Baseline pembanding | **DIBUAT SEBELUM migrasi**: matriks akses 19 pengampu × 1014 sel mapel + `pengampu_utama_halaqah` + akses santri (hash) + `form_boleh`; 55 baris `halaqah_teachers`, checksum kolom lama `40c27364cf8a...`; `wasilah_input_boot` hash `f9ed0845...`/`ec219e60...` | `docs/qa/t8b_pengampu_baseline_2026-12-05.json` |
+| 3. Identik setelah migrasi | **IDENTIK** (19 pengampu, 1014 sel mapel, 55 baris, checksum kolom lama utuh, `wasilah_input_boot` sama); semua baris lama `is_active=true` → keluaran fungsi hak TIDAK berubah | `--banding` (skrip `t8b_pengampu_baseline.py`) |
+| 4. RLS/GRANT/anon/A3 | RLS `halaqah_teachers` aktif; 6 RPC baru GRANT `authenticated`+`service_role`, **anon 0**; `regression_execute.py` (guard A3) **LULUS**; RPC baru ditolak anon (uji A8/E5/E17) | query katalog; `/tmp/qa_test_sesiD.log` |
+| 5. Uji per role | **48/48 LULUS**: Masul domain BOLEH; Masul domain lain/pengampu/Musyrif/Mudarris/anon DITOLAK; Mudir/Admin BOLEH; utama+pendamping; hari/sesi NULL diterima & nilai tak valid ditolak; ganti utama → baris lama `is_active=false` (riwayat, bukan DELETE) & pengusul ikut utama baru; mapel tak aktif ditolak; buat/ubah halaqah & nonaktif hanya Masul domain+Mudir/Admin; audit `change_log`; atomik; akses input pengampu mengikuti `is_active` | `scripts/qa/test_t8b_pengampu.py` |
+| 6. Suite QA penuh | **32/32 LULUS** (31 sesi C + `test_t8b_pengampu`); sidik jari QA sebelum/sesudah **SAMA 16.512 / 20** | `/tmp/qa_test_sesiD.log` |
+| 7. Sidik jari | QA **16.512 / 20**; selisih vs baseline t8b2b hanya **checksum** `halaqah_members` (2 kolom 000052) & `halaqah_teachers` (kolom `is_active` 000053); baris tetap 324 & 55. Produksi **SAMA 16.505 / 20** | `--env qa/prod --banding` |
+| 8. Pemulihan | Skrip `2026-12-05_t8b_pulihkan_pengampu.sql` (definisi lama diekstrak 000006/000049/000033; idempoten) diuji dalam transaksi QA → SQL OK, rollback OK, QA tidak berubah | `/tmp` (uji transaksi) |
 
 ### 2ao. T8b [1/2] SESI A: periode mapel per halaqah (QA saja; produksi tidak disentuh), 4 Desember 2026
 

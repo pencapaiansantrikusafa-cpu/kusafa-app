@@ -5,6 +5,33 @@ Ini ringkasan, bukan daftar komit lengkap; daftar lengkap ada di `git log`.
 
 ---
 
+## 5 Desember 2026 - T8b [1/2] SESI D: pengampu per mapel, hari/sesi, halaqah (QA saja; produksi tidak disentuh)
+
+- **Migrasi `000053`** (hanya QA; `schema_migrations` QA = 53): kolom `halaqah_teachers.is_active`
+  (boolean not null default true; 55 baris lama TIDAK berubah; mengganti/menghentikan pengampu =
+  `is_active=false`, bukan DELETE); filter `is_active` pada `teaches_halaqah_subject`,
+  `student_in_taught_halaqah`, `student_in_taught_domain`, `pengampu_utama_halaqah`,
+  `wasilah_input_boot` (semua baris lama aktif → keluaran identik); trigger audit
+  `catat_perubahan_halaqah` pada `halaqahs`/`halaqah_members`/`halaqah_teachers`/`halaqah_subjects`
+  (pola `catat_perubahan_setelan`; REVOKE PUBLIC+anon+authenticated); RPC `buat_halaqah`,
+  `ubah_halaqah` (nama/kategori/label/**is_active**), `pengampu_boleh_ubah` (Masul domain +
+  Mudir/Admin; pengampu TIDAK), `tetap_pengampu` (utama/pendamping + hari/sesi opsional semua
+  domain; ganti utama = baris lama `is_active=false`; mapel wajib aktif bulan berjalan),
+  `hentikan_pengampu`, `pengampu_halaqah`. Skrip pemulihan:
+  `scripts/db/fixes/2026-12-05_t8b_pulihkan_pengampu.sql` (definisi lama diekstrak
+  000006/000049/000033; idempoten; diuji dlm transaksi + rollback). **Produksi belum punya `000053`.**
+- **Uji baru `test_t8b_pengampu.py` 48/48 LULUS** (masuk suite): hak per role (Masul domain BOLEH;
+  Masul domain lain/pengampu/Musyrif/Mudarris/anon DITOLAK; Mudir/Admin BOLEH); utama+pendamping;
+  hari/sesi NULL diterima & nilai tak valid ditolak; ganti utama → baris lama nonaktif + pengusul
+  ikut utama baru; mapel tidak aktif ditolak; buat/ubah halaqah & nonaktif hanya Masul domain +
+  Mudir/Admin tanpa DELETE; audit `change_log`; atomik; akses input pengampu mengikuti `is_active`.
+- **Bukti identik `t8b_pengampu_baseline_2026-12-05.json`**: 19 pengampu × 1014 sel mapel, 55 baris,
+  checksum kolom lama `40c27364...` — setelah migrasi **IDENTIK** (termasuk `wasilah_input_boot`).
+- **Sidik jari QA 16.512 / 20** (checksum `halaqah_members` dari `000052` + `halaqah_teachers` dari
+  kolom `is_active`; baris tetap 324 & 55); **produksi SAMA 16.505 / 20**.
+- **Suite QA penuh 32/32 LULUS**; guard A3 `regression_execute.py` LULUS; RLS `halaqah_teachers`
+  aktif; 6 RPC baru GRANT `authenticated`+`service_role`, **anon 0**.
+
 ## 5 Desember 2026 - T8b [1/2] SESI C: anggota halaqah per bulan (QA saja; produksi tidak disentuh)
 
 - **Migrasi `000052`** (hanya QA; `schema_migrations` QA = 52): kolom `halaqah_members.joined_month_id` /

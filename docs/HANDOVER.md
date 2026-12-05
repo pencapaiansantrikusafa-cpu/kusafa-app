@@ -1,5 +1,27 @@
 # HANDOVER - serah terima KUSAFA
 
+**T8b [1/2] SESI D (pengampu per mapel, hari/sesi, halaqah) bagian database/QA DIJALANKAN DI QA (5 Desember 2026; produksi TIDAK disentuh).**
+- Migrasi **`000053`** (kolom `halaqah_teachers.is_active`; filter `is_active` pada `teaches_halaqah_subject`/
+  `student_in_taught_halaqah`/`student_in_taught_domain`/`pengampu_utama_halaqah`/`wasilah_input_boot`; trigger
+  audit `catat_perubahan_halaqah`; RPC `buat_halaqah`/`ubah_halaqah`/`pengampu_boleh_ubah`/`tetap_pengampu`/
+  `hentikan_pengampu`/`pengampu_halaqah`) diterapkan **hanya ke QA** (`schema_migrations` QA = **53**).
+  Skrip pemulihan: `scripts/db/fixes/2026-12-05_t8b_pulihkan_pengampu.sql` (idempoten; diuji dalam transaksi
+  + rollback). **Produksi belum punya `000053`** (juga belum `000048`-`000052`).
+- Uji **`scripts/qa/test_t8b_pengampu.py` 48/48 LULUS** (masuk suite): hak per role; utama+pendamping;
+  hari/sesi NULL (semua domain) & validasi; ganti utama = riwayat (`is_active=false`, bukan DELETE), pengusul
+  mapel ikut utama baru; mapel tidak aktif ditolak; buat/ubah halaqah + nonaktif tanpa DELETE; audit
+  `change_log`; atomik; akses input pengampu mengikuti `is_active`.
+- Bukti identik: `docs/qa/t8b_pengampu_baseline_2026-12-05.json` (19 pengampu × 1014 sel, 55 baris, checksum
+  kolom lama `40c27364...`); setelah migrasi **IDENTIK** (keluaran `wasilah_input_boot` sama).
+- Guard A3 `regression_execute.py` **LULUS**; RLS `halaqah_teachers` aktif; 6 RPC baru GRANT
+  `authenticated`+`service_role`, **anon 0**.
+- Sidik jari: QA **16.512 / 20** (checksum `halaqah_members` dari `000052` + `halaqah_teachers` dari kolom
+  `is_active`; baris tetap 324 & 55); produksi **SAMA 16.505 / 20** (baseline 2026-12-04).
+- **Suite QA penuh 32/32 LULUS**; sidik jari QA sebelum/sesudah **SAMA 16.512 / 20**.
+- **BERIKUTNYA:** lapor ke Mudir. Sesi D diikuti **SESI E** (checklist di bagian bawah HANDOVER ini).
+  **Produksi belum disentuh.**
+- (Bagian 2B wajib-tadabbur tetap di cabang `t8b-tadabbur-ui`, TIDAK di-push; menunggu sesi E.)
+
 **T8b [1/2] SESI C (anggota halaqah per bulan) bagian database/QA DIJALANKAN DI QA (5 Desember 2026; produksi TIDAK disentuh).**
 - Migrasi **`000052`** (kolom `halaqah_members.joined_month_id`/`left_month_id`; trigger
   `halaqah_members_satu_aktif`; helper `anggota_boleh_ubah`; RPC `pindah_santri`/`keluar_anggota`/
@@ -949,3 +971,16 @@ Vercel otomatis membangun project `kusafa-app`. Verifikasi HTTP 200 dan bundel `
 - Seed ulang menghidupkan data yang sudah dihapus. Setiap penghapusan yang disetujui wajib punya skrip idempoten di `scripts/db/fixes/`.
 - Uji banding Excel harus **penuh**, bukan sampel.
 - **Batasi keluaran perintah** (AGENTS.md) agar sesi tidak mati karena galat 413.
+
+## CHECKLIST SESI E (penerapan ke PRODUKSI; butuh izin Mudir)
+
+1. **Izin Mudir** (wajib sebelum apa pun; tulis di percakapan, bukan hanya rencana).
+2. **Backup produksi** sebelum migrasi pertama (dump pg_dump/Supabase backup); catat ukuran + waktu.
+3. **Sidik jari produksi SEBELUM**: `python scripts/qa/db_fingerprint.py --env prod --simpan docs/qa/db_fingerprint_prod_<tanggal>.json` (harus 16.505/20; banding `db_fingerprint_prod_2026-12-04.json`).
+4. **Terapkan SATU PER SATU** `000048` → `000049` → `000050` → `000051` → `000052` → `000053` ke produksi; setelah SETIAP migrasi: `db_fingerprint.py --env prod --banding` (harus tetap SAMA; baris tidak berubah) + cek `schema_migrations` tercatat. Jangan lompat.
+5. **Tambah `halaqah_subject_periods` (dan tabel baru lain dari 000048-000053) ke daftar tabel** `scripts/qa/db_fingerprint.py` supaya ikut sidik jari; banding ulang QA (16.513? baru) & produksi.
+6. **Verifikasi GRANT/A3 di produksi**: `regression_execute.py` (target produksi baca saja? gunakan varian QA) — minimal cek: 6 RPC baru GRANT `authenticated`+`service_role`, **anon 0**; RLS `halaqah_teachers`/`halaqah_members` aktif; guard A3.
+7. **Skrip pemulihan siap** (jangan dijalankan kecuali perlu): `2026-12-04_t8b_pulihkan_mapel_usulan.sql`, `2026-12-05_t8b_pulihkan_anggota_bulan.sql`, `2026-12-05_t8b_pulihkan_pengampu.sql`.
+8. **Merge `t8b-tadabbur-ui` ke main** HANYA setelah `000050`+`000051` di produksi; deploy; smoke baca saja (URL Vercel) — tidak menulis.
+9. **Sidik jari produksi SESUDAH** semua migrasi: baris sama (324/55/…), checksum hanya berubah di tabel dengan kolom baru; catat selisih di STATUS.
+10. **Lapor** tabel Butir|Hasil|Bukti ke Mudir; berhenti — jangan kerjakan sesi berikutnya di sesi yang sama.
